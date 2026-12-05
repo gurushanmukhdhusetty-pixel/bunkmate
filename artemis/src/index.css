@@ -730,3 +730,4 @@ h1 { font-weight: 700; letter-spacing: -0.02em; }
 .btn-primary:hover { background: linear-gradient(135deg, #4F46E5, #4338CA); }
 .card { border-color: #E9EBF3; box-shadow: 0 1px 2px rgba(15, 18, 38, .04), 0 1px 1px rgba(15, 18, 38, .02); }
 .topbar { background: rgba(255, 255, 255, .85); backdrop-filter: blur(8px); }
+.brand-logo { display: grid; filter: drop-shadow(0 4px 12px rgba(124, 58, 237, .45)); }

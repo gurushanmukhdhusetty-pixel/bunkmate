@@ -4,13 +4,14 @@ import {
   Scale,
   LayoutDashboard, FolderKanban, CalendarDays, Inbox, Network, Users, Handshake, Wallet, DoorOpen, FileText,
   Workflow, MonitorCog, BarChart3, Search, Bell, Plus, ChevronDown, RotateCcw, CheckCircle2, AlertTriangle, Info, XCircle,
-  X, Menu as MenuIcon, CheckSquare, UserPlus, Receipt, Target, PlaneTakeoff, FilePlus2, Sparkles, Lock,
+  X, Menu as MenuIcon, CheckSquare, UserPlus, Receipt, Target, PlaneTakeoff, FilePlus2, Lock,
 } from 'lucide-react'
 import { isLead, canOpen, ROLES, EXTERNAL } from '../lib/access'
 import { useDB, useLookup } from '../store'
 import type { Role } from '../data/types'
 import { navigate } from '../lib/router'
 import { Avatar, Dropdown, Confirm } from './ui'
+import { Logo } from './Logo'
 import { relDay, timeAgo } from '../lib/utils'
 
 export const NAV: { group: string; items: { id: string; label: string; icon: ReactNode }[] }[] = [
@@ -52,7 +53,7 @@ export function Layout({ page, children }: { page: string; children: ReactNode }
     <div className={`app ${mobileNav ? 'nav-open' : ''}`}>
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark"><Sparkles size={16} /></span>
+          <span className="brand-logo"><Logo size={34} /></span>
           <div>
             <div className="brand-name">M-OS</div>
             <div className="brand-sub">Morphius Unified OS</div>

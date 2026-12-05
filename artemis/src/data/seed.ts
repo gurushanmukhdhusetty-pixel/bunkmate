@@ -176,6 +176,7 @@ export function seed(): DB {
     { id: 'au5', name: 'Meeting reminder', trigger: 'Meeting starts within 60 minutes', action: 'Notify attendees', enabled: true, key: 'meetingRemind', runs: 58 },
     { id: 'au6', name: 'Leave approval routing', trigger: 'Leave request submitted', action: 'Send to manager for approval', enabled: true, key: 'leave', runs: 12 },
     { id: 'au7', name: 'Expense approval', trigger: 'Expense submitted', action: 'Route to Finance Manager', enabled: true, key: 'expense', runs: 20 },
+    { id: 'au10', name: 'Decision vote request', trigger: 'Decision proposed', action: 'Notify voters and record on the ledger', enabled: true, key: 'decision', runs: 14 },
     { id: 'au9', name: 'Time-bound access revocation', trigger: 'Access grant expires', action: 'Revoke file access and log it', enabled: true, key: 'revoke', runs: 6 },
     { id: 'au8', name: 'Weekly CEO report', trigger: 'Every Monday 9:00', action: 'Email KPI summary to CEO', enabled: false, key: 'weekly', runs: 0 },
   ]
@@ -205,5 +206,23 @@ export function seed(): DB {
     { id: 'g1', docId: 'dc5', userId: 'e5', until: new Date(Date.now() + 26 * 3600000).toISOString(), approvedBy: 'e2', at: new Date(Date.now() - 22 * 3600000).toISOString() },
     { id: 'g2', docId: 'dc7', userId: 'e4', until: new Date(Date.now() - 2 * 3600000).toISOString(), approvedBy: 'e1', at: new Date(Date.now() - 26 * 3600000).toISOString() },
   ]
-  return { departments, employees, projects, tasks, rooms, meetings, attendance, leaves, candidates, leads, budgets, expenses, invoices, channels, messages, docs, automations, software, assets, approvals, grants }
+  const decisions: Decision[] = [
+    { id: 'dl1', title: 'Adopt M-OS as the single internal workspace', impact: 'High' as const, context: 'Teams currently juggle ClickUp, spreadsheets and chat. Proposal: move all task, meeting and approval tracking into M-OS from January.', options: ['Adopt from January', 'Pilot with Engineering first', 'Stay on current tools'], proposedBy: 'e1', created: d(-12), deadline: d(-6), voters: ['e1', 'e2', 'e3', 'e4', 'e10'], votes: { e1: 'Pilot with Engineering first', e2: 'Pilot with Engineering first', e3: 'Adopt from January', e4: 'Pilot with Engineering first', e10: 'Adopt from January' }, status: 'Decided' as const, outcome: 'Pilot with Engineering first', rationale: 'Lower risk. Engineering runs the pilot for 4 weeks, then company-wide rollout if adoption is above 80%.', decidedBy: 'e1', decidedAt: new Date(Date.now() - 150 * 3600000).toISOString(), seal: 'SEAL', projectId: 'p1', meetingId: 'm1', trail: [] },
+    { id: 'dl2', title: 'Northwind pilot pricing', impact: 'High' as const, context: 'Northwind Retail wants a 3-month paid pilot. Pick the pilot fee to quote in Thursday\'s demo.', options: ['₹1.5L flat', '₹60k per month', 'Free pilot, paid rollout'], proposedBy: 'e10', created: d(-2), deadline: d(2), voters: ['e1', 'e2', 'e10', 'e16'], votes: { e10: '₹60k per month', e16: '₹1.5L flat' }, status: 'Open' as const, projectId: 'p5', meetingId: 'm4', trail: [] },
+    { id: 'dl3', title: 'Hybrid policy: office days per week', impact: 'Medium' as const, context: 'Meeting rooms are double-booked on Tuesdays and Wednesdays. Fix the mandatory office days.', options: ['Tue + Thu', 'Mon + Wed + Thu', 'Team chooses'], proposedBy: 'e2', created: d(-1), deadline: d(3), voters: ['e1', 'e2', 'e4', 'e5', 'e8', 'e13'], votes: { e2: 'Tue + Thu', e8: 'Team chooses', e13: 'Tue + Thu' }, status: 'Open' as const, trail: [] },
+    { id: 'dl4', title: 'Design system: build in-house vs buy a UI kit', impact: 'Low' as const, context: 'Decide whether Design builds the M-OS component library or licenses a UI kit.', options: ['Build in-house', 'Buy a UI kit'], proposedBy: 'e8', created: d(-20), deadline: d(-15), voters: ['e4', 'e8', 'e5'], votes: { e4: 'Buy a UI kit', e8: 'Buy a UI kit', e5: 'Build in-house' }, status: 'Superseded' as const, outcome: 'Buy a UI kit', rationale: 'Faster for v1.', decidedBy: 'e4', decidedAt: new Date(Date.now() - 400 * 3600000).toISOString(), seal: 'SEAL', supersededBy: 'dl5', projectId: 'p1', trail: [] },
+    { id: 'dl5', title: 'Design system: build in-house (revised)', impact: 'Low' as const, context: 'The licensed kit could not meet accessibility requirements. Revisit the earlier decision.', options: ['Build in-house', 'Switch to another kit'], proposedBy: 'e8', created: d(-9), deadline: d(-7), voters: ['e4', 'e8', 'e5'], votes: { e4: 'Build in-house', e8: 'Build in-house', e5: 'Build in-house' }, status: 'Decided' as const, outcome: 'Build in-house', rationale: 'Unanimous. Accessibility is a hard requirement for enterprise clients.', decidedBy: 'e4', decidedAt: new Date(Date.now() - 170 * 3600000).toISOString(), seal: 'SEAL', supersedes: 'dl4', projectId: 'p1', trail: [] },
+  ]
+  return { departments, employees, projects, tasks, rooms, meetings, attendance, leaves, candidates, leads, budgets, expenses, invoices, channels, messages, docs, automations, software, assets, approvals, grants, decisions: decisions.map(withTrail) }
+}
+
+import type { Decision } from './types'
+import { sealOf } from '../lib/ledger'
+function withTrail(x: Decision): Decision {
+  const t = [{ at: x.created + 'T09:00:00.000Z', by: x.proposedBy, text: `Proposed with ${x.options.length} options; ${x.voters.length} voters invited` }]
+  Object.entries(x.votes).forEach(([u], i) => t.push({ at: x.created + `T1${i}:15:00.000Z`, by: u, text: 'Cast a vote' }))
+  if (x.decidedAt) t.push({ at: x.decidedAt, by: x.decidedBy!, text: `Decided: ${x.outcome}` })
+  if (x.supersededBy) t.push({ at: x.decidedAt!, by: x.decidedBy!, text: 'Superseded by a newer decision' })
+  const r = { ...x, trail: t }
+  return x.seal ? { ...r, seal: sealOf(r) } : r
 }

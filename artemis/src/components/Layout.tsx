@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
+  Scale,
   LayoutDashboard, FolderKanban, CalendarDays, Inbox, Network, Users, Handshake, Wallet, DoorOpen, FileText,
   Workflow, MonitorCog, BarChart3, Search, Bell, Plus, ChevronDown, RotateCcw, CheckCircle2, AlertTriangle, Info, XCircle,
   X, Menu as MenuIcon, CheckSquare, UserPlus, Receipt, Target, PlaneTakeoff, FilePlus2, Sparkles, Lock,
@@ -17,6 +18,7 @@ export const NAV: { group: string; items: { id: string; label: string; icon: Rea
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={16} /> },
     { id: 'projects', label: 'Projects', icon: <FolderKanban size={16} /> },
     { id: 'meetings', label: 'Meetings', icon: <CalendarDays size={16} /> },
+    { id: 'decisions', label: 'Decision Ledger', icon: <Scale size={16} /> },
     { id: 'inbox', label: 'Inbox & Approvals', icon: <Inbox size={16} /> },
   ] },
   { group: 'People', items: [

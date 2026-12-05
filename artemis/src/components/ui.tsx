@@ -13,7 +13,7 @@ export function Badge({ tone = 'gray', children, dot }: { tone?: Tone; children:
 const TONES: Record<string, Tone> = {
   'To do': 'gray', 'In progress': 'blue', Review: 'amber', Done: 'green',
   Low: 'gray', Medium: 'blue', High: 'amber', Urgent: 'red',
-  Planning: 'purple', Active: 'blue', Sandbox: 'teal', 'Client Review': 'amber', Live: 'green', 'On hold': 'gray', Completed: 'green',
+  Planning: 'purple', Active: 'blue', Sandbox: 'teal', 'Client Review': 'amber', Live: 'green', 'On hold': 'gray', Completed: 'green', Decided: 'green', Open: 'blue', Superseded: 'gray', Withdrawn: 'gray',
   Scheduled: 'blue', Cancelled: 'gray',
   Pending: 'amber', Approved: 'green', Rejected: 'red',
   Submitted: 'amber', Paid: 'green', Draft: 'gray', Sent: 'blue', Overdue: 'red',

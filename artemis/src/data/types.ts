@@ -76,11 +76,19 @@ export interface Grant {
   id: string; docId: string; userId: string; until: string | null; approvedBy: string; at: string; revoked?: boolean
 }
 
+export interface LedgerEvent { at: string; by: string; text: string }
+export interface Decision {
+  id: string; title: string; context: string; options: string[]; impact: 'Low' | 'Medium' | 'High'
+  proposedBy: string; created: string; deadline: string; voters: string[]; votes: Record<string, string>
+  status: 'Open' | 'Decided' | 'Superseded' | 'Withdrawn'
+  outcome?: string; rationale?: string; decidedBy?: string; decidedAt?: string; seal?: string
+  projectId?: string; meetingId?: string; supersedes?: string; supersededBy?: string; trail: LedgerEvent[]
+}
 export interface DB {
   departments: Department[]; employees: Employee[]; projects: Project[]; tasks: Task[]
   rooms: Room[]; meetings: Meeting[]; attendance: Attendance[]; leaves: Leave[]
   candidates: Candidate[]; leads: Lead[]; budgets: Budget[]; expenses: Expense[]; invoices: Invoice[]
   channels: Channel[]; messages: Message[]; docs: Doc[]; automations: Automation[]
-  software: Software[]; assets: Asset[]; approvals: Approval[]; grants: Grant[]
+  software: Software[]; assets: Asset[]; approvals: Approval[]; grants: Grant[]; decisions: Decision[]
 }
 export type Collection = keyof DB

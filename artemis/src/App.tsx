@@ -15,11 +15,12 @@ import Automation from './pages/Automation'
 import ITAdmin from './pages/ITAdmin'
 import Analytics from './pages/Analytics'
 import Restricted from './pages/Restricted'
+import Decisions from './pages/Decisions'
 import { useDB } from './store'
 import { canOpen } from './lib/access'
 
 const PAGES: Record<string, () => React.JSX.Element> = {
-  dashboard: Dashboard, projects: Projects, meetings: Meetings, inbox: InboxPage, organisation: Organisation, hr: HR,
+  dashboard: Dashboard, projects: Projects, meetings: Meetings, decisions: Decisions, inbox: InboxPage, organisation: Organisation, hr: HR,
   crm: CRM, finance: Finance, resources: Resources, documents: Documents, automation: Automation, it: ITAdmin, analytics: Analytics,
 }
 

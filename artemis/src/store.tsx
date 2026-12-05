@@ -38,7 +38,7 @@ function normalise(db: DB): DB {
       approvals.push({ id: 'ap-' + x.id, kind: 'Expense', title: x.description, requestedBy: x.submittedBy, amount: x.amount, status: 'Pending', created: x.date, refId: x.id })
     }
   }
-  return { ...db, approvals, grants: db.grants ?? [] }
+  return { ...db, approvals, grants: db.grants ?? [], decisions: db.decisions ?? [] }
 }
 
 function fresh(): Persisted {

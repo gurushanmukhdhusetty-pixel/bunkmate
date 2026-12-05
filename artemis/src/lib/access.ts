@@ -22,13 +22,13 @@ export const EXTERNAL: Record<string, { name: string; title: string; client?: st
 }
 
 /** Which sidebar pages each level can open. */
-const ALL = ['dashboard', 'projects', 'meetings', 'inbox', 'organisation', 'hr', 'crm', 'finance', 'resources', 'documents', 'automation', 'it', 'analytics']
+const ALL = ['dashboard', 'projects', 'meetings', 'decisions', 'inbox', 'organisation', 'hr', 'crm', 'finance', 'resources', 'documents', 'automation', 'it', 'analytics']
 export const PAGE_ACCESS: Record<Role, string[]> = {
   'C-Suite': ALL,
   Management: ALL.filter(p => p !== 'it'),
-  Manager: ['dashboard', 'projects', 'meetings', 'inbox', 'organisation', 'hr', 'resources', 'documents', 'analytics'],
-  Developer: ['dashboard', 'projects', 'meetings', 'inbox', 'documents'],
-  Intern: ['dashboard', 'projects', 'meetings', 'inbox', 'documents'],
+  Manager: ['dashboard', 'projects', 'meetings', 'decisions', 'inbox', 'organisation', 'hr', 'resources', 'documents', 'analytics'],
+  Developer: ['dashboard', 'projects', 'meetings', 'decisions', 'inbox', 'documents'],
+  Intern: ['dashboard', 'projects', 'meetings', 'decisions', 'inbox', 'documents'],
   Partner: ['dashboard', 'inbox', 'documents'],
   Client: ['dashboard', 'projects', 'meetings'],
 }

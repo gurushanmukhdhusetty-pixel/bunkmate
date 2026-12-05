@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   CalendarDays, Plus, ChevronLeft, ChevronRight, MapPin, Video, Users, Clock, ArrowLeft, CheckCircle2, XCircle, Pencil,
-  Trash2, ListChecks, NotebookPen, ShieldCheck, AlertTriangle, Ban, Link2, User, Check, Monitor, Building2, ArrowRight, CalendarCheck,
+  Trash2, ListChecks, NotebookPen, ShieldCheck, AlertTriangle, Ban, Link2, User, Check, Monitor, Building2, ArrowRight, CalendarCheck, Wand2,
 } from 'lucide-react'
 import { isLead } from '../lib/access'
 import { useDB, useLookup } from '../store'
@@ -317,6 +317,23 @@ function MeetingDetail({ id }: { id: string }) {
     setNewAct({ text: '', ownerId: newAct.ownerId, due: newAct.due })
   }
   const pending = m.actions.filter(a => !a.taskId).length
+  const extract = () => {
+    const people = m.attendees.map(id => ({ id, first: L.empName(id).split(' ')[0].toLowerCase() }))
+    const found: ActionItem[] = []
+    for (const raw of minutes.split('\n')) {
+      const mt = raw.trim().match(/^(?:[-*•]\s*)?(?:\[\s?\]\s*|action(?:\s*item)?\s*[:\-]\s*|todo\s*[:\-]?\s*|ai\s*[:\-]\s*)(.+)$/i)
+      if (!mt) continue
+      const text = mt[1].trim().replace(/^./, c => c.toUpperCase())
+      if (!text || m.actions.some(a => a.text.toLowerCase() === text.toLowerCase()) || found.some(a => a.text === text)) continue
+      const words = text.toLowerCase().match(/[a-z]+/g) ?? [] as string[]
+      const owner = people.find(p => words.includes(p.first))?.id ?? m.organiserId
+      const dm = text.match(/\bby\s+(\d{4}-\d{2}-\d{2})/i)
+      found.push({ id: uid('a'), text, ownerId: owner, due: dm ? dm[1] : addDays(today(), 2) })
+    }
+    if (!found.length) { toast('No action lines found. Start lines with "Action:", "TODO" or "- [ ]"', 'error'); return }
+    update('meetings', m.id, { minutes, actions: [...m.actions, ...found] })
+    toast(`Extracted ${found.length} action item${found.length > 1 ? 's' : ''} from minutes`)
+  }
   const d = daysFrom(m.date)
 
   return (
@@ -353,7 +370,7 @@ function MeetingDetail({ id }: { id: string }) {
             <textarea className="notes" rows={5} value={agenda} onChange={e => setAgenda(e.target.value)} placeholder="One item per line" />
           </Card>
           <Card title={<span className="row gap-8"><NotebookPen size={16} /> Minutes</span>}
-            actions={dirty ? <button className="btn btn-sm btn-primary" onClick={save}>Save notes</button> : <span className="muted small">Saved</span>}>
+            actions={<span className="row gap-8"><button className="btn btn-sm" onClick={extract} title='Parses lines starting with "Action:", "TODO" or "- [ ]"'><Wand2 size={12} /> Extract action items</button>{dirty ? <button className="btn btn-sm btn-primary" onClick={save}>Save notes</button> : <span className="muted small">Saved</span>}</span>}>
             <textarea className="notes" rows={6} value={minutes} onChange={e => setMinutes(e.target.value)} placeholder="Decisions, discussion points, open questions…" />
           </Card>
           <Card title={<span className="row gap-8"><CheckCircle2 size={16} /> Action items</span>}

@@ -6,6 +6,7 @@ import { BarChart, Donut, MeterRow } from '../components/charts'
 import { daysFrom, fmtDate, fmtDateLong, inrShort, nowMin, pct, relDay, toMin, today, clock, SERIES } from '../lib/utils'
 import { isOverdue, PriorityFlag } from './Projects'
 import { navigate } from '../lib/router'
+import { healthClass, projectHealth } from '../lib/health'
 import { durationMin } from '../lib/meetings'
 
 export default function Dashboard() {
@@ -103,7 +104,7 @@ function CeoDash() {
               return (
                 <a key={p.id} className="proj-row" href={'#/projects?project=' + p.id}>
                   <div className="row between">
-                    <span className="strong">{p.name}</span>
+                    <span className="row gap-8"><span className="strong">{p.name}</span>{(() => { const h = projectHealth(db, p).health; return <span className={'health ' + healthClass(h)}>{h}</span> })()}</span>
                     <span className="row gap-8 small">{od > 0 && <Badge tone="red">{od} overdue</Badge>}<span className="muted">Due {fmtDate(p.due)}</span><b>{pct(done, ts.length)}%</b></span>
                   </div>
                   <Progress value={pct(done, ts.length)} tone={od ? 'amber' : 'blue'} />

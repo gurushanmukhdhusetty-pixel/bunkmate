@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FolderKanban, Plus, LayoutGrid, List, Briefcase, Pencil, Trash2, CalendarClock, AlertCircle, Link2, Check, User } from 'lucide-react'
-import { isLead } from '../lib/access'
+import { assignError, isLead } from '../lib/access'
+import { healthClass, projectHealth } from '../lib/health'
 import { useDB, useLookup } from '../store'
 import type { Project, Task, TaskStatus } from '../data/types'
 import { Avatar, Badge, Confirm, DataTable, EmptyState, FormModal, PageHeader, Progress, Segmented, StatusBadge } from '../components/ui'
@@ -61,6 +62,7 @@ export default function Projects() {
 
   const saveTask = (v: Values) => {
     const t = { ...editing, ...v } as Task
+    if (!editing?.id || editing.assigneeId !== t.assigneeId) { const err = assignError(db, role, me, t.assigneeId); if (err) return err }
     if (editing?.id) {
       update('tasks', t.id, t)
       toast('Task updated')
@@ -212,7 +214,7 @@ export default function Projects() {
             return (
               <div key={p.id} className="card proj-card">
                 <div className="row between">
-                  <StatusBadge value={p.status} />
+                  <span className="row gap-8"><StatusBadge value={p.status} />{(() => { const h = projectHealth(db, p); return <span className={'health ' + healthClass(h.health)} title={`${h.progress}% done vs ${h.expected}% of timeline elapsed`}>{h.health}</span> })()}</span>
                   <div className="row gap-4">
                     <button className="icon-btn sm" onClick={() => setProjEdit(p)} aria-label="Edit project"><Pencil size={14} /></button>
                     <button className="icon-btn sm danger" onClick={() => setDelProj(p)} aria-label="Delete project"><Trash2 size={14} /></button>

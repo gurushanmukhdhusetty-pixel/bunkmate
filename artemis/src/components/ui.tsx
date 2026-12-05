@@ -26,7 +26,7 @@ const TONES: Record<string, Tone> = {
 export const StatusBadge = ({ value }: { value: string }) => <Badge tone={TONES[value] ?? 'gray'} dot>{value}</Badge>
 
 /* ---------------- Avatar ---------------- */
-const AV_COLORS = ['#1F6FEB', '#0E9F8E', '#D9480F', '#7C5CDB', '#C2255C', '#5C7CFA', '#2B8A3E', '#E67700']
+const AV_COLORS = ['#4F46E5', '#0E9F8E', '#D9480F', '#7C5CDB', '#C2255C', '#5C7CFA', '#2B8A3E', '#E67700']
 export function Avatar({ name, size = 28, title }: { name: string; size?: number; title?: string }) {
   let h = 0
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0

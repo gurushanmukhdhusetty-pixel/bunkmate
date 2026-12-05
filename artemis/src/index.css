@@ -1,36 +1,35 @@
 /* ARTEMIS OS — hand-written design system. Neutral greys + one blue accent, 8px grid. */
 :root {
-  --accent: #1F6FEB;
-  --accent-600: #1A5FCC;
-  --accent-50: #EEF4FE;
-  --accent-100: #DBE7FD;
-  --bg: #F7F8FA;
+  --accent: #4F46E5;
+  --accent-600: #4338CA;
+  --accent-50: #EEF0FF;
+  --accent-100: #E0E3FF;
+  --bg: #F5F6FB;
   --surface: #FFFFFF;
   --surface-2: #FAFBFC;
   --hover: #F2F4F7;
-  --border: #E4E7EC;
-  --border-strong: #D0D5DD;
-  --text: #16191F;
-  --text-2: #4A5261;
-  --text-3: #8A92A0;
-  --green: #12805C; --green-bg: #E7F6EF;
-  --amber: #B25E09; --amber-bg: #FEF3E2;
-  --red: #C8312B; --red-bg: #FDECEB;
-  --purple: #6B4FD3; --purple-bg: #F1EDFD;
-  --teal: #0B7F76; --teal-bg: #E3F5F3;
+  --border: #E6E8F0;
+  --border-strong: #CFD3E0;
+  --text: #0F1222;
+  --text-2: #475069;
+  --text-3: #8890A6;
+  --green: #0E8A5F; --green-bg: #E4F7EE;
+  --amber: #B45309; --amber-bg: #FEF3E0;
+  --red: #D92D3B; --red-bg: #FDEBED;
+  --purple: #7C3AED; --purple-bg: #F3EDFF;
+  --teal: #0E7C86; --teal-bg: #E1F5F7;
   --gray-bg: #F0F2F5;
   --r-sm: 6px; --r: 8px; --r-lg: 12px;
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
   --shadow: 0 4px 12px rgba(16, 24, 40, .08), 0 1px 3px rgba(16, 24, 40, .06);
   --shadow-lg: 0 20px 48px rgba(16, 24, 40, .18), 0 4px 12px rgba(16, 24, 40, .08);
   --sidebar: 240px;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 14px;
   line-height: 1.45;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'cv11', 'ss01';
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
@@ -707,3 +706,27 @@ input, select, textarea { font: inherit; color: inherit; }
 .trail { margin-top: 8px; border-left: 2px solid var(--border); padding-left: 12px; display: flex; flex-direction: column; gap: 8px; }
 .trail-row { display: flex; align-items: center; gap: 8px; position: relative; }
 .trail-dot { position: absolute; left: -17px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+/* ---------- M-OS theme: display font, navy sidebar, indigo accent ---------- */
+:root { --display: 'Space Grotesk Variable', 'Space Grotesk', 'Plus Jakarta Sans Variable', sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; --navy: #0F1226; --navy-2: #1A1F3A; }
+h1, h2, .brand-name, .stat-value, .card-title, .ledger-title, .proj-name { font-family: var(--display); }
+h1 { font-weight: 700; letter-spacing: -0.02em; }
+.stat-value { font-weight: 700; font-size: 26px; }
+.seal .small, .kbd { font-family: var(--mono); }
+.sidebar { background: linear-gradient(180deg, var(--navy) 0%, #151A36 100%); border-right: 0; color: #C9CEE6; }
+.brand-mark { background: linear-gradient(135deg, #6366F1 0%, #A855F7 100%); box-shadow: 0 4px 14px rgba(124, 58, 237, .45); }
+.brand-name { color: #fff; font-size: 16px; letter-spacing: .01em; }
+.brand-sub { color: #8389A8; }
+.nav-group-label { color: #6B7192; }
+.nav-item { color: #B4BAD6; }
+.nav-item:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.nav-item.active { background: linear-gradient(90deg, rgba(99, 102, 241, .32), rgba(168, 85, 247, .14)); color: #fff; box-shadow: inset 2px 0 0 #8B8CFF; }
+.nav-item.active svg { color: #A5A8FF; }
+.nav-badge { background: #6366F1; }
+.sidebar-foot { border-top-color: rgba(255, 255, 255, .08); }
+.sidebar-foot, .sidebar-foot button, .access-note { color: #8C92B3; }
+.sidebar-foot button:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+.btn-primary { background: linear-gradient(135deg, #5B54F0, #4F46E5); border-color: #4F46E5; box-shadow: 0 1px 2px rgba(79, 70, 229, .3), inset 0 1px 0 rgba(255, 255, 255, .15); }
+.btn-primary:hover { background: linear-gradient(135deg, #4F46E5, #4338CA); }
+.card { border-color: #E9EBF3; box-shadow: 0 1px 2px rgba(15, 18, 38, .04), 0 1px 1px rgba(15, 18, 38, .02); }
+.topbar { background: rgba(255, 255, 255, .85); backdrop-filter: blur(8px); }

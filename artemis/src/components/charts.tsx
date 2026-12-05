@@ -21,7 +21,7 @@ function Tooltip({ tip }: { tip: Tip | null }) {
 }
 
 /* ---------- Vertical bar chart (single series) ---------- */
-export function BarChart({ data, height = 200, format = (n: number) => String(n), color = '#1F6FEB', highlight }: {
+export function BarChart({ data, height = 200, format = (n: number) => String(n), color = '#4F46E5', highlight }: {
   data: { label: string; value: number; color?: string }[]; height?: number; format?: (n: number) => string; color?: string; highlight?: number
 }) {
   const [tip, setTip] = useState<Tip | null>(null)
@@ -61,7 +61,7 @@ export function BarChart({ data, height = 200, format = (n: number) => String(n)
 }
 
 /* ---------- Line chart (single series) with crosshair ---------- */
-export function LineChart({ data, height = 200, format = (n: number) => String(n), color = '#1F6FEB' }: {
+export function LineChart({ data, height = 200, format = (n: number) => String(n), color = '#4F46E5' }: {
   data: { label: string; value: number }[]; height?: number; format?: (n: number) => string; color?: string
 }) {
   const [hover, setHover] = useState<number | null>(null)

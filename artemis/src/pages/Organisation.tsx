@@ -8,7 +8,7 @@ import { fmtDate, inrShort, today, uid } from '../lib/utils'
 import { setQuery, useRoute } from '../lib/router'
 
 type Tab = 'departments' | 'chart' | 'directory'
-const COLORS = ['#1F6FEB', '#0E9F8E', '#D9480F', '#7C5CDB', '#C2255C', '#5C7CFA', '#2B8A3E', '#E67700']
+const COLORS = ['#4F46E5', '#0E9F8E', '#D9480F', '#7C5CDB', '#C2255C', '#5C7CFA', '#2B8A3E', '#E67700']
 
 export default function Organisation() {
   const { db, add, update, remove, toast } = useDB()

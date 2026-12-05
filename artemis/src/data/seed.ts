@@ -6,7 +6,7 @@ export const d = (offset: number) => { const t = new Date(); t.setDate(t.getDate
 
 export function seed(): DB {
   const departments = [
-    { id: 'lead', name: 'Leadership', headId: 'e1', color: '#1F6FEB' },
+    { id: 'lead', name: 'Leadership', headId: 'e1', color: '#4F46E5' },
     { id: 'eng', name: 'Product & Engineering', headId: 'e4', color: '#0E9F8E' },
     { id: 'des', name: 'Design', headId: 'e8', color: '#D9480F' },
     { id: 'sales', name: 'Sales & Partnerships', headId: 'e10', color: '#7C5CDB' },
@@ -166,7 +166,7 @@ export function seed(): DB {
     { id: 'dc6', title: 'Aptiva partnership agreement', type: 'Contract' as const, deptId: 'lead', ownerId: 'e1', updated: d(-90), version: '1.0', clearance: 'C-Suite' as const, body: 'Recruitment services agreement between Morphius AI and Aptiva Technologies.\nScope: end-to-end hiring for Java, DevOps and QA roles.\nFees: 8.33% of annual CTC per hire, payable within 30 days of joining.\nLiability: Morphius AI accepts unlimited liability for candidate data breaches.\nTermination: Aptiva may terminate without notice; Morphius AI must give 90 days notice.\nConfidential: do not share outside leadership.' },
     { id: 'dc7', title: 'Q1 2027 pricing and margin model', type: 'Policy' as const, deptId: 'fin', ownerId: 'e16', updated: d(-2), version: '0.3', clearance: 'C-Suite' as const, body: 'Base platform fee: Rs 45,000 per month per client.\nTarget gross margin: 62%.\nEnterprise discount ceiling: 18%.\nPartner revenue share: 15% for channel-sourced deals.' },
     { id: 'dc8', title: 'Developer onboarding playbook', type: 'Guide' as const, deptId: 'eng', ownerId: 'e4', updated: d(-5), version: '1.4', clearance: 'All' as const, body: '1. Get repository access via Inbox → Approvals (Access request)\n2. Clone the M-OS monorepo and run the sandbox build\n3. Read the architecture map in the Legacy Context Playbook\n4. Pick a starter task tagged Intern on the board\n5. Daily stand-up at 09:30 in Huddle Room B' },
-    { id: 'dc9', title: 'Partner brand kit and templates', type: 'Template' as const, deptId: 'mkt', ownerId: 'e18', updated: d(-12), version: '2.1', clearance: 'All' as const, body: 'Logo usage: primary mark on white, minimum 24px.\nColours: Morphius Blue #1F6FEB, Graphite #16191F.\nPublic templates: one-pager, case study, social post.' },
+    { id: 'dc9', title: 'Partner brand kit and templates', type: 'Template' as const, deptId: 'mkt', ownerId: 'e18', updated: d(-12), version: '2.1', clearance: 'All' as const, body: 'Logo usage: primary mark on white, minimum 24px.\nColours: Morphius Blue #4F46E5, Graphite #16191F.\nPublic templates: one-pager, case study, social post.' },
   ]
   const automations = [
     { id: 'au1', name: 'Deadline reminder', trigger: 'Task due within 24 hours', action: 'Notify assignee', enabled: true, key: 'remind', runs: 42 },

@@ -110,4 +110,4 @@ export function downloadCSV(filename: string, rows: (string | number)[][]) {
 }
 
 /** Categorical series colours, fixed order (slot 1 is the brand accent). */
-export const SERIES = ['#1F6FEB', '#F47230', '#00B894', '#F2A600', '#EE7FAC', '#008A17', '#7C5CDB', '#8A8F98']
+export const SERIES = ['#4F46E5', '#F2765A', '#10B981', '#F5A524', '#EC4899', '#06B6D4', '#8B5CF6', '#94A3B8']

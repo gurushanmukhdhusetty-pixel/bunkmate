@@ -677,3 +677,11 @@ input, select, textarea { font: inherit; color: inherit; }
   .action-add { grid-template-columns: 1fr 1fr; }
   .action-add input:first-child { grid-column: span 2; }
 }
+
+/* ---------- M-OS additions ---------- */
+.access-note { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-3); padding: 0 6px 8px; }
+.restricted { max-width: 560px; margin: 48px auto; padding: 40px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+.restricted-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--amber-bg); color: var(--amber); display: grid; place-items: center; }
+.health { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.health::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.health.h-on { color: var(--green); } .health.h-risk { color: var(--amber); } .health.h-off { color: var(--red); }

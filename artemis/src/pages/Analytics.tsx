@@ -47,16 +47,16 @@ export default function Analytics() {
 
   const exportCSV = () => {
     const d = today()
-    if (report === 'kpi') downloadCSV(`artemis-kpis-${d}.csv`, [['Metric', 'Value'], ...kpis])
-    if (report === 'tasks') downloadCSV(`artemis-tasks-${d}.csv`, [['ID', 'Title', 'Project', 'Assignee', 'Status', 'Priority', 'Due', 'Overdue', 'Source'],
+    if (report === 'kpi') downloadCSV(`mos-kpis-${d}.csv`, [['Metric', 'Value'], ...kpis])
+    if (report === 'tasks') downloadCSV(`mos-tasks-${d}.csv`, [['ID', 'Title', 'Project', 'Assignee', 'Status', 'Priority', 'Due', 'Overdue', 'Source'],
       ...db.tasks.map(t => [t.id, t.title, L.proj(t.projectId)?.name ?? '', L.empName(t.assigneeId), t.status, t.priority, t.due, isOverdue(t) ? 'Yes' : 'No', t.source ?? ''])])
-    if (report === 'meetings') downloadCSV(`artemis-meetings-${d}.csv`, [['Title', 'Date', 'Start', 'End', 'Mode', 'Room', 'Organiser', 'Attendees', 'Status', 'Action items'],
+    if (report === 'meetings') downloadCSV(`mos-meetings-${d}.csv`, [['Title', 'Date', 'Start', 'End', 'Mode', 'Room', 'Organiser', 'Attendees', 'Status', 'Action items'],
       ...db.meetings.map(m => [m.title, m.date, m.start, m.end, m.mode, L.room(m.roomId)?.name ?? '', L.empName(m.organiserId), m.attendees.length, m.status, m.actions.length])])
-    if (report === 'finance') downloadCSV(`artemis-expenses-${d}.csv`, [['Date', 'Description', 'Category', 'Department', 'Submitted by', 'Amount (INR)', 'Status'],
+    if (report === 'finance') downloadCSV(`mos-expenses-${d}.csv`, [['Date', 'Description', 'Category', 'Department', 'Submitted by', 'Amount (INR)', 'Status'],
       ...db.expenses.map(x => [x.date, x.description, x.category, L.deptName(x.deptId), L.empName(x.submittedBy), x.amount, x.status])])
-    if (report === 'crm') downloadCSV(`artemis-leads-${d}.csv`, [['Company', 'Contact', 'Stage', 'Value (INR)', 'Owner', 'Next follow-up', 'Source'],
+    if (report === 'crm') downloadCSV(`mos-leads-${d}.csv`, [['Company', 'Contact', 'Stage', 'Value (INR)', 'Owner', 'Next follow-up', 'Source'],
       ...db.leads.map(l => [l.company, l.contact, l.stage, l.value, L.empName(l.ownerId), l.next, l.source])])
-    if (report === 'workload') downloadCSV(`artemis-workload-${d}.csv`, [['Employee', 'Department', 'Open tasks', 'Overdue', 'Capacity'],
+    if (report === 'workload') downloadCSV(`mos-workload-${d}.csv`, [['Employee', 'Department', 'Open tasks', 'Overdue', 'Capacity'],
       ...db.employees.map(e => { const o = db.tasks.filter(t => t.assigneeId === e.id && t.status !== 'Done'); return [e.name, L.deptName(e.deptId), o.length, o.filter(isOverdue).length, e.capacity] })])
   }
 

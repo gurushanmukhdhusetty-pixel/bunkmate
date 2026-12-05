@@ -3,6 +3,7 @@ import {
   CalendarDays, Plus, ChevronLeft, ChevronRight, MapPin, Video, Users, Clock, ArrowLeft, CheckCircle2, XCircle, Pencil,
   Trash2, ListChecks, NotebookPen, ShieldCheck, AlertTriangle, Ban, Link2, User, Check, Monitor, Building2, ArrowRight, CalendarCheck,
 } from 'lucide-react'
+import { isLead } from '../lib/access'
 import { useDB, useLookup } from '../store'
 import type { ActionItem, Meeting } from '../data/types'
 import { Avatar, AvatarStack, Badge, Card, Confirm, EmptyState, Modal, PageHeader, PeoplePicker, Segmented, StatusBadge, StatCard } from '../components/ui'
@@ -28,10 +29,10 @@ function MeetingsHome() {
   const route = useRoute()
   const [view, setView] = useState<View>('week')
   const [weekStart, setWeekStart] = useState(mondayOf(today()))
-  const [mine, setMine] = useState(role === 'Employee')
+  const [mine, setMine] = useState(!isLead(role))
   const [booking, setBooking] = useState<Partial<Meeting> | null>(null)
 
-  useEffect(() => { setMine(role === 'Employee') }, [role])
+  useEffect(() => { setMine(!isLead(role)) }, [role])
   useEffect(() => {
     if (route.query.get('new')) setBooking(blankMeeting(me, route.query.get('date') ?? undefined, route.query.get('room') ?? undefined, route.query.get('start') ?? undefined))
   }, [route.query.toString()]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -192,7 +193,7 @@ export function BookingModal({ meeting, onClose }: { meeting: Partial<Meeting> |
       return setErr(`${L.room(m.roomId)?.name} is already booked ${chk.roomClash.start}–${chk.roomClash.end} for "${chk.roomClash.title}".`)
     }
     if (m.mode !== 'Online') runAutomation('clash', `Booking check passed: ${L.room(m.roomId)?.name}, ${fmtDate(m.date!)} ${m.start}–${m.end}`)
-    const final = { ...m, roomId: m.mode === 'Online' ? 'r0' : m.roomId, link: m.mode === 'In person' ? '' : (m.link || `meet.artemis.demo/${(m.title || 'meeting').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24)}`) } as Meeting
+    const final = { ...m, roomId: m.mode === 'Online' ? 'r0' : m.roomId, link: m.mode === 'In person' ? '' : (m.link || `meet.morphius.demo/${(m.title || 'meeting').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24)}`) } as Meeting
     if (m.id) {
       update('meetings', m.id, final)
       toast('Meeting updated')

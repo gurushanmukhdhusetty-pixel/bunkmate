@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react'
 import type { Approval, Collection, DB, Expense, Leave, Meeting, Role, Task } from './data/types'
 import { seed } from './data/seed'
-import { ROLE_USER, clock, daysFrom, nowMin, toMin, today, uid } from './lib/utils'
+import { clock, daysFrom, nowMin, toMin, today, uid } from './lib/utils'
+import { DURATIONS, EXTERNAL, ROLE_USER } from './lib/access'
 
 export type NotifKind = 'info' | 'success' | 'warn' | 'error'
 export interface Notif { id: string; text: string; at: string; read: boolean; kind: NotifKind; to?: string; href?: string }
@@ -20,7 +21,7 @@ interface Persisted {
 
 type Item<K extends Collection> = DB[K][number]
 
-const KEY = 'artemis-os-v1'
+const KEY = 'mos-v1'
 
 /** Fill in approvals that the seed implies (pending leaves / submitted expenses). */
 function normalise(db: DB): DB {
@@ -37,16 +38,16 @@ function normalise(db: DB): DB {
       approvals.push({ id: 'ap-' + x.id, kind: 'Expense', title: x.description, requestedBy: x.submittedBy, amount: x.amount, status: 'Pending', created: x.date, refId: x.id })
     }
   }
-  return { ...db, approvals }
+  return { ...db, approvals, grants: db.grants ?? [] }
 }
 
 function fresh(): Persisted {
   const now = new Date().toISOString()
   return {
     db: normalise(seed()),
-    role: 'CEO',
+    role: 'C-Suite',
     notifications: [
-      { id: 'n0', text: 'Welcome to ARTEMIS OS. Demo data is loaded and saved in this browser.', at: now, read: false, kind: 'info' },
+      { id: 'n0', text: 'Welcome to M-OS. Demo data is loaded and saved in this browser.', at: now, read: false, kind: 'info' },
     ],
     log: [],
     fired: [],
@@ -93,6 +94,8 @@ export interface Store {
   submitExpense: (x: Expense) => void
   setExpenseStatus: (id: string, status: Expense['status']) => void
   decideApproval: (id: string, status: 'Approved' | 'Rejected') => void
+  requestAccess: (docId: string, duration: string, reason: string) => void
+  revokeGrant: (id: string) => void
   completeMeeting: (id: string) => void
   convertAction: (meetingId: string, actionId: string) => void
   taskTouched: (t: Task) => void
@@ -161,7 +164,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true
   }, [isOn])
 
-  const name = (id: string) => ref.current.db.employees.find(e => e.id === id)?.name ?? 'Unknown'
+  const name = (id: string) => ref.current.db.employees.find(e => e.id === id)?.name ?? EXTERNAL[id]?.name ?? 'Unknown'
   const nameRef = useRef(name)
   nameRef.current = name
 
@@ -204,16 +207,36 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const decideApproval = useCallback((id: string, status: 'Approved' | 'Rejected') => {
     const ap = ref.current.db.approvals.find(a => a.id === id)
     if (!ap) return
-    update('approvals', id, { status })
+    const by = ROLE_USER[ref.current.role]
+    update('approvals', id, { status, decidedBy: by, decidedAt: new Date().toISOString() })
+    if (ap.kind === 'Access' && ap.refId && status === 'Approved' && ref.current.db.docs.some(d => d.id === ap.refId)) {
+      const ms = DURATIONS.find(x => x.value === ap.duration)?.ms
+      add('grants', { id: uid('g'), docId: ap.refId, userId: ap.requestedBy, until: ms === undefined || ms === null ? null : new Date(Date.now() + ms).toISOString(), approvedBy: by, at: new Date().toISOString() })
+    }
     if (ap.kind === 'Leave' && ap.refId) update('leaves', ap.refId, { status })
     if (ap.kind === 'Expense' && ap.refId) update('expenses', ap.refId, { status })
     notify(`${status}: ${ap.title}`, status === 'Approved' ? 'success' : 'warn', { to: ap.requestedBy })
-  }, [update, notify])
+  }, [update, notify, add])
+
+  const requestAccess = useCallback((docId: string, duration: string, reason: string) => {
+    const db = ref.current.db
+    const who = ROLE_USER[ref.current.role]
+    const doc = db.docs.find(d => d.id === docId)
+    if (!doc) return
+    const dur = DURATIONS.find(x => x.value === duration)?.label ?? duration
+    add('approvals', { id: uid('ap'), kind: 'Access', title: `File access: ${doc.title} (${dur})`, requestedBy: who, status: 'Pending', created: today(), refId: docId, duration, reason })
+    notify(`Access request: ${nameRef.current(who)} wants "${doc.title}" for ${dur.toLowerCase()}. Managers and C-Suite alerted`, 'info', { to: 'e2', href: '#/inbox?tab=approvals' })
+  }, [add, notify])
+
+  const revokeGrant = useCallback((id: string) => {
+    update('grants', id, { revoked: true })
+    toast('Access revoked', 'info')
+  }, [update, toast])
 
   const projectFor = (m: Meeting) => {
     const db = ref.current.db
     const dept = db.employees.find(e => e.id === m.organiserId)?.deptId
-    return (db.projects.find(p => p.deptId === dept && p.status !== 'Completed') ?? db.projects[0])?.id ?? ''
+    return (db.projects.find(p => p.deptId === dept && p.status !== 'Live') ?? db.projects[0])?.id ?? ''
   }
   const projectForRef = useRef(projectFor)
   projectForRef.current = projectFor
@@ -277,7 +300,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let count = 0
     const newKeys: string[] = []
     const seen = (k: string) => !force && (s.fired.includes(k) || newKeys.includes(k))
-    const cm = db.employees.find(e => e.id === ROLE_USER['Chief Manager'])
+    const cm = db.employees.find(e => e.id === ROLE_USER['Management'])
     const open = db.tasks.filter(t => t.status !== 'Done')
 
     const dueSoon = open.filter(t => { const n = daysFrom(t.due); return n === 0 || n === 1 })
@@ -290,8 +313,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     const overdue = open.filter(t => daysFrom(t.due) < 0)
     const escKeys = overdue.map(t => `escalate:${t.id}:${day}`).filter(k => !seen(k))
-    if (escKeys.length && runAutomation('escalate', `Escalated ${escKeys.length} overdue task${escKeys.length > 1 ? 's' : ''} to ${cm?.name ?? 'Chief Manager'}`)) {
-      notify(`Escalation to ${cm?.name ?? 'Chief Manager'}: ${escKeys.length} task${escKeys.length > 1 ? 's are' : ' is'} overdue (${overdue.slice(0, 3).map(t => `"${t.title}"`).join(', ')}${overdue.length > 3 ? '…' : ''})`, 'warn', { to: cm?.id, href: '#/projects?view=list&filter=overdue', silent: true })
+    if (escKeys.length && runAutomation('escalate', `Escalated ${escKeys.length} overdue task${escKeys.length > 1 ? 's' : ''} to ${cm?.name ?? 'Management'}`)) {
+      notify(`Escalation to ${cm?.name ?? 'Management'}: ${escKeys.length} task${escKeys.length > 1 ? 's are' : ' is'} overdue (${overdue.slice(0, 3).map(t => `"${t.title}"`).join(', ')}${overdue.length > 3 ? '…' : ''})`, 'warn', { to: cm?.id, href: '#/projects?view=list&filter=overdue', silent: true })
       newKeys.push(...escKeys); count++
     }
 
@@ -302,6 +325,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (seen(k)) return
       if (runAutomation('meetingRemind', `Reminded ${m.attendees.length} attendees: "${m.title}" at ${m.start}`)) {
         notify(`Starting soon (${m.start}): ${m.title}`, 'info', { href: '#/meetings/' + m.id, silent: true })
+        newKeys.push(k); count++
+      }
+    })
+
+    const nowIso = new Date().toISOString()
+    db.grants.filter(g => !g.revoked && g.until && g.until <= nowIso).forEach(g => {
+      const k = `revoke:${g.id}`
+      if (s.fired.includes(k) || newKeys.includes(k)) return
+      const doc = db.docs.find(d => d.id === g.docId)
+      if (runAutomation('revoke', `Revoked ${nameRef.current(g.userId)}'s access to "${doc?.title ?? 'file'}" (time limit expired)`)) {
+        notify(`Access expired and revoked: ${nameRef.current(g.userId)} → "${doc?.title ?? 'file'}"`, 'warn', { silent: true, href: '#/documents?tab=audit' })
         newKeys.push(k); count++
       }
     })
@@ -347,8 +381,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     clearNotifications: () => setState(s => ({ ...s, notifications: [] })),
     log: state.log,
     isOn, runAutomation, submitLeave, setLeaveStatus, submitExpense, setExpenseStatus, decideApproval,
-    completeMeeting, convertAction, taskTouched, scan,
-  }), [state, add, update, remove, reset, notify, toast, toasts, dismissToast, isOn, runAutomation, submitLeave, setLeaveStatus, submitExpense, setExpenseStatus, decideApproval, completeMeeting, convertAction, taskTouched, scan])
+    completeMeeting, convertAction, taskTouched, scan, requestAccess, revokeGrant,
+  }), [requestAccess, revokeGrant, state, add, update, remove, reset, notify, toast, toasts, dismissToast, isOn, runAutomation, submitLeave, setLeaveStatus, submitExpense, setExpenseStatus, decideApproval, completeMeeting, convertAction, taskTouched, scan])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
@@ -369,7 +403,7 @@ export function useLookup() {
     const room = new Map(db.rooms.map(x => [x.id, x]))
     return {
       emp: (id?: string) => (id ? emp.get(id) : undefined),
-      empName: (id?: string) => (id ? emp.get(id)?.name ?? 'Unknown' : 'Unassigned'),
+      empName: (id?: string) => (id ? emp.get(id)?.name ?? EXTERNAL[id]?.name ?? 'Unknown' : 'Unassigned'),
       dept: (id?: string) => (id ? dept.get(id) : undefined),
       deptName: (id?: string) => (id ? dept.get(id)?.name ?? '—' : '—'),
       proj: (id?: string) => (id ? proj.get(id) : undefined),

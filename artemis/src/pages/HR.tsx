@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Users, Plus, LogIn, Building2, Home, PlaneTakeoff, UserX, Check, X, Pencil, Trash2, Star, UserPlus, CalendarCheck, Briefcase } from 'lucide-react'
+import { isLead } from '../lib/access'
 import { useDB, useLookup } from '../store'
 import type { Attendance, Candidate, Leave, Stage } from '../data/types'
 import { Avatar, Confirm, DataTable, FormModal, PageHeader, StatCard, StatusBadge, Tabs } from '../components/ui'
@@ -15,7 +16,7 @@ export default function HR() {
   const { db, role, me } = useDB()
   const [tab, setTab] = useState<Tab>((route.query.get('tab') as Tab) || 'attendance')
   useEffect(() => { const t = route.query.get('tab') as Tab | null; if (t) setTab(t) }, [route.query])
-  const pendingLeave = db.leaves.filter(l => l.status === 'Pending' && (role !== 'Employee' || l.employeeId === me)).length
+  const pendingLeave = db.leaves.filter(l => l.status === 'Pending' && (isLead(role) || l.employeeId === me)).length
   return (
     <div className="page">
       <PageHeader icon={<Users size={18} />} title="HR & ATS" sub="Attendance, leave and the Aptiva hiring pipeline" />
@@ -100,7 +101,7 @@ function LeaveTab() {
   const route = useRoute()
   const [edit, setEdit] = useState<Partial<Leave> | null>(null)
   const [del, setDel] = useState<Leave | null>(null)
-  const canDecide = role !== 'Employee'
+  const canDecide = isLead(role)
   useEffect(() => { if (route.query.get('new') === 'leave') setEdit({ employeeId: me, type: 'Casual', from: addDays(today(), 3), to: addDays(today(), 3) }) }, [route.query.toString()]) // eslint-disable-line react-hooks/exhaustive-deps
   const rows = db.leaves.filter(l => canDecide || l.employeeId === me)
   const days = (l: Leave) => Math.round((parseDate(l.to).getTime() - parseDate(l.from).getTime()) / 86400000) + 1

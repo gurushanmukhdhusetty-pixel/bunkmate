@@ -1,4 +1,4 @@
-export type Role = 'CEO' | 'Chief Manager' | 'Employee'
+export type Role = 'C-Suite' | 'Management' | 'Manager' | 'Developer' | 'Intern' | 'Partner' | 'Client'
 
 export interface Department { id: string; name: string; headId: string; color: string }
 export interface Employee {
@@ -9,7 +9,7 @@ export type TaskStatus = 'To do' | 'In progress' | 'Review' | 'Done'
 export type Priority = 'Low' | 'Medium' | 'High' | 'Urgent'
 export interface Project {
   id: string; name: string; client: string; ownerId: string; deptId: string
-  start: string; due: string; status: 'Planning' | 'Active' | 'On hold' | 'Completed'; budget: number
+  start: string; due: string; status: 'Planning' | 'Sandbox' | 'Client Review' | 'Live' | 'On hold'; budget: number
 }
 export interface Task {
   id: string; title: string; projectId: string; assigneeId: string; status: TaskStatus
@@ -52,6 +52,8 @@ export interface Message { id: string; channelId: string; authorId: string; text
 export interface Doc {
   id: string; title: string; type: 'SOP' | 'Policy' | 'Template' | 'Guide' | 'Contract'
   deptId: string; ownerId: string; updated: string; version: string; body: string
+  /** who may open it without a grant */
+  clearance?: 'All' | 'Leads' | 'C-Suite'
 }
 export interface Automation {
   id: string; name: string; trigger: string; action: string; enabled: boolean; key: string; runs: number
@@ -67,6 +69,11 @@ export interface Asset {
 export interface Approval {
   id: string; kind: 'Expense' | 'Leave' | 'Access' | 'Purchase'; title: string; requestedBy: string
   amount?: number; status: 'Pending' | 'Approved' | 'Rejected'; created: string; refId?: string
+  duration?: string; reason?: string; decidedBy?: string; decidedAt?: string
+}
+
+export interface Grant {
+  id: string; docId: string; userId: string; until: string | null; approvedBy: string; at: string; revoked?: boolean
 }
 
 export interface DB {
@@ -74,6 +81,6 @@ export interface DB {
   rooms: Room[]; meetings: Meeting[]; attendance: Attendance[]; leaves: Leave[]
   candidates: Candidate[]; leads: Lead[]; budgets: Budget[]; expenses: Expense[]; invoices: Invoice[]
   channels: Channel[]; messages: Message[]; docs: Doc[]; automations: Automation[]
-  software: Software[]; assets: Asset[]; approvals: Approval[]
+  software: Software[]; assets: Asset[]; approvals: Approval[]; grants: Grant[]
 }
 export type Collection = keyof DB

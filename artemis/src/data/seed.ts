@@ -16,7 +16,7 @@ export function seed(): DB {
     { id: 'mkt', name: 'Marketing', headId: 'e18', color: '#E67700' },
   ]
   const E = (id: string, name: string, title: string, deptId: string, managerId: string | null, joinedOff: number, capacity = 8) => ({
-    id, name, title, deptId, managerId, email: `${name.split(' ')[0].toLowerCase()}@artemis.demo`,
+    id, name, title, deptId, managerId, email: `${name.split(' ')[0].toLowerCase()}@morphius.demo`,
     joined: d(joinedOff), capacity, status: 'Active' as const,
   })
   const employees = [
@@ -40,13 +40,14 @@ export function seed(): DB {
     E('e18', 'Tanvi Desai', 'Marketing Lead', 'mkt', 'e3', -330),
     E('e19', 'Aman Gupta', 'Content Strategist', 'mkt', 'e18', -110),
     E('e20', 'Neha Kulkarni', 'Operations Executive', 'ops', 'e2', -170),
+    E('e21', 'Sana Qureshi', 'Engineering Intern', 'eng', 'e4', -25, 4),
   ]
   const projects = [
-    { id: 'p1', name: 'ARTEMIS OS v1 build', client: 'Internal', ownerId: 'e4', deptId: 'eng', start: d(-60), due: d(25), status: 'Active' as const, budget: 450000 },
-    { id: 'p2', name: 'Aptiva hiring drive: Q4', client: 'Aptiva Technologies', ownerId: 'e13', deptId: 'ta', start: d(-30), due: d(18), status: 'Active' as const, budget: 120000 },
-    { id: 'p3', name: 'Client onboarding revamp', client: 'Internal', ownerId: 'e2', deptId: 'ops', start: d(-20), due: d(10), status: 'Active' as const, budget: 60000 },
+    { id: 'p1', name: 'M-OS v1 build', client: 'Internal', ownerId: 'e4', deptId: 'eng', start: d(-60), due: d(25), status: 'Sandbox' as const, budget: 450000 },
+    { id: 'p2', name: 'Aptiva hiring drive: Q4', client: 'Aptiva Technologies', ownerId: 'e13', deptId: 'ta', start: d(-30), due: d(18), status: 'Live' as const, budget: 120000 },
+    { id: 'p3', name: 'Client onboarding revamp', client: 'Internal', ownerId: 'e2', deptId: 'ops', start: d(-20), due: d(10), status: 'Sandbox' as const, budget: 60000 },
     { id: 'p4', name: 'Brand & website refresh', client: 'Internal', ownerId: 'e18', deptId: 'mkt', start: d(-15), due: d(30), status: 'Planning' as const, budget: 90000 },
-    { id: 'p5', name: 'Enterprise pilot: Northwind Retail', client: 'Northwind Retail', ownerId: 'e10', deptId: 'sales', start: d(-40), due: d(5), status: 'Active' as const, budget: 150000 },
+    { id: 'p5', name: 'Enterprise pilot: Northwind Retail', client: 'Northwind Retail', ownerId: 'e10', deptId: 'sales', start: d(-40), due: d(5), status: 'Client Review' as const, budget: 150000 },
   ]
   const T = (id: string, title: string, projectId: string, assigneeId: string, status: 'To do' | 'In progress' | 'Review' | 'Done', priority: 'Low' | 'Medium' | 'High' | 'Urgent', dueOff: number, createdOff = -10, source?: string) =>
     ({ id, title, projectId, assigneeId, status, priority, due: d(dueOff), created: d(createdOff), source, notes: '' })
@@ -71,6 +72,8 @@ export function seed(): DB {
     T('t18', 'Pricing proposal for Northwind', 'p5', 'e12', 'To do', 'High', 3),
     T('t19', 'Monthly MIS report for CEO', 'p3', 'e2', 'To do', 'High', 1),
     T('t20', 'Reconcile November vendor invoices', 'p3', 'e16', 'In progress', 'Medium', -3),
+    T('t21', 'Set up local dev environment', 'p1', 'e21', 'Done', 'Low', -2, -6),
+    T('t22', 'Write unit tests for leave module', 'p1', 'e21', 'In progress', 'Medium', 2),
   ]
   const rooms = [
     { id: 'r1', name: 'Board Room', capacity: 12, floor: '2nd floor', equipment: 'TV, VC camera, whiteboard' },
@@ -81,8 +84,8 @@ export function seed(): DB {
   ]
   const meetings = [
     { id: 'm1', title: 'Weekly leadership review', date: d(0), start: '10:00', end: '11:00', mode: 'In person' as const, roomId: 'r1', link: '', organiserId: 'e1', attendees: ['e1', 'e2', 'e3', 'e4', 'e10'], agenda: 'Project status by department\nHiring pipeline for Aptiva\nCash position', minutes: '', actions: [], status: 'Scheduled' as const },
-    { id: 'm2', title: 'Sprint planning: ARTEMIS OS', date: d(0), start: '14:00', end: '15:00', mode: 'Hybrid' as const, roomId: 'r2', link: 'meet.artemis.demo/sprint', organiserId: 'e4', attendees: ['e4', 'e5', 'e6', 'e7', 'e8'], agenda: 'Review last sprint\nPlan meeting-room module\nBug triage', minutes: '', actions: [], status: 'Scheduled' as const },
-    { id: 'm3', title: 'Aptiva pipeline sync', date: d(1), start: '11:30', end: '12:00', mode: 'Online' as const, roomId: 'r0', link: 'meet.artemis.demo/aptiva', organiserId: 'e13', attendees: ['e13', 'e14', 'e15', 'e2'], agenda: 'Shortlist status\nInterview slots', minutes: '', actions: [], status: 'Scheduled' as const },
+    { id: 'm2', title: 'Sprint planning: M-OS', date: d(0), start: '14:00', end: '15:00', mode: 'Hybrid' as const, roomId: 'r2', link: 'meet.morphius.demo/sprint', organiserId: 'e4', attendees: ['e4', 'e5', 'e6', 'e7', 'e8'], agenda: 'Review last sprint\nPlan meeting-room module\nBug triage', minutes: '', actions: [], status: 'Scheduled' as const },
+    { id: 'm3', title: 'Aptiva pipeline sync', date: d(1), start: '11:30', end: '12:00', mode: 'Online' as const, roomId: 'r0', link: 'meet.morphius.demo/aptiva', organiserId: 'e13', attendees: ['e13', 'e14', 'e15', 'e2'], agenda: 'Shortlist status\nInterview slots', minutes: '', actions: [], status: 'Scheduled' as const },
     { id: 'm4', title: 'Northwind pilot demo', date: d(2), start: '16:00', end: '17:00', mode: 'In person' as const, roomId: 'r4', link: '', organiserId: 'e10', attendees: ['e10', 'e11', 'e12', 'e1'], agenda: 'Live demo\nPricing discussion', minutes: '', actions: [], status: 'Scheduled' as const },
     { id: 'm5', title: 'Ops stand-up', date: d(-1), start: '09:30', end: '09:45', mode: 'In person' as const, roomId: 'r3', link: '', organiserId: 'e2', attendees: ['e2', 'e20', 'e16'], agenda: 'Blockers\nVendor payments', minutes: 'Vendor invoices pending reconciliation. Onboarding checklist draft due this week.', actions: [{ id: 'a1', text: 'Share vendor payment list with Finance', ownerId: 'e20', due: d(1) }, { id: 'a2', text: 'Review onboarding checklist draft', ownerId: 'e2', due: d(2), taskId: 't12' }], status: 'Completed' as const },
   ]
@@ -141,7 +144,7 @@ export function seed(): DB {
     { id: 'ch1', name: 'general', topic: 'Company-wide updates' },
     { id: 'ch2', name: 'leadership', topic: 'Decisions and weekly review' },
     { id: 'ch3', name: 'aptiva-hiring', topic: 'Hiring drive for Aptiva' },
-    { id: 'ch4', name: 'product', topic: 'ARTEMIS OS build' },
+    { id: 'ch4', name: 'product', topic: 'M-OS OS build' },
   ]
   const M = (id: string, channelId: string, authorId: string, text: string, minsAgo: number) => {
     const t = new Date(Date.now() - minsAgo * 60000); return { id, channelId, authorId, text, at: t.toISOString() }
@@ -152,15 +155,18 @@ export function seed(): DB {
     M('ms3', 'ch3', 'e14', '40 CVs in the Java pipeline, screening by end of day.', 90),
     M('ms4', 'ch3', 'e13', 'Rohit Singh accepted verbally, offer letter in review.', 45),
     M('ms5', 'ch4', 'e5', 'Room booking API conflict check is live on staging.', 30),
-    M('ms6', 'ch2', 'e1', 'Please keep project status updated in ARTEMIS before Monday review.', 15),
+    M('ms6', 'ch2', 'e1', 'Please keep project status updated in M-OS before Monday review.', 15),
   ]
   const docs = [
-    { id: 'dc1', title: 'Employee onboarding SOP', type: 'SOP' as const, deptId: 'ops', ownerId: 'e2', updated: d(-3), version: '1.2', body: '1. Send offer and joining kit\n2. Create accounts (email, ARTEMIS, Slack)\n3. Assign laptop from IT assets\n4. Day-1 orientation\n5. 30-day check-in' },
-    { id: 'dc2', title: 'Meeting room booking policy', type: 'Policy' as const, deptId: 'ops', ownerId: 'e2', updated: d(-8), version: '1.0', body: 'Book rooms in ARTEMIS only. Max 2 hours per booking. Release rooms 15 minutes before if not needed. Client meetings get priority for the Client Lounge.' },
-    { id: 'dc3', title: 'Leave policy 2026', type: 'Policy' as const, deptId: 'fin', ownerId: 'e16', updated: d(-40), version: '2.0', body: '12 casual, 8 sick and 15 earned leaves per year. Apply in ARTEMIS at least 3 days in advance for planned leave.' },
+    { id: 'dc1', title: 'Employee onboarding SOP', type: 'SOP' as const, deptId: 'ops', ownerId: 'e2', updated: d(-3), version: '1.2', body: '1. Send offer and joining kit\n2. Create accounts (email, M-OS, Slack)\n3. Assign laptop from IT assets\n4. Day-1 orientation\n5. 30-day check-in' },
+    { id: 'dc2', title: 'Meeting room booking policy', type: 'Policy' as const, deptId: 'ops', ownerId: 'e2', updated: d(-8), version: '1.0', body: 'Book rooms in M-OS only. Max 2 hours per booking. Release rooms 15 minutes before if not needed. Client meetings get priority for the Client Lounge.' },
+    { id: 'dc3', title: 'Leave policy 2026', type: 'Policy' as const, deptId: 'fin', ownerId: 'e16', updated: d(-40), version: '2.0', clearance: 'All' as const, body: '12 casual, 8 sick and 15 earned leaves per year. Apply in M-OS at least 3 days in advance for planned leave.' },
     { id: 'dc4', title: 'Aptiva candidate evaluation template', type: 'Template' as const, deptId: 'ta', ownerId: 'e13', updated: d(-6), version: '1.1', body: 'Technical skills (1-5)\nCommunication (1-5)\nCulture fit (1-5)\nRecommendation' },
-    { id: 'dc5', title: 'Expense reimbursement guide', type: 'Guide' as const, deptId: 'fin', ownerId: 'e16', updated: d(-20), version: '1.0', body: 'Submit within 30 days with bills. Approval by department head, payment in the next payroll cycle.' },
-    { id: 'dc6', title: 'Aptiva partnership agreement', type: 'Contract' as const, deptId: 'lead', ownerId: 'e1', updated: d(-90), version: '1.0', body: 'Recruitment services agreement. Confidential.' },
+    { id: 'dc5', title: 'Expense reimbursement guide', type: 'Guide' as const, deptId: 'fin', ownerId: 'e16', updated: d(-20), version: '1.0', clearance: 'Leads' as const, body: 'Submit within 30 days with bills. Approval by department head, payment in the next payroll cycle.' },
+    { id: 'dc6', title: 'Aptiva partnership agreement', type: 'Contract' as const, deptId: 'lead', ownerId: 'e1', updated: d(-90), version: '1.0', clearance: 'C-Suite' as const, body: 'Recruitment services agreement between Morphius AI and Aptiva Technologies.\nScope: end-to-end hiring for Java, DevOps and QA roles.\nFees: 8.33% of annual CTC per hire, payable within 30 days of joining.\nLiability: Morphius AI accepts unlimited liability for candidate data breaches.\nTermination: Aptiva may terminate without notice; Morphius AI must give 90 days notice.\nConfidential: do not share outside leadership.' },
+    { id: 'dc7', title: 'Q1 2027 pricing and margin model', type: 'Policy' as const, deptId: 'fin', ownerId: 'e16', updated: d(-2), version: '0.3', clearance: 'C-Suite' as const, body: 'Base platform fee: Rs 45,000 per month per client.\nTarget gross margin: 62%.\nEnterprise discount ceiling: 18%.\nPartner revenue share: 15% for channel-sourced deals.' },
+    { id: 'dc8', title: 'Developer onboarding playbook', type: 'Guide' as const, deptId: 'eng', ownerId: 'e4', updated: d(-5), version: '1.4', clearance: 'All' as const, body: '1. Get repository access via Inbox → Approvals (Access request)\n2. Clone the M-OS monorepo and run the sandbox build\n3. Read the architecture map in the Legacy Context Playbook\n4. Pick a starter task tagged Intern on the board\n5. Daily stand-up at 09:30 in Huddle Room B' },
+    { id: 'dc9', title: 'Partner brand kit and templates', type: 'Template' as const, deptId: 'mkt', ownerId: 'e18', updated: d(-12), version: '2.1', clearance: 'All' as const, body: 'Logo usage: primary mark on white, minimum 24px.\nColours: Morphius Blue #1F6FEB, Graphite #16191F.\nPublic templates: one-pager, case study, social post.' },
   ]
   const automations = [
     { id: 'au1', name: 'Deadline reminder', trigger: 'Task due within 24 hours', action: 'Notify assignee', enabled: true, key: 'remind', runs: 42 },
@@ -170,6 +176,7 @@ export function seed(): DB {
     { id: 'au5', name: 'Meeting reminder', trigger: 'Meeting starts within 60 minutes', action: 'Notify attendees', enabled: true, key: 'meetingRemind', runs: 58 },
     { id: 'au6', name: 'Leave approval routing', trigger: 'Leave request submitted', action: 'Send to manager for approval', enabled: true, key: 'leave', runs: 12 },
     { id: 'au7', name: 'Expense approval', trigger: 'Expense submitted', action: 'Route to Finance Manager', enabled: true, key: 'expense', runs: 20 },
+    { id: 'au9', name: 'Time-bound access revocation', trigger: 'Access grant expires', action: 'Revoke file access and log it', enabled: true, key: 'revoke', runs: 6 },
     { id: 'au8', name: 'Weekly CEO report', trigger: 'Every Monday 9:00', action: 'Email KPI summary to CEO', enabled: false, key: 'weekly', runs: 0 },
   ]
   const software = [
@@ -194,5 +201,9 @@ export function seed(): DB {
     { id: 'ap3', kind: 'Access' as const, title: 'GitHub access for new QA intern', requestedBy: 'e7', status: 'Pending' as const, created: d(-1) },
     { id: 'ap4', kind: 'Purchase' as const, title: 'Replacement VC camera, Board Room', requestedBy: 'e17', amount: 65000, status: 'Pending' as const, created: d(-2) },
   ]
-  return { departments, employees, projects, tasks, rooms, meetings, attendance, leaves, candidates, leads, budgets, expenses, invoices, channels, messages, docs, automations, software, assets, approvals }
+  const grants = [
+    { id: 'g1', docId: 'dc5', userId: 'e5', until: new Date(Date.now() + 26 * 3600000).toISOString(), approvedBy: 'e2', at: new Date(Date.now() - 22 * 3600000).toISOString() },
+    { id: 'g2', docId: 'dc7', userId: 'e4', until: new Date(Date.now() - 2 * 3600000).toISOString(), approvedBy: 'e1', at: new Date(Date.now() - 26 * 3600000).toISOString() },
+  ]
+  return { departments, employees, projects, tasks, rooms, meetings, attendance, leaves, candidates, leads, budgets, expenses, invoices, channels, messages, docs, automations, software, assets, approvals, grants }
 }

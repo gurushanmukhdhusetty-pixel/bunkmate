@@ -14,6 +14,9 @@ import Documents from './pages/Documents'
 import Automation from './pages/Automation'
 import ITAdmin from './pages/ITAdmin'
 import Analytics from './pages/Analytics'
+import Restricted from './pages/Restricted'
+import { useDB } from './store'
+import { canOpen } from './lib/access'
 
 const PAGES: Record<string, () => React.JSX.Element> = {
   dashboard: Dashboard, projects: Projects, meetings: Meetings, inbox: InboxPage, organisation: Organisation, hr: HR,
@@ -23,15 +26,16 @@ const PAGES: Record<string, () => React.JSX.Element> = {
 export default function App() {
   const route = useRoute()
   const page = PAGES[route.path[0] ?? ''] ? route.path[0] : 'dashboard'
-  const Page = PAGES[page]
+  const { role } = useDB()
+  const Page = canOpen(role, page) ? PAGES[page] : Restricted
   useEffect(() => {
     const label = NAV.flatMap(g => g.items).find(i => i.id === page)?.label
-    document.title = `${label ?? 'Dashboard'} · ARTEMIS OS`
+    document.title = `${label ?? 'Dashboard'} · M-OS`
   }, [page])
   useEffect(() => { document.querySelector('.content')?.scrollTo(0, 0) }, [page])
   return (
     <Layout page={page}>
-      <Page key={page} />
+      <Page key={page + role} />
     </Layout>
   )
 }

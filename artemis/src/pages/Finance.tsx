@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Wallet, Plus, Pencil, Trash2, Check, X, Banknote, Receipt, FileText, PieChart, AlertTriangle, Send, IndianRupee, Clock } from 'lucide-react'
+import { isLead } from '../lib/access'
 import { useDB, useLookup } from '../store'
 import type { Expense, Invoice } from '../data/types'
 import { Avatar, Badge, Card, Confirm, DataTable, FormModal, PageHeader, StatCard, StatusBadge, Tabs } from '../components/ui'
@@ -89,7 +90,7 @@ function ExpensesTab() {
   const route = useRoute()
   const [edit, setEdit] = useState<Partial<Expense> | null>(null)
   const [del, setDel] = useState<Expense | null>(null)
-  const canDecide = role !== 'Employee'
+  const canDecide = isLead(role)
   const blank = (): Partial<Expense> => ({ date: today(), deptId: L.emp(me)?.deptId, category: 'Travel', submittedBy: me, amount: 0 })
   useEffect(() => { if (route.query.get('new') === 'expense') setEdit(blank()) }, [route.query.toString()]) // eslint-disable-line react-hooks/exhaustive-deps
   const fields: Field[] = [

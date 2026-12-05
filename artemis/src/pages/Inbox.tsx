@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Inbox as InboxIcon, Hash, Plus, Send, Pencil, Trash2, Check, X, MessageSquare, ClipboardCheck } from 'lucide-react'
+import { isLead } from '../lib/access'
 import { useDB, useLookup } from '../store'
 import type { Approval, Channel, Message } from '../data/types'
 import { Avatar, Badge, Confirm, DataTable, EmptyState, FormModal, PageHeader, StatusBadge, Tabs } from '../components/ui'
@@ -13,7 +14,7 @@ export default function InboxPage() {
   const route = useRoute()
   const [tab, setTab] = useState<Tab>((route.query.get('tab') as Tab) || 'channels')
   useEffect(() => { const t = route.query.get('tab') as Tab | null; if (t) setTab(t) }, [route.query])
-  const pending = db.approvals.filter(a => a.status === 'Pending' && (role !== 'Employee' || a.requestedBy === me)).length
+  const pending = db.approvals.filter(a => a.status === 'Pending' && (isLead(role) || a.requestedBy === me)).length
   return (
     <div className="page">
       <PageHeader icon={<InboxIcon size={18} />} title="Inbox & approvals" sub="Team channels and everything waiting on a decision" />
@@ -130,7 +131,7 @@ function Approvals() {
   const L = useLookup()
   const [creating, setCreating] = useState(false)
   const [del, setDel] = useState<Approval | null>(null)
-  const canDecide = role !== 'Employee'
+  const canDecide = isLead(role)
   const rows = db.approvals.filter(a => canDecide || a.requestedBy === me).sort((a, b) => (a.status === 'Pending' ? 0 : 1) - (b.status === 'Pending' ? 0 : 1) || b.created.localeCompare(a.created))
   return (
     <>

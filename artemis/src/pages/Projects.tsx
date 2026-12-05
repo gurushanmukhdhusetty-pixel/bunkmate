@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FolderKanban, Plus, LayoutGrid, List, Briefcase, Pencil, Trash2, CalendarClock, AlertCircle, Link2, Check, User } from 'lucide-react'
+import { isLead } from '../lib/access'
 import { useDB, useLookup } from '../store'
 import type { Project, Task, TaskStatus } from '../data/types'
 import { Avatar, Badge, Confirm, DataTable, EmptyState, FormModal, PageHeader, Progress, Segmented, StatusBadge } from '../components/ui'
@@ -32,7 +33,7 @@ export default function Projects() {
   const route = useRoute()
   const taskFields = useTaskFields()
   const [view, setView] = useState<View>((route.query.get('view') as View) || 'board')
-  const [mine, setMine] = useState(role === 'Employee')
+  const [mine, setMine] = useState(!isLead(role))
   const [projectId, setProjectId] = useState(route.query.get('project') ?? '')
   const [editing, setEditing] = useState<Partial<Task> | null>(null)
   const [projEdit, setProjEdit] = useState<Partial<Project> | null>(null)
@@ -41,7 +42,7 @@ export default function Projects() {
   const [dragId, setDragId] = useState<string | null>(null)
   const [overCol, setOverCol] = useState<TaskStatus | null>(null)
 
-  useEffect(() => { setMine(role === 'Employee') }, [role])
+  useEffect(() => { setMine(!isLead(role)) }, [role])
 
   // deep links: ?task=, ?new=task, ?project=, ?view=
   useEffect(() => {
@@ -89,7 +90,7 @@ export default function Projects() {
     { name: 'client', label: 'Client', type: 'text', required: true, half: true, placeholder: 'Internal' },
     { name: 'ownerId', label: 'Owner', type: 'select', required: true, options: L.empOptions, half: true },
     { name: 'deptId', label: 'Department', type: 'select', required: true, options: L.deptOptions, half: true },
-    { name: 'status', label: 'Status', type: 'select', required: true, options: ['Planning', 'Active', 'On hold', 'Completed'].map(s => ({ value: s, label: s })), half: true },
+    { name: 'status', label: 'Status', type: 'select', required: true, options: ['Planning', 'Sandbox', 'Client Review', 'Live', 'On hold'].map(s => ({ value: s, label: s })), half: true },
     { name: 'start', label: 'Start', type: 'date', required: true, third: true },
     { name: 'due', label: 'Due', type: 'date', required: true, third: true },
     { name: 'budget', label: 'Budget (₹)', type: 'number', required: true, min: 0, third: true },
@@ -207,7 +208,7 @@ export default function Projects() {
         <div className="grid-cards">
           {db.projects.map(p => {
             const s = projStats(p)
-            const late = p.status !== 'Completed' && daysFrom(p.due) < 0
+            const late = p.status !== 'Live' && daysFrom(p.due) < 0
             return (
               <div key={p.id} className="card proj-card">
                 <div className="row between">

@@ -19,10 +19,10 @@ export default function Dashboard() {
         <div>
           <p className="muted small">{fmtDateLong(today())}</p>
           <h1>{greet}, {L.empName(me).split(' ')[0]}</h1>
-          <p className="muted">{role === 'CEO' ? 'Company overview across projects, revenue, people and spend.' : role === 'Chief Manager' ? 'Operations: approvals, overdue work, rooms and attendance.' : 'Your tasks and meetings for today.'}</p>
+          <p className="muted">{role === 'C-Suite' ? 'Company overview across projects, revenue, people and spend.' : role === 'Management' || role === 'Manager' ? 'Operations: approvals, overdue work, rooms and attendance.' : 'Your tasks and meetings for today.'}</p>
         </div>
       </div>
-      {role === 'CEO' ? <CeoDash /> : role === 'Chief Manager' ? <ManagerDash /> : <EmployeeDash />}
+      {role === 'C-Suite' ? <CeoDash /> : role === 'Management' || role === 'Manager' ? <ManagerDash /> : <EmployeeDash />}
     </div>
   )
 }

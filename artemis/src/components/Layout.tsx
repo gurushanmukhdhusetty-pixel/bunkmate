@@ -3,8 +3,9 @@ import type { ReactNode } from 'react'
 import {
   LayoutDashboard, FolderKanban, CalendarDays, Inbox, Network, Users, Handshake, Wallet, DoorOpen, FileText,
   Workflow, MonitorCog, BarChart3, Search, Bell, Plus, ChevronDown, RotateCcw, CheckCircle2, AlertTriangle, Info, XCircle,
-  X, Menu as MenuIcon, CheckSquare, UserPlus, Receipt, Target, PlaneTakeoff, FilePlus2, Sparkles,
+  X, Menu as MenuIcon, CheckSquare, UserPlus, Receipt, Target, PlaneTakeoff, FilePlus2, Sparkles, Lock,
 } from 'lucide-react'
+import { isLead, canOpen, ROLES, EXTERNAL } from '../lib/access'
 import { useDB, useLookup } from '../store'
 import type { Role } from '../data/types'
 import { navigate } from '../lib/router'
@@ -23,7 +24,7 @@ export const NAV: { group: string; items: { id: string; label: string; icon: Rea
     { id: 'hr', label: 'HR & ATS', icon: <Users size={16} /> },
   ] },
   { group: 'Business', items: [
-    { id: 'crm', label: 'CRM', icon: <Handshake size={16} /> },
+    { id: 'crm', label: 'Client Codex', icon: <Handshake size={16} /> },
     { id: 'finance', label: 'Finance', icon: <Wallet size={16} /> },
   ] },
   { group: 'Operations', items: [
@@ -41,7 +42,7 @@ export function Layout({ page, children }: { page: string; children: ReactNode }
   const [confirmReset, setConfirmReset] = useState(false)
   const { reset } = useDB()
   const pendingApprovals = db.approvals.filter(a => a.status === 'Pending').length
-  const badge: Record<string, number> = { inbox: role === 'Employee' ? 0 : pendingApprovals }
+  const badge: Record<string, number> = { inbox: !isLead(role) ? 0 : pendingApprovals }
 
   useEffect(() => { setMobileNav(false) }, [page])
 
@@ -51,15 +52,15 @@ export function Layout({ page, children }: { page: string; children: ReactNode }
         <div className="brand">
           <span className="brand-mark"><Sparkles size={16} /></span>
           <div>
-            <div className="brand-name">ARTEMIS OS</div>
-            <div className="brand-sub">Morphius AI workspace</div>
+            <div className="brand-name">M-OS</div>
+            <div className="brand-sub">Morphius Unified OS</div>
           </div>
         </div>
         <nav className="nav">
-          {NAV.map(g => (
+          {NAV.filter(g => g.items.some(it => canOpen(role, it.id))).map(g => (
             <div key={g.group} className="nav-group">
               <div className="nav-group-label">{g.group}</div>
-              {g.items.map(it => (
+              {g.items.filter(it => canOpen(role, it.id)).map(it => (
                 <a key={it.id} href={`#/${it.id}`} className={`nav-item ${page === it.id ? 'active' : ''}`}>
                   {it.icon}<span>{it.label}</span>
                   {badge[it.id] ? <span className="nav-badge">{badge[it.id]}</span> : null}
@@ -69,6 +70,7 @@ export function Layout({ page, children }: { page: string; children: ReactNode }
           ))}
         </nav>
         <div className="sidebar-foot">
+          <div className="access-note"><Lock size={12} /> {NAV.flatMap(g => g.items).filter(i => !canOpen(role, i.id)).length} modules hidden for {role}</div>
           <button className="btn btn-sm btn-ghost w-full" onClick={() => setConfirmReset(true)}><RotateCcw size={14} /> Reset demo data</button>
         </div>
       </aside>
@@ -84,13 +86,12 @@ export function Layout({ page, children }: { page: string; children: ReactNode }
   )
 }
 
-const ROLES: Role[] = ['CEO', 'Chief Manager', 'Employee']
 
 function Topbar({ onMenu }: { onMenu: () => void }) {
   const { role, setRole, me, notifications, markAllRead, clearNotifications } = useDB()
   const L = useLookup()
   const unread = notifications.filter(n => !n.read).length
-  const meEmp = L.emp(me)
+  const meEmp = L.emp(me) ?? EXTERNAL[me]
 
   return (
     <header className="topbar">
@@ -147,7 +148,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
           )}
         </Dropdown>
 
-        <Dropdown width={240} trigger={(_o, t) => (
+        <Dropdown width={330} trigger={(_o, t) => (
           <button className="role-btn" onClick={t}>
             <Avatar name={meEmp?.name ?? role} size={26} />
             <span className="role-meta"><span className="role-name">{meEmp?.name}</span><span className="role-role">{role}</span></span>
@@ -156,13 +157,13 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
         )}>
           {close => (
             <div className="menu-list">
-              <div className="menu-label">Switch role (demo)</div>
-              {ROLES.map(r => {
-                const e = L.emp({ CEO: 'e1', 'Chief Manager': 'e2', Employee: 'e5' }[r])
+              <div className="menu-label">Access level (demo)</div>
+              {ROLES.map(({ role: r, user, desc }) => {
+                const e = L.emp(user) ?? EXTERNAL[user]
                 return (
-                  <button key={r} className={`menu-item ${r === role ? 'on' : ''}`} onClick={() => { setRole(r); close() }}>
+                  <button key={r} className={`menu-item ${r === role ? 'on' : ''}`} onClick={() => { setRole(r as Role); close(); navigate('#/dashboard') }}>
                     <Avatar name={e?.name ?? r} size={22} />
-                    <span className="col"><span>{r}</span><span className="muted small">{e?.name} · {e?.title}</span></span>
+                    <span className="col"><span><b>{r}</b> · {e?.name}</span><span className="muted small">{desc}</span></span>
                   </button>
                 )
               })}

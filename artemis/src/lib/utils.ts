@@ -1,5 +1,4 @@
 import { ymd } from '../data/seed'
-import type { Role } from '../data/types'
 
 export { ymd }
 
@@ -87,7 +86,6 @@ export const nowMin = () => {
 export const overlaps = (aS: string, aE: string, bS: string, bE: string) =>
   toMin(aS) < toMin(bE) && toMin(bS) < toMin(aE)
 
-export const ROLE_USER: Record<Role, string> = { CEO: 'e1', 'Chief Manager': 'e2', Employee: 'e5' }
 
 export const initials = (name: string) =>
   name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()

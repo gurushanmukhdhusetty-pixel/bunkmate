@@ -19,7 +19,7 @@ export default function HR() {
   const pendingLeave = db.leaves.filter(l => l.status === 'Pending' && (isLead(role) || l.employeeId === me)).length
   return (
     <div className="page">
-      <PageHeader icon={<Users size={18} />} title="HR & ATS" sub="Attendance, leave and the Aptiva hiring pipeline" />
+      <PageHeader icon={<Users size={18} />} title="HR & ATS" sub="Attendance, leave and the Lumora hiring pipeline" />
       <Tabs<Tab> value={tab} onChange={t => { setTab(t); setQuery('tab', t) }} tabs={[
         { value: 'attendance', label: <><CalendarCheck size={14} /> Attendance</> },
         { value: 'leave', label: <><PlaneTakeoff size={14} /> Leave</>, count: pendingLeave },
@@ -166,7 +166,7 @@ function AtsTab() {
   const [over, setOver] = useState<Stage | null>(null)
   const [roleF, setRoleF] = useState('')
   useEffect(() => {
-    if (route.query.get('new') === 'candidate') setEdit({ stage: 'Applied', client: 'Aptiva Technologies', applied: today(), rating: 0, recruiterId: me, source: 'LinkedIn' })
+    if (route.query.get('new') === 'candidate') setEdit({ stage: 'Applied', client: 'Lumora Technologies', applied: today(), rating: 0, recruiterId: me, source: 'LinkedIn' })
     const c = route.query.get('candidate'); if (c) { const x = db.candidates.find(y => y.id === c); if (x) setEdit(x) }
   }, [route.query.toString()]) // eslint-disable-line react-hooks/exhaustive-deps
   const roles = [...new Set(db.candidates.map(c => c.role))]
@@ -197,7 +197,7 @@ function AtsTab() {
           ))}
         </div>
         <select className="select-sm" value={roleF} onChange={e => setRoleF(e.target.value)}><option value="">All roles</option>{roles.map(r => <option key={r}>{r}</option>)}</select>
-        <button className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setEdit({ stage: 'Applied', client: 'Aptiva Technologies', applied: today(), rating: 0, recruiterId: recruiters[0]?.id, source: 'LinkedIn' })}><UserPlus size={14} /> Add candidate</button>
+        <button className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setEdit({ stage: 'Applied', client: 'Lumora Technologies', applied: today(), rating: 0, recruiterId: recruiters[0]?.id, source: 'LinkedIn' })}><UserPlus size={14} /> Add candidate</button>
       </div>
       <div className="kanban kanban-6">
         {STAGES.map(s => {

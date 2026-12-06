@@ -84,7 +84,7 @@ export default function Analytics() {
         <StatCard label="Room utilisation" value={`${roomUtil}%`} sub={`${(roomMin / 60).toFixed(1)}h booked of ${rooms.length * 45}h`} icon={<DoorOpen size={16} />} tone="teal" />
         <StatCard label="Pipeline value" value={inrShort(pipeline)} sub={`${openLeads.length} open deals`} icon={<TrendingUp size={16} />} />
         <StatCard label="Spend vs budget" value={`${pct(spend, budget)}%`} sub={`${inrShort(spend)} of ${inrShort(budget)}`} icon={<Wallet size={16} />} tone="amber" />
-        <StatCard label="Hiring funnel" value={`${funnel[4].value}/${funnel[0].value}`} sub={`Hired of ${funnel[0].value} applicants (Aptiva)`} icon={<UserCheck size={16} />} tone="green" />
+        <StatCard label="Hiring funnel" value={`${funnel[4].value}/${funnel[0].value}`} sub={`Hired of ${funnel[0].value} applicants (Lumora)`} icon={<UserCheck size={16} />} tone="green" />
       </div>
 
       <div className="grid-2">
@@ -98,7 +98,7 @@ export default function Analytics() {
       <div className="grid-3">
         <Card title="Meeting hours this week"><BarChart data={meetDays} height={200} format={n => `${n}h`} highlight={(parseDate(today()).getDay() + 6) % 7} /></Card>
         <Card title="Pipeline by stage"><Donut data={leadStages} format={inrShort} center={inrShort(pipeline)} sub="open pipeline" size={130} /></Card>
-        <Card title="Hiring funnel · Aptiva"><Funnel data={funnel} /><div className="muted small" style={{ marginTop: 12 }}>Conversion applied → hired: <b>{pct(funnel[4].value, funnel[0].value)}%</b></div></Card>
+        <Card title="Hiring funnel · Lumora"><Funnel data={funnel} /><div className="muted small" style={{ marginTop: 12 }}>Conversion applied → hired: <b>{pct(funnel[4].value, funnel[0].value)}%</b></div></Card>
       </div>
       <Card title="Budget utilisation by department">
         <div className="grid-2 tight">

@@ -44,7 +44,7 @@ export function seed(): DB {
   ]
   const projects = [
     { id: 'p1', name: 'M-OS v1 build', client: 'Internal', ownerId: 'e4', deptId: 'eng', start: d(-60), due: d(25), status: 'Sandbox' as const, budget: 450000 },
-    { id: 'p2', name: 'Aptiva hiring drive: Q4', client: 'Aptiva Technologies', ownerId: 'e13', deptId: 'ta', start: d(-30), due: d(18), status: 'Live' as const, budget: 120000 },
+    { id: 'p2', name: 'Lumora hiring drive: Q4', client: 'Lumora Technologies', ownerId: 'e13', deptId: 'ta', start: d(-30), due: d(18), status: 'Live' as const, budget: 120000 },
     { id: 'p3', name: 'Client onboarding revamp', client: 'Internal', ownerId: 'e2', deptId: 'ops', start: d(-20), due: d(10), status: 'Sandbox' as const, budget: 60000 },
     { id: 'p4', name: 'Brand & website refresh', client: 'Internal', ownerId: 'e18', deptId: 'mkt', start: d(-15), due: d(30), status: 'Planning' as const, budget: 90000 },
     { id: 'p5', name: 'Enterprise pilot: Northwind Retail', client: 'Northwind Retail', ownerId: 'e10', deptId: 'sales', start: d(-40), due: d(5), status: 'Client Review' as const, budget: 150000 },
@@ -60,7 +60,7 @@ export function seed(): DB {
     T('t6', 'Design system tokens', 'p1', 'e9', 'Done', 'Low', -4, -18),
     T('t7', 'Screen 40 CVs for Java developer roles', 'p2', 'e14', 'In progress', 'High', 0),
     T('t8', 'Schedule 12 technical interviews', 'p2', 'e15', 'To do', 'High', 2),
-    T('t9', 'Send weekly pipeline report to Aptiva', 'p2', 'e13', 'To do', 'Medium', -1),
+    T('t9', 'Send weekly pipeline report to Lumora', 'p2', 'e13', 'To do', 'Medium', -1),
     T('t10', 'Offer letters for 3 selected candidates', 'p2', 'e13', 'Review', 'Urgent', 1),
     T('t11', 'Map current onboarding steps', 'p3', 'e20', 'Done', 'Medium', -3, -15),
     T('t12', 'Create onboarding checklist SOP', 'p3', 'e2', 'In progress', 'Medium', 4),
@@ -83,9 +83,9 @@ export function seed(): DB {
     { id: 'r0', name: 'No room (online)', capacity: 0, floor: '-', equipment: '-' },
   ]
   const meetings = [
-    { id: 'm1', title: 'Weekly leadership review', date: d(0), start: '10:00', end: '11:00', mode: 'In person' as const, roomId: 'r1', link: '', organiserId: 'e1', attendees: ['e1', 'e2', 'e3', 'e4', 'e10'], agenda: 'Project status by department\nHiring pipeline for Aptiva\nCash position', minutes: '', actions: [], status: 'Scheduled' as const },
+    { id: 'm1', title: 'Weekly leadership review', date: d(0), start: '10:00', end: '11:00', mode: 'In person' as const, roomId: 'r1', link: '', organiserId: 'e1', attendees: ['e1', 'e2', 'e3', 'e4', 'e10'], agenda: 'Project status by department\nHiring pipeline for Lumora\nCash position', minutes: '', actions: [], status: 'Scheduled' as const },
     { id: 'm2', title: 'Sprint planning: M-OS', date: d(0), start: '14:00', end: '15:00', mode: 'Hybrid' as const, roomId: 'r2', link: 'meet.morphius.demo/sprint', organiserId: 'e4', attendees: ['e4', 'e5', 'e6', 'e7', 'e8'], agenda: 'Review last sprint\nPlan meeting-room module\nBug triage', minutes: '', actions: [], status: 'Scheduled' as const },
-    { id: 'm3', title: 'Aptiva pipeline sync', date: d(1), start: '11:30', end: '12:00', mode: 'Online' as const, roomId: 'r0', link: 'meet.morphius.demo/aptiva', organiserId: 'e13', attendees: ['e13', 'e14', 'e15', 'e2'], agenda: 'Shortlist status\nInterview slots', minutes: '', actions: [], status: 'Scheduled' as const },
+    { id: 'm3', title: 'Lumora pipeline sync', date: d(1), start: '11:30', end: '12:00', mode: 'Online' as const, roomId: 'r0', link: 'meet.morphius.demo/lumora', organiserId: 'e13', attendees: ['e13', 'e14', 'e15', 'e2'], agenda: 'Shortlist status\nInterview slots', minutes: '', actions: [], status: 'Scheduled' as const },
     { id: 'm4', title: 'Northwind pilot demo', date: d(2), start: '16:00', end: '17:00', mode: 'In person' as const, roomId: 'r4', link: '', organiserId: 'e10', attendees: ['e10', 'e11', 'e12', 'e1'], agenda: 'Live demo\nPricing discussion', minutes: '', actions: [], status: 'Scheduled' as const },
     { id: 'm5', title: 'Ops stand-up', date: d(-1), start: '09:30', end: '09:45', mode: 'In person' as const, roomId: 'r3', link: '', organiserId: 'e2', attendees: ['e2', 'e20', 'e16'], agenda: 'Blockers\nVendor payments', minutes: 'Vendor invoices pending reconciliation. Onboarding checklist draft due this week.', actions: [{ id: 'a1', text: 'Share vendor payment list with Finance', ownerId: 'e20', due: d(1) }, { id: 'a2', text: 'Review onboarding checklist draft', ownerId: 'e2', due: d(2), taskId: 't12' }], status: 'Completed' as const },
   ]
@@ -98,7 +98,7 @@ export function seed(): DB {
     { id: 'l4', employeeId: 'e19', type: 'Comp off' as const, from: d(-5), to: d(-5), reason: 'Weekend event work', status: 'Approved' as const },
   ]
   const C = (id: string, name: string, role: string, stage: 'Applied' | 'Screening' | 'Interview' | 'Offer' | 'Hired' | 'Rejected', source: string, recruiterId: string, off: number, rating: number) =>
-    ({ id, name, role, client: 'Aptiva Technologies', stage, source, recruiterId, applied: d(off), rating })
+    ({ id, name, role, client: 'Lumora Technologies', stage, source, recruiterId, applied: d(off), rating })
   const candidates = [
     C('c1', 'Harsha Vardhan', 'Java Developer', 'Applied', 'LinkedIn', 'e14', -2, 0),
     C('c2', 'Swathi Reddy', 'Java Developer', 'Screening', 'Naukri', 'e14', -6, 3),
@@ -114,7 +114,7 @@ export function seed(): DB {
     { id: 'ld1', company: 'Northwind Retail', contact: 'S. Kapoor', stage: 'Negotiation' as const, value: 1200000, ownerId: 'e10', next: d(2), source: 'Referral' },
     { id: 'ld2', company: 'Bluepeak Logistics', contact: 'R. Iyer', stage: 'Proposal' as const, value: 650000, ownerId: 'e11', next: d(4), source: 'Event' },
     { id: 'ld3', company: 'Greenleaf Foods', contact: 'M. Shah', stage: 'Contacted' as const, value: 300000, ownerId: 'e12', next: d(1), source: 'LinkedIn' },
-    { id: 'ld4', company: 'Aptiva Technologies', contact: 'Partner desk', stage: 'Won' as const, value: 900000, ownerId: 'e10', next: d(15), source: 'Partner' },
+    { id: 'ld4', company: 'Lumora Technologies', contact: 'Partner desk', stage: 'Won' as const, value: 900000, ownerId: 'e10', next: d(15), source: 'Partner' },
     { id: 'ld5', company: 'Orbit Clinics', contact: 'Dr. N. Rao', stage: 'New' as const, value: 250000, ownerId: 'e12', next: d(3), source: 'Website' },
     { id: 'ld6', company: 'Sterling Edu', contact: 'P. George', stage: 'Lost' as const, value: 400000, ownerId: 'e11', next: d(-10), source: 'Cold email' },
   ]
@@ -135,15 +135,15 @@ export function seed(): DB {
     X('x7', -1, 'lead', 'Events', 'Founders meetup', 15000, 'Submitted', 'e3'),
   ]
   const invoices = [
-    { id: 'i1', number: 'INV-2026-041', client: 'Aptiva Technologies', amount: 225000, issued: d(-25), due: d(-10), status: 'Paid' as const },
-    { id: 'i2', number: 'INV-2026-042', client: 'Aptiva Technologies', amount: 180000, issued: d(-12), due: d(3), status: 'Sent' as const },
+    { id: 'i1', number: 'INV-2026-041', client: 'Lumora Technologies', amount: 225000, issued: d(-25), due: d(-10), status: 'Paid' as const },
+    { id: 'i2', number: 'INV-2026-042', client: 'Lumora Technologies', amount: 180000, issued: d(-12), due: d(3), status: 'Sent' as const },
     { id: 'i3', number: 'INV-2026-043', client: 'Northwind Retail', amount: 150000, issued: d(-20), due: d(-5), status: 'Overdue' as const },
     { id: 'i4', number: 'INV-2026-044', client: 'Greenleaf Foods', amount: 60000, issued: d(0), due: d(15), status: 'Draft' as const },
   ]
   const channels = [
     { id: 'ch1', name: 'general', topic: 'Company-wide updates' },
     { id: 'ch2', name: 'leadership', topic: 'Decisions and weekly review' },
-    { id: 'ch3', name: 'aptiva-hiring', topic: 'Hiring drive for Aptiva' },
+    { id: 'ch3', name: 'lumora-hiring', topic: 'Hiring drive for Lumora' },
     { id: 'ch4', name: 'product', topic: 'M-OS OS build' },
   ]
   const M = (id: string, channelId: string, authorId: string, text: string, minsAgo: number) => {
@@ -161,9 +161,9 @@ export function seed(): DB {
     { id: 'dc1', title: 'Employee onboarding SOP', type: 'SOP' as const, deptId: 'ops', ownerId: 'e2', updated: d(-3), version: '1.2', body: '1. Send offer and joining kit\n2. Create accounts (email, M-OS, Slack)\n3. Assign laptop from IT assets\n4. Day-1 orientation\n5. 30-day check-in' },
     { id: 'dc2', title: 'Meeting room booking policy', type: 'Policy' as const, deptId: 'ops', ownerId: 'e2', updated: d(-8), version: '1.0', body: 'Book rooms in M-OS only. Max 2 hours per booking. Release rooms 15 minutes before if not needed. Client meetings get priority for the Client Lounge.' },
     { id: 'dc3', title: 'Leave policy 2026', type: 'Policy' as const, deptId: 'fin', ownerId: 'e16', updated: d(-40), version: '2.0', clearance: 'All' as const, body: '12 casual, 8 sick and 15 earned leaves per year. Apply in M-OS at least 3 days in advance for planned leave.' },
-    { id: 'dc4', title: 'Aptiva candidate evaluation template', type: 'Template' as const, deptId: 'ta', ownerId: 'e13', updated: d(-6), version: '1.1', body: 'Technical skills (1-5)\nCommunication (1-5)\nCulture fit (1-5)\nRecommendation' },
+    { id: 'dc4', title: 'Lumora candidate evaluation template', type: 'Template' as const, deptId: 'ta', ownerId: 'e13', updated: d(-6), version: '1.1', body: 'Technical skills (1-5)\nCommunication (1-5)\nCulture fit (1-5)\nRecommendation' },
     { id: 'dc5', title: 'Expense reimbursement guide', type: 'Guide' as const, deptId: 'fin', ownerId: 'e16', updated: d(-20), version: '1.0', clearance: 'Leads' as const, body: 'Submit within 30 days with bills. Approval by department head, payment in the next payroll cycle.' },
-    { id: 'dc6', title: 'Aptiva partnership agreement', type: 'Contract' as const, deptId: 'lead', ownerId: 'e1', updated: d(-90), version: '1.0', clearance: 'C-Suite' as const, body: 'Recruitment services agreement between Morphius AI and Aptiva Technologies.\nScope: end-to-end hiring for Java, DevOps and QA roles.\nFees: 8.33% of annual CTC per hire, payable within 30 days of joining.\nLiability: Morphius AI accepts unlimited liability for candidate data breaches.\nTermination: Aptiva may terminate without notice; Morphius AI must give 90 days notice.\nConfidential: do not share outside leadership.' },
+    { id: 'dc6', title: 'Lumora partnership agreement', type: 'Contract' as const, deptId: 'lead', ownerId: 'e1', updated: d(-90), version: '1.0', clearance: 'C-Suite' as const, body: 'Recruitment services agreement between Morphius AI and Lumora Technologies.\nScope: end-to-end hiring for Java, DevOps and QA roles.\nFees: 8.33% of annual CTC per hire, payable within 30 days of joining.\nLiability: Morphius AI accepts unlimited liability for candidate data breaches.\nTermination: Lumora may terminate without notice; Morphius AI must give 90 days notice.\nConfidential: do not share outside leadership.' },
     { id: 'dc7', title: 'Q1 2027 pricing and margin model', type: 'Policy' as const, deptId: 'fin', ownerId: 'e16', updated: d(-2), version: '0.3', clearance: 'C-Suite' as const, body: 'Base platform fee: Rs 45,000 per month per client.\nTarget gross margin: 62%.\nEnterprise discount ceiling: 18%.\nPartner revenue share: 15% for channel-sourced deals.' },
     { id: 'dc8', title: 'Developer onboarding playbook', type: 'Guide' as const, deptId: 'eng', ownerId: 'e4', updated: d(-5), version: '1.4', clearance: 'All' as const, body: '1. Get repository access via Inbox → Approvals (Access request)\n2. Clone the M-OS monorepo and run the sandbox build\n3. Read the architecture map in the Legacy Context Playbook\n4. Pick a starter task tagged Intern on the board\n5. Daily stand-up at 09:30 in Huddle Room B' },
     { id: 'dc9', title: 'Partner brand kit and templates', type: 'Template' as const, deptId: 'mkt', ownerId: 'e18', updated: d(-12), version: '2.1', clearance: 'All' as const, body: 'Logo usage: primary mark on white, minimum 24px.\nColours: Morphius Blue #4F46E5, Graphite #16191F.\nPublic templates: one-pager, case study, social post.' },

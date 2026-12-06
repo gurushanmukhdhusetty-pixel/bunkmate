@@ -21,7 +21,7 @@ interface Persisted {
 
 type Item<K extends Collection> = DB[K][number]
 
-const KEY = 'mos-v1'
+const KEY = 'mos-v2'
 
 /** Fill in approvals that the seed implies (pending leaves / submitted expenses). */
 function normalise(db: DB): DB {

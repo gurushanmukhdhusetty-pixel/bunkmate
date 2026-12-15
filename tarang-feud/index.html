@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarang Feud · Survey Showdown</title>
+<style>
+@font-face{font-family:'Alfa Slab One';src:url(fonts/alfa-slab-one-latin-400-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Bungee';src:url(fonts/bungee-latin-400-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Work Sans';font-weight:500;src:url(fonts/work-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Work Sans';font-weight:700;src:url(fonts/work-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Work Sans';font-weight:800;src:url(fonts/work-sans-latin-800-normal.woff2) format('woff2')}
+:root{
+  --red:#D7262B;--yellow:#FFC92B;--blue:#1F4FB8;--green:#1E8A4C;--cream:#FFF3D6;--ink:#1A1446;
+  --slab:'Alfa Slab One',Rockwell,Georgia,serif;--bung:'Bungee',Impact,sans-serif;--body:'Work Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--ink);font-family:var(--body)}
+body.board{overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+
+/* ---------- stage (fixed 1920x1080, scaled to fit the projector) ---------- */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;
+  background:repeating-conic-gradient(from 0deg at 50% 58%,#FFC92B 0deg 7.5deg,#FFE28A 7.5deg 15deg)}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 58%,transparent 45%,rgba(26,20,70,.35) 100%)}
+.curtain{position:absolute;top:0;bottom:0;width:120px;z-index:5;
+  background:repeating-linear-gradient(90deg,#a3161a 0 10px,#D7262B 10px 26px,#f0474b 26px 30px,#D7262B 30px 40px);
+  box-shadow:0 0 30px rgba(0,0,0,.45)}
+.curtain.l{left:0;border-right:6px solid var(--ink)}.curtain.r{right:0;border-left:6px solid var(--ink)}
+.valance{position:absolute;left:0;right:0;top:0;height:46px;z-index:6;background:var(--red);border-bottom:5px solid var(--ink)}
+.valance::after{content:"";position:absolute;left:0;right:0;top:40px;height:34px;
+  background:radial-gradient(circle at 30px 0,var(--yellow) 0 27px,var(--ink) 27px 31px,transparent 32px) 0 0/60px 34px repeat-x}
+.valance i{position:absolute;top:13px;width:14px;height:14px;border-radius:50%;background:#fff6c9;box-shadow:0 0 12px #ffd84d}
+.screen{position:absolute;inset:0;z-index:3}
+
+/* ---------- logo oval ---------- */
+.oval{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--cream);border:22px solid var(--blue);border-radius:999px;box-shadow:14px 16px 0 var(--ink);outline:5px solid var(--ink)}
+.oval::before{content:"";position:absolute;inset:10px;border-radius:999px;pointer-events:none;
+  border:7px dotted var(--yellow)}
+.oval .lbl{font-family:var(--bung);color:var(--blue);letter-spacing:4px}
+.oval .word{font-family:var(--slab);color:var(--red);line-height:.95;text-shadow:6px 6px 0 var(--blue),9px 9px 0 var(--ink)}
+.ribbon{font-family:var(--bung);background:var(--green);color:var(--cream);border:4px solid var(--ink);letter-spacing:5px;box-shadow:5px 5px 0 var(--ink)}
+
+/* ---------- title screen ---------- */
+.title{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:46px;padding-top:40px}
+.title .oval{padding:44px 130px 54px}
+.title .oval .lbl{font-size:34px}
+.title .oval .word{font-size:200px;margin:6px 0 22px}
+.title .ribbon{font-size:40px;padding:10px 34px}
+.tag{font-family:var(--bung);font-size:30px;background:var(--ink);color:var(--yellow);padding:12px 30px;letter-spacing:3px;
+  border-top:10px dotted var(--cream);border-bottom:10px dotted var(--cream)}
+.title .vs{display:flex;align-items:center;gap:40px}
+.title .vs b{font-family:var(--slab);font-size:64px;color:var(--red);text-shadow:4px 4px 0 var(--ink)}
+.stub{background:var(--yellow);border:4px dashed var(--ink);padding:14px 34px;font-family:var(--slab);font-size:44px;color:var(--red);
+  box-shadow:6px 6px 0 var(--ink);transform:rotate(-2deg);text-transform:uppercase;cursor:pointer}
+.stub+b+.stub{transform:rotate(2deg)}
+.press{font-family:var(--bung);font-size:30px;color:var(--ink);animation:blink 1.2s steps(2) infinite}
+
+/* ---------- round screen ---------- */
+.hdr{position:absolute;top:78px;left:150px;right:150px;height:130px;display:flex;align-items:center;justify-content:space-between}
+.pill{font-family:var(--bung);font-size:36px;padding:10px 28px;background:var(--ink);color:var(--yellow);border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(26,20,70,.5)}
+.pill.x2{background:var(--red);color:#fff;animation:wob 1.6s ease-in-out infinite}
+.pill.x3{background:var(--green);color:#fff;animation:wob 1.2s ease-in-out infinite}
+.minilogo{padding:8px 50px 12px;border-width:12px;box-shadow:8px 9px 0 var(--ink)}
+.minilogo::before{inset:5px;border-width:5px}
+.minilogo .word{font-size:58px;text-shadow:3px 3px 0 var(--blue),5px 5px 0 var(--ink)}
+.minilogo .lbl{font-size:16px;letter-spacing:3px}
+
+.main{position:absolute;top:226px;left:150px;right:150px;bottom:30px;display:grid;grid-template-columns:270px 1fr 270px;gap:34px}
+.team{align-self:center;height:620px;background:var(--cream);border:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);
+  display:flex;flex-direction:column;align-items:center;position:relative;cursor:pointer;transition:transform .25s}
+.team::before,.team::after{content:"";position:absolute;left:-5px;right:-5px;height:22px;
+  background:radial-gradient(circle at 11px 11px,#FFE28A 9px,transparent 10px) -5px 0/26px 22px repeat-x}
+.team::before{top:150px}.team::after{bottom:140px}
+.team .adm{width:100%;background:var(--red);color:var(--cream);font-family:var(--bung);font-size:24px;letter-spacing:3px;text-align:center;padding:12px 0;border-bottom:5px solid var(--ink)}
+.team .tn{flex:0 0 96px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--slab);font-size:40px;line-height:1.05;padding:0 14px;color:var(--blue);word-break:break-word}
+.team .ts{flex:1;display:flex;align-items:center;font-family:var(--slab);font-size:130px;color:var(--red);text-shadow:5px 5px 0 var(--blue),8px 8px 0 var(--ink)}
+.team .tag{font-family:var(--bung);font-size:24px;letter-spacing:2px;padding:12px 0;width:100%;text-align:center;background:var(--ink);color:var(--ink);border-top:5px dashed var(--cream)}
+.team.on{transform:scale(1.05) rotate(-1deg);box-shadow:10px 10px 0 var(--ink),0 0 0 10px var(--yellow),0 0 70px 20px rgba(255,201,43,.9)}
+.team.on .tag{color:var(--yellow);animation:blink .8s steps(2) infinite}
+.team.pop .ts{animation:pop .9s}
+
+.center{display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+.bank{padding:2px 80px 8px;min-width:330px;border-width:14px;box-shadow:8px 9px 0 var(--ink)}
+.bank::before{inset:5px;border-width:5px}
+.bank .lbl{font-size:20px}
+.bank .word{font-size:86px;text-shadow:4px 4px 0 var(--blue),6px 6px 0 var(--ink)}
+.bank.bump{animation:pop .5s}
+.qbar{width:100%;min-height:128px;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;text-align:center;
+  font-weight:800;font-size:42px;line-height:1.12;padding:30px 50px;position:relative;border:4px solid var(--ink);box-shadow:8px 8px 0 rgba(26,20,70,.5)}
+.qbar::before,.qbar::after{content:"";position:absolute;left:14px;right:14px;height:14px;background:linear-gradient(90deg,var(--cream) 0 22px,transparent 22px 44px) 0 0/44px 14px repeat-x}
+.qbar::before{top:8px}.qbar::after{bottom:8px}
+.qbar.hid{font-family:var(--bung);font-size:54px;color:var(--yellow);letter-spacing:6px}
+.marq{width:100%;padding:26px;background:var(--blue);border:5px solid var(--ink);border-radius:26px;position:relative;box-shadow:10px 10px 0 var(--ink)}
+.marq::before{content:"";position:absolute;inset:6px;border-radius:20px;pointer-events:none;
+  background:radial-gradient(circle,#fff7cf 0 3px,var(--yellow) 4px 6px,transparent 7px) 0 0/22px 22px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:8px;
+  animation:chase .5s steps(2) infinite}
+.grid{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;gap:12px;background:var(--ink);padding:12px;border-radius:12px;position:relative}
+.tile{height:90px;perspective:900px;cursor:pointer}
+.tile .in{height:100%;border-radius:8px;display:flex;overflow:hidden;transform-origin:50% 50%}
+.tile.hid .in{background:linear-gradient(180deg,#3a6be0,var(--blue) 55%,#163b8c);border:3px solid #6e95ff;align-items:center;justify-content:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.3)}
+.tile.hid .num{min-width:100px;height:66px;border-radius:999px;background:var(--yellow);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;
+  font-family:var(--slab);font-size:44px;color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.tile.rev .in{background:var(--cream);border:3px solid var(--yellow)}
+.tile.rev .at{flex:1;display:flex;align-items:center;padding:0 22px;font-family:var(--slab);font-size:40px;color:var(--ink);text-transform:uppercase;line-height:1;min-width:0}
+.tile.rev .at.long{font-size:31px}.tile.rev .at.xlong{font-size:25px}
+.tile.rev .ap{flex:0 0 112px;display:flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font-family:var(--bung);font-size:46px;border-left:4px solid var(--ink)}
+.tile.empty{cursor:default}.tile.empty .in{background:repeating-linear-gradient(45deg,#16114a 0 10px,#1d1758 10px 20px);border:3px solid #2a2470}
+.tile.flip .in{animation:flip .55s cubic-bezier(.2,.9,.3,1.25)}
+.strk{display:flex;gap:22px;align-items:center;height:88px}
+.sx{width:80px;height:80px;border:5px solid rgba(26,20,70,.35);background:rgba(255,243,214,.5);display:flex;align-items:center;justify-content:center;font-family:var(--slab);font-size:64px;color:rgba(26,20,70,.15)}
+.sx.on{background:var(--red);border-color:var(--ink);color:#fff;box-shadow:5px 5px 0 var(--ink)}
+.steal{font-family:var(--bung);font-size:38px;color:#fff;background:var(--green);padding:10px 24px;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);animation:wob 1s infinite}
+.won{font-family:var(--bung);font-size:34px;color:var(--ink);background:var(--yellow);padding:10px 24px;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+
+/* ---------- big X overlay ---------- */
+#xo{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:30px;pointer-events:none}
+#xo b{font-family:var(--slab);font-size:520px;line-height:1;color:var(--red);text-shadow:-6px -6px 0 var(--ink),6px -6px 0 var(--ink),-6px 6px 0 var(--ink),6px 6px 0 var(--ink),22px 22px 0 var(--ink);animation:xpop 1.4s forwards}
+#flash{position:absolute;inset:0;z-index:39;pointer-events:none;background:#fff;opacity:0}
+#flash.go{animation:fl .4s}
+
+/* ---------- lightning round ---------- */
+.lt{position:absolute;top:226px;left:150px;right:150px;bottom:40px;display:grid;grid-template-columns:1fr 330px 1fr;gap:36px}
+.lcol{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.lcol h3{font-family:var(--bung);font-size:32px;text-align:center;background:var(--ink);color:var(--yellow);padding:8px;border:4px solid var(--ink)}
+.lcol.cur h3{background:var(--red);color:#fff;box-shadow:0 0 0 6px var(--yellow),0 0 40px rgba(255,201,43,.9)}
+.lrow{display:flex;height:100px;border:4px solid var(--ink);background:var(--blue);box-shadow:6px 6px 0 var(--ink);cursor:pointer}
+.lrow .t{flex:1;min-width:0;display:flex;align-items:center;padding:0 20px;font-family:var(--slab);font-size:38px;color:var(--cream);text-transform:uppercase;line-height:1;overflow:hidden}
+.lrow .t.long{font-size:28px}
+.lrow .p{flex:0 0 120px;display:flex;align-items:center;justify-content:center;background:var(--ink);font-family:var(--bung);font-size:50px;color:var(--yellow);border-left:4px solid var(--ink)}
+.lrow.set .t{background:var(--cream);color:var(--ink)}
+.lrow.show .p{background:var(--red);color:#fff;animation:pop .5s}
+.lrow.zero .p{background:#555;color:#fff}
+.lcol.cover .lrow .t,.lcol.cover .lrow .p{color:transparent;background:repeating-linear-gradient(45deg,var(--blue) 0 14px,#1a3f93 14px 28px)}
+.lmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.timer{width:300px;height:300px;border-radius:50%;background:var(--cream);border:16px solid var(--blue);outline:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);
+  display:flex;align-items:center;justify-content:center;font-family:var(--slab);font-size:150px;color:var(--red);position:relative}
+.timer::before{content:"";position:absolute;inset:6px;border-radius:50%;border:6px dotted var(--yellow)}
+.timer.run{animation:wob 1s infinite}.timer.low{background:var(--red);color:#fff}
+.total{text-align:center;background:var(--ink);color:var(--cream);padding:14px 30px;border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(26,20,70,.5);width:100%}
+.total small{display:block;font-family:var(--bung);font-size:22px;letter-spacing:3px;color:var(--yellow)}
+.total b{font-family:var(--slab);font-size:96px;line-height:1.05}
+.bar{height:22px;background:#2a2470;margin-top:8px;border:3px solid var(--cream)}
+.bar i{display:block;height:100%;background:var(--yellow);transition:width .6s}
+.ltwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);z-index:30;font-family:var(--slab);font-size:150px;color:var(--red);
+  background:var(--yellow);border:8px dashed var(--ink);padding:20px 70px;box-shadow:16px 16px 0 var(--ink);animation:pop .8s;white-space:nowrap}
+
+/* ---------- winner ---------- */
+.winner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding-top:40px}
+.winner .ribbon{font-size:46px;padding:12px 40px}
+.winner .oval{padding:50px 120px 60px;max-width:1500px}
+.winner .oval .word{font-size:150px;text-align:center}
+.winner .scores{display:flex;gap:50px}
+.winner .scores .stub{font-size:40px}
+
+/* ---------- overlays (outside the stage, so readable on any screen) ---------- */
+.ov{position:fixed;inset:0;background:rgba(26,20,70,.8);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--cream);border:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);width:min(980px,100%);max-height:94vh;overflow:auto;padding:26px 30px}
+.card h2{font-family:var(--slab);color:var(--red);font-size:34px;margin-bottom:12px}
+.card h4{font-family:var(--bung);color:var(--blue);font-size:15px;letter-spacing:2px;margin:16px 0 6px}
+.card table{border-collapse:collapse;width:100%;font-size:15px}
+.card td{padding:5px 8px;border-bottom:1px solid #e6d6b0;vertical-align:top}
+.card td:first-child{white-space:nowrap;width:1%}
+kbd{display:inline-block;min-width:26px;text-align:center;font-family:var(--bung);font-size:13px;background:var(--ink);color:var(--yellow);padding:3px 7px;margin:1px;border-radius:4px}
+.btn{font-family:var(--bung);font-size:15px;letter-spacing:1px;padding:9px 14px;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.r{background:var(--red);color:#fff}.btn.b{background:var(--blue);color:#fff}.btn.g{background:var(--green);color:#fff}.btn.k{background:var(--ink);color:var(--yellow)}.btn.w{background:#fff}
+.btn.done{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card input,.card textarea,.card select{font-family:var(--body);font-size:15px;padding:8px 10px;border:3px solid var(--ink);background:#fff}
+.card textarea{width:100%;height:46vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.45}
+.muted{font-size:13px;color:#5a5480}
+.ans{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left}
+
+#cbar{position:fixed;left:0;right:0;bottom:0;z-index:90;background:rgba(26,20,70,.94);padding:8px 10px;display:none;gap:6px;flex-wrap:wrap;justify-content:center;border-top:4px solid var(--yellow)}
+#cbar.on{display:flex}
+#cbar .btn{font-size:12px;padding:6px 9px}
+#cbtog{position:fixed;right:8px;bottom:8px;z-index:95;width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);background:var(--yellow);font-family:var(--bung);opacity:.25}
+#cbtog:hover{opacity:1}
+#cf{position:fixed;inset:0;z-index:80;pointer-events:none}
+
+/* ---------- host view ---------- */
+html:has(body.host),body.host{background:#f4e9cc;overflow:auto}
+.hwrap{max-width:1150px;margin:0 auto;padding:16px}
+.hwrap section{background:var(--cream);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px;margin-bottom:18px}
+.hwrap h1{font-family:var(--slab);color:var(--red);font-size:30px}
+.hwrap h2{font-family:var(--bung);font-size:18px;color:var(--blue);margin-bottom:10px;letter-spacing:1px}
+.hq{font-weight:800;font-size:22px;margin:6px 0 10px}
+.hans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hans .btn{font-family:var(--body);font-weight:800;font-size:17px;text-align:left;display:flex;justify-content:space-between;background:#fff}
+.hans .btn.done{background:#cfe9d8;opacity:.7}
+.hteams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hteam{border:3px solid var(--ink);padding:10px;background:#fff}
+.hteam.on{outline:5px solid var(--yellow)}
+.hteam input{font-family:var(--slab);font-size:20px;width:100%;border:2px solid var(--ink);padding:4px 8px}
+.hteam .sc{font-family:var(--slab);font-size:44px;color:var(--red)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#bbb;margin-right:6px}
+.dot.ok{background:#1E8A4C}
+.lq{border-top:2px dashed #cdbb8c;padding:10px 0}
+.lq .cells{display:flex;gap:16px;font-size:14px;margin:6px 0}
+.lq .cells span b{font-weight:800}
+.chip{font-family:var(--body);font-weight:700;font-size:14px;padding:6px 10px;border:2px solid var(--ink);background:#fff;box-shadow:2px 2px 0 var(--ink)}
+
+@keyframes blink{50%{opacity:.25}}
+@keyframes wob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.04)}}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes flip{0%{transform:rotateX(-90deg)}100%{transform:rotateX(0)}}
+@keyframes xpop{0%{transform:scale(2.4) rotate(-15deg);opacity:0}15%{transform:scale(1) rotate(0);opacity:1}80%{opacity:1}100%{opacity:0;transform:scale(.9)}}
+@keyframes fl{0%{opacity:.7}100%{opacity:0}}
+@keyframes chase{0%{background-position:0 0}100%{background-position:11px 0}}
+@keyframes curtainL{from{transform:translateX(0)}to{transform:translateX(-101%)}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ov"></div>
+<div id="cbar"></div>
+<button id="cbtog" data-ui="cbar" title="Host controls (C)">☰</button>
+<canvas id="cf"></canvas>
+
+<script>
+/* =====================================================================
+   TARANG FEUD: a survey showdown for Tarang 2026 (SoM Cultural Fest)
+   Look: "Tarang Talkies" (Concept 01).
+   Everything is editable from the Edit screen (press E).
+   ===================================================================== */
+const DEFAULT_TEXT = `// HOW TO EDIT
+// Start a question with "Q:" (add x2 or x3 for double / triple points, e.g. "Q x2:")
+// Lightning-round questions start with "L:" (the first 5 are used)
+// Then one answer per line, ending with its points: "Sleep 32" or "Sleep, 32"
+// Max 8 answers per question. Lines starting with // are ignored.
+
+Q: Name something students do during a boring lecture
+Sleep 32
+Scroll on phone 25
+Chat with friends 14
+Doodle 10
+Bunk / walk out 8
+Eat snacks 6
+Daydream 5
+
+Q: Name something you will find in every hostel room
+Maggi 30
+Pile of clothes 22
+Extension board 15
+Kettle 12
+Bucket 9
+Posters 7
+Unwashed plates 5
+
+Q: Name a Bollywood movie everyone has seen at least twice
+3 Idiots 30
+DDLJ 18
+Sholay 14
+Yeh Jawaani Hai Deewani 12
+Zindagi Na Milegi Dobara 10
+Hera Pheri 9
+K3G 7
+
+Q: Name a Tollywood star everyone knows
+Prabhas 28
+Allu Arjun 24
+Mahesh Babu 16
+Jr NTR 12
+Ram Charan 10
+Chiranjeevi 6
+Vijay Deverakonda 4
+
+Q: Name something an MBA student says in every presentation
+Synergy 28
+Going forward 20
+Value addition 15
+Win-win 12
+Think outside the box 10
+Leverage 8
+Paradigm shift 7
+
+Q: Name something that always happens in a Bollywood movie
+Song and dance 30
+Hero beats 20 goons 22
+Slow-motion entry 15
+Love at first sight 11
+Maa cries 9
+Big fat wedding 8
+Rain song 5
+
+Q: Name a snack everyone buys at the college canteen
+Samosa 34
+Maggi 20
+Puff 15
+Sandwich 12
+Chai 8
+French fries 6
+Bread omelette 5
+
+Q: Name something you would see at a mela
+Giant wheel 32
+Food stalls 22
+Balloons 14
+Bangles 10
+Cotton candy 10
+Shooting games 7
+Crowds 5
+
+Q x2: Name something parents ask when you call home
+Did you eat? 42
+How are studies? 20
+Need money? 13
+When are you coming home? 10
+How is your health? 9
+Who are your friends? 6
+
+Q x2: Name a reason students give for being late to class
+Overslept 38
+Traffic / bus late 20
+Was in the canteen 12
+Washroom 10
+Was feeling sick 8
+Forgot the class 6
+Alarm did not ring 6
+
+Q x3: Name something a professor says that students dread
+Surprise test 35
+I will take attendance 20
+Submit by tonight 15
+Extra class on Saturday 12
+This is important for exams 10
+Put your phones away 8
+
+Q x3: Name something people do at a college fest
+Dance 30
+Click selfies 22
+Eat at food stalls 18
+Find their crush 12
+Cheer for friends 8
+Shop 5
+Skip classes 5
+
+L: Name an app everyone has on their phone
+Instagram 40
+WhatsApp 25
+YouTube 15
+Spotify 8
+Snapchat 7
+Swiggy / Zomato 5
+
+L: Name a day of the week everyone loves
+Saturday 38
+Friday 32
+Sunday 25
+Wednesday 3
+Monday 2
+
+L: Name a fruit that is yellow
+Banana 50
+Mango 32
+Pineapple 10
+Lemon 8
+
+L: Name something you carry to college every day
+Phone 35
+Bag 20
+ID card 15
+Laptop 12
+Water bottle 10
+Earphones 8
+
+L: Name a number between 1 and 10
+7 30
+5 18
+3 14
+1 12
+10 10
+8 8
+9 8
+`;
+const DEFAULT_CFG = {title:'TARANG', label:'SoM PRESENTS', ribbon:'SURVEY SHOWDOWN', target:200, t1:20, t2:25, text:DEFAULT_TEXT};
+
+/* ---------------- storage / parsing ---------------- */
+const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let CFG = Object.assign({}, DEFAULT_CFG, LS.get('tf_cfg')||{});
+let DATA = parse(CFG.text);
+function parse(text){
+  const rounds=[], lightning=[]; let cur=null;
+  for(const raw of String(text).split(/\r?\n/)){
+    const line=raw.trim(); if(!line||line.startsWith('//')) continue;
+    let m=line.match(/^(Q|L)\s*(?:x\s*(\d+))?\s*[:.)]\s*(.+)$/i);
+    if(m){cur={q:m[3].trim(),mult:Math.max(1,+(m[2]||1)),answers:[]};(m[1].toUpperCase()==='L'?lightning:rounds).push(cur);continue;}
+    if(!cur) continue;
+    m=line.match(/^(.*?)[\s,=|:\-–]+(\d+)$/);
+    if(m&&m[1].trim()) cur.answers.push([m[1].trim(),+m[2]]); else cur.answers.push([line,0]);
+  }
+  for(const r of rounds.concat(lightning)){r.answers.sort((a,b)=>b[1]-a[1]);r.answers=r.answers.slice(0,8);}
+  return {rounds:rounds.filter(r=>r.answers.length),lightning:lightning.slice(0,5)};
+}
+
+/* ---------------- game state ---------------- */
+const mk5=()=>Array.from({length:5},()=>({t:'',pts:0,set:false,show:false}));
+const blankLt=()=>({p:[mk5(),mk5()],player:0,endAt:0,left:null,cover:false,won:false});
+const blankRound=()=>({revealed:[],strikes:0,bank:0,qShown:false,awarded:false,awardedTo:null,active:null});
+const fresh=(names)=>Object.assign({screen:'title',teams:(names||['TEAM A','TEAM B']).map(n=>({name:n,score:0})),r:0,lt:blankLt()},blankRound());
+let S = LS.get('tf_state') || fresh();
+if(!S.lt) S.lt=blankLt();
+
+const ROLE = new URLSearchParams(location.search).has('host') ? 'host' : 'board';
+document.body.className = ROLE;
+const chan = 'BroadcastChannel' in window ? new BroadcastChannel('tarang-feud') : null;
+let muted=false, lastSeen=0, prevRevealed=new Set(), prevScores=[0,0];
+
+const R = ()=>DATA.rounds[S.r];
+const ltTotal = ()=>S.lt.p.flat().reduce((s,c)=>s+(c.show?c.pts:0),0);
+const dur = ()=>S.lt.player? +CFG.t2 : +CFG.t1;
+const remaining = ()=>S.lt.endAt ? Math.max(0,Math.ceil((S.lt.endAt-Date.now())/1000)) : (S.lt.left==null?dur():S.lt.left);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const A = o=>`data-a='${JSON.stringify(o)}'`;
+const $ = s=>document.querySelector(s);
+
+/* ---------------- actions (the board window is the single source of truth) ---------------- */
+function dispatch(a){ if(ROLE==='board') act(a); else if(chan) chan.postMessage({type:'action',a}); }
+function act(a){
+  const fx=[]; const rd=R(); const lt=S.lt;
+  switch(a.t){
+    case 'start': S.screen='round'; fx.push('theme'); break;
+    case 'screen': S.screen=a.s; if(a.s==='winner') fx.push('fanfare','applause','confetti'); if(a.s==='lightning') fx.push('theme'); if(a.s==='title') fx.push('whoosh'); break;
+    case 'reveal': {
+      if(S.screen!=='round'||!rd||a.i>=rd.answers.length||S.revealed.includes(a.i)) break;
+      S.revealed.push(a.i); S.qShown=true;
+      if(!S.awarded){ S.bank+=rd.answers[a.i][1]*rd.mult; fx.push('ding'); } else fx.push('flip');
+      if(a.i===0 && !S.awarded) fx.push('top');
+      if(S.revealed.length===rd.answers.length && !S.awarded) fx.push('cleared');
+      break; }
+    case 'revealAll': if(!rd) break; rd.answers.forEach((_,i)=>{ if(!S.revealed.includes(i)) S.revealed.push(i); }); S.qShown=true; fx.push('sweep'); break;
+    case 'strike': if(S.screen!=='round') break; if(S.strikes<3) S.strikes++; fx.push('strike'); break;
+    case 'x1': fx.push('x1'); break;
+    case 'unstrike': S.strikes=Math.max(0,S.strikes-1); break;
+    case 'showQ': S.qShown=!S.qShown; if(S.qShown) fx.push('whoosh'); break;
+    case 'active': S.active = S.active===a.i ? null : a.i; if(S.active!=null) fx.push('buzzin'); break;
+    case 'award': if(S.screen!=='round'||S.awarded) break; S.teams[a.i].score+=S.bank; S.awardedTo=a.i; S.bank=0; S.awarded=true; fx.push('win','applause','confetti'); break;
+    case 'unaward': if(!S.awarded) break; { const rd2=R(); const pot=S.revealed.reduce((s,i)=>s+rd2.answers[i][1]*rd2.mult,0); S.teams[S.awardedTo].score=Math.max(0,S.teams[S.awardedTo].score-pot); S.bank=pot; S.awarded=false; S.awardedTo=null; } break;
+    case 'next':
+      if(S.screen==='title'){ S.screen='round'; fx.push('theme'); break; }
+      if(S.screen!=='round'){ break; }
+      if(S.r<DATA.rounds.length-1){ S.r++; Object.assign(S,blankRound()); fx.push('whoosh'); }
+      else { S.screen='winner'; fx.push('fanfare','applause','confetti'); }
+      break;
+    case 'prev': if(S.screen==='round'&&S.r>0){ S.r--; Object.assign(S,blankRound()); } break;
+    case 'goto': S.r=Math.min(Math.max(0,a.r),DATA.rounds.length-1); Object.assign(S,blankRound()); S.screen='round'; break;
+    case 'resetRound': Object.assign(S,blankRound()); break;
+    case 'score': S.teams[a.i].score=Math.max(0,S.teams[a.i].score+a.d); break;
+    case 'setScore': S.teams[a.i].score=Math.max(0,+a.v||0); break;
+    case 'name': S.teams[a.i].name=String(a.v).slice(0,24)||('TEAM '+'AB'[a.i]); break;
+    case 'resetAll': S=fresh(S.teams.map(t=>t.name)); break;
+    case 'dup': fx.push('dup'); break;
+    /* lightning */
+    case 'ltSet': { const c=lt.p[a.p][a.i]; Object.assign(c,{t:a.text,pts:+a.pts||0,set:true,show:false}); fx.push('type'); break; }
+    case 'ltShow': { const c=lt.p[a.p][a.i]; if(!c.set||c.show) break; c.show=true; fx.push(c.pts>0?'ding':'x0');
+      if(!lt.won && ltTotal()>=+CFG.target){ lt.won=true; fx.push('fanfare','applause','confetti'); } break; }
+    case 'ltClear': lt.p[a.p][a.i]={t:'',pts:0,set:false,show:false}; break;
+    case 'ltPlayer': lt.player=a.p; lt.endAt=0; lt.left=null; lt.cover = a.p===1; break;
+    case 'ltCover': lt.cover=!lt.cover; break;
+    case 'ltTimer':
+      if(lt.endAt){ lt.left=remaining(); lt.endAt=0; }
+      else { const r=remaining(); if(r<=0) lt.left=null; lt.endAt=Date.now()+(lt.left==null?dur():lt.left)*1000; fx.push('buzzin'); }
+      break;
+    case 'ltTimerReset': lt.endAt=0; lt.left=null; break;
+    case 'ltReset': S.lt=blankLt(); break;
+    case 'ltAward': S.teams[a.i].score+=ltTotal(); fx.push('win','applause'); break;
+  }
+  LS.set('tf_state',S);
+  render(); runFx(fx);
+  if(chan) chan.postMessage({type:'state',S});
+}
+
+/* ---------------- sound effects (all synthesized, no files needed) ---------------- */
+let AC=null, master=null;
+function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=.9; master.connect(AC.destination);} if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,d,{type='sine',v=.3,at=0,to=null,att=.008,lp=null}={}){
+  const c=ac(), t=c.currentTime+at, o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t); if(to) o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+att); g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  let node=o; if(lp){ const f2=c.createBiquadFilter(); f2.type='lowpass'; f2.frequency.value=lp; o.connect(f2); node=f2; }
+  node.connect(g).connect(master); o.start(t); o.stop(t+d+.05);
+}
+function noise(d,{v=.3,at=0,f=1000,q=1,type='bandpass',to=null}={}){
+  const c=ac(), t=c.currentTime+at, len=Math.max(1,Math.floor(c.sampleRate*d)), b=c.createBuffer(1,len,c.sampleRate), ch=b.getChannelData(0);
+  for(let i=0;i<len;i++) ch[i]=Math.random()*2-1;
+  const s=c.createBufferSource(); s.buffer=b; const fl=c.createBiquadFilter(); fl.type=type; fl.frequency.setValueAtTime(f,t); fl.Q.value=q;
+  if(to) fl.frequency.exponentialRampToValueAtTime(to,t+d);
+  const g=c.createGain(); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  s.connect(fl).connect(g).connect(master); s.start(t); s.stop(t+d);
+}
+const bell=(f,at=0,v=.28)=>{ tone(f,1.4,{v,at}); tone(f*2.01,.9,{v:v*.35,at}); tone(f*3.02,.5,{v:v*.15,at,type:'triangle'}); };
+const brass=(f,d,at,v=.16)=>{ tone(f,d,{type:'sawtooth',v,at,lp:2200,att:.03}); tone(f*1.005,d,{type:'square',v:v*.4,at,lp:1600,att:.03}); };
+const SFX={
+  ding(){ noise(.06,{v:.25,f:3000}); bell(1568,.04); bell(2093,.16,.22); },          // the answer-is-on-the-board bell
+  flip(){ noise(.12,{v:.3,f:1800,to:600}); tone(660,.18,{type:'triangle',v:.15}); },
+  top(){ [1568,2093,2637].forEach((f,i)=>bell(f,.35+i*.09,.14)); },                 // number one answer sparkle
+  strike(){ [0].forEach(at=>{ tone(98,1.0,{type:'sawtooth',v:.32,at}); tone(104,1.0,{type:'square',v:.2,at}); tone(49,1.0,{type:'sawtooth',v:.25,at}); }); },
+  x1(){ SFX.strike(); },
+  x0(){ tone(110,.7,{type:'sawtooth',v:.3}); tone(117,.7,{type:'square',v:.18}); },
+  dup(){ tone(330,.15,{type:'square',v:.2}); tone(330,.15,{type:'square',v:.2,at:.2}); },
+  buzzin(){ tone(1040,.22,{type:'square',v:.16}); tone(1560,.22,{type:'square',v:.08}); },
+  whoosh(){ noise(.6,{v:.35,f:300,to:4000,q:2}); },
+  sweep(){ for(let i=0;i<8;i++){ noise(.08,{v:.2,f:1800,at:i*.09}); tone(523*Math.pow(1.122,i),.2,{type:'triangle',v:.1,at:i*.09}); } },
+  type(){ tone(1800,.04,{type:'square',v:.08}); },
+  tick(){ tone(1200,.05,{type:'square',v:.12}); },
+  time(){ tone(130,1.4,{type:'sawtooth',v:.35}); tone(138,1.4,{type:'square',v:.2}); },
+  win(){ [523,659,784,1047].forEach((f,i)=>brass(f,.28,i*.1)); brass(1047,.9,.42,.2); brass(784,.9,.42,.12); bell(2093,.45,.15); },
+  cleared(){ setTimeout(()=>SFX.win(),500); },
+  theme(){ // original upbeat game-show sting
+    const n=[[392,.14],[523,.14],[659,.14],[784,.28],[659,.14],[784,.5],[0,.1],[698,.14],[880,.14],[1047,.6]];
+    let at=0; n.forEach(([f,d])=>{ if(f) brass(f,d*1.1,at); at+=d; });
+    [130,196].forEach(f=>tone(f,at,{type:'triangle',v:.12,att:.05}));
+    for(let i=0;i<Math.floor(at/.14);i++) noise(.05,{v:i%2?.08:.15,f:i%2?6000:200,at:i*.14,type:i%2?'highpass':'lowpass'});
+  },
+  fanfare(){ const n=[523,523,523,659,784,659,784,1047]; const d=[.12,.12,.12,.3,.15,.15,.15,.9]; let at=0;
+    n.forEach((f,i)=>{ brass(f,d[i]*1.1,at,.18); brass(f/2,d[i]*1.1,at,.08); at+=d[i]; }); bell(2093,at-.8,.18); },
+  applause(){ const c=ac(); for(let i=0;i<500;i++){ const at=Math.random()*2.8; const v=.12*(1-at/3.2)*Math.random(); noise(.03+Math.random()*.03,{v,f:1200+Math.random()*2500,q:.8,at}); } },
+  confetti(){ confetti(); }
+};
+function runFx(fx){ if(ROLE!=='board') return;
+  for(const e of fx){
+    if(e==='strike') showX(S.strikes); else if(e==='x1') showX(1);
+    if(e==='confetti'){ confetti(); continue; }
+    if(!muted && SFX[e]) try{ SFX[e](); }catch(err){}
+  }
+}
+
+/* ---------------- big X ---------------- */
+let xTimer;
+function showX(n){
+  const st=$('#stage'); let xo=$('#xo'); if(!xo){ xo=document.createElement('div'); xo.id='xo'; st.appendChild(xo); }
+  let fl=$('#flash'); if(!fl){ fl=document.createElement('div'); fl.id='flash'; st.appendChild(fl); }
+  fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); fl.style.background='#D7262B';
+  xo.innerHTML='<b>X</b>'.repeat(Math.max(1,n)); clearTimeout(xTimer); xTimer=setTimeout(()=>xo.innerHTML='',1450);
+}
+
+/* ---------------- confetti ---------------- */
+let parts=[], cfRun=false;
+function confetti(n=260){
+  const cols=['#D7262B','#FFC92B','#1F4FB8','#1E8A4C','#FFF3D6','#1A1446'];
+  for(let i=0;i<n;i++) parts.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:8+Math.random()*10,h:5+Math.random()*6,c:cols[i%cols.length]});
+  if(!cfRun){ cfRun=true; requestAnimationFrame(cfLoop); }
+}
+function cfLoop(){
+  const cv=$('#cf'), x=cv.getContext('2d'); if(cv.width!==innerWidth){cv.width=innerWidth;cv.height=innerHeight;}
+  x.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.y<innerHeight+30);
+  for(const p of parts){ p.x+=p.vx+Math.sin(p.y/40); p.y+=p.vy; p.r+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2))+1); x.restore(); }
+  if(parts.length) requestAnimationFrame(cfLoop); else { cfRun=false; x.clearRect(0,0,cv.width,cv.height); }
+}
+
+/* ---------------- rendering: projector board ---------------- */
+const frameHTML = ()=>`<div class="curtain l"></div><div class="curtain r"></div><div class="valance">${Array.from({length:32},(_,i)=>`<i style="left:${18+i*60}px"></i>`).join('')}</div>`;
+const sizeCls = t=>t.length>22?'xlong':t.length>15?'long':'';
+function render(){ if(ROLE==='host') return renderHost(); renderBoard(); }
+
+function renderBoard(){
+  const st=$('#stage'); let h=frameHTML();
+  if(S.screen==='title') h+=titleHTML();
+  else if(S.screen==='round') h+=roundHTML();
+  else if(S.screen==='lightning') h+=lightningHTML();
+  else if(S.screen==='winner') h+=winnerHTML();
+  st.innerHTML=h;
+  prevRevealed=new Set(S.screen==='round'?S.revealed.map(i=>S.r+':'+i):[]);
+  prevScores=S.teams.map(t=>t.score);
+  renderCbar();
+}
+function titleHTML(){
+  return `<div class="screen title">
+    <div class="oval"><div class="lbl">${esc(CFG.label)}</div><div class="word">${esc(CFG.title)}</div><div class="ribbon">${esc(CFG.ribbon)}</div></div>
+    <div class="tag">WE SURVEYED THE CROWD · TOP ANSWERS ARE ON THE BOARD</div>
+    <div class="vs"><div class="stub" data-ui="rename" data-i="0">${esc(S.teams[0].name)}</div><b>VS</b><div class="stub" data-ui="rename" data-i="1">${esc(S.teams[1].name)}</div></div>
+    <div class="press">PRESS ENTER TO RAISE THE CURTAIN</div></div>`;
+}
+function teamHTML(i){
+  const t=S.teams[i], cls=(S.active===i?' on':'')+(t.score!==prevScores[i]?' pop':'');
+  return `<div class="team${cls}" ${A({t:'active',i})}><div class="adm">ADMIT ONE</div><div class="tn">${esc(t.name)}</div><div class="ts">${t.score}</div><div class="tag">▶ PLAYING ◀</div></div>`;
+}
+function roundHTML(){
+  const rd=R();
+  if(!rd) return `<div class="screen title"><div class="tag">NO QUESTIONS YET · PRESS E TO ADD SOME</div></div>`;
+  const n=rd.answers.length, slots=Math.max(4,n+(n%2)), rows=slots/2;
+  let tiles='';
+  for(let i=0;i<slots;i++){
+    if(i>=n){ tiles+=`<div class="tile empty"><div class="in"></div></div>`; continue; }
+    const on=S.revealed.includes(i), isNew=on&&!prevRevealed.has(S.r+':'+i), [t,p]=rd.answers[i];
+    tiles+= on ? `<div class="tile rev${isNew?' flip':''}" ${A({t:'reveal',i})}><div class="in"><div class="at ${sizeCls(t)}">${esc(t)}</div><div class="ap">${p}</div></div></div>`
+               : `<div class="tile hid" ${A({t:'reveal',i})}><div class="in"><div class="num">${i+1}</div></div></div>`;
+  }
+  const mult = rd.mult>1 ? `<div class="pill x${Math.min(rd.mult,3)}">${rd.mult===2?'DOUBLE':rd.mult===3?'TRIPLE':rd.mult+'×'} POINTS ×${rd.mult}</div>` : `<div class="pill">SINGLE POINTS</div>`;
+  let low='';
+  if(S.awarded) low=`<div class="won">★ ${esc(S.teams[S.awardedTo].name)} TAKES THE POINTS ★</div>`;
+  else if(S.strikes>=3) low=`<div class="steal">STEAL! ${S.active!=null?esc(S.teams[1-S.active].name)+' · ':''}ONE GUESS</div>`;
+  else low=[0,1,2].map(k=>`<div class="sx${k<S.strikes?' on':''}">X</div>`).join('');
+  const bankBump = '';
+  return `<div class="hdr"><div class="pill">ROUND ${S.r+1} / ${DATA.rounds.length}</div>
+      <div class="oval bank${bankBump}"><div class="lbl">${esc(CFG.title)} · POINTS</div><div class="word">${S.bank}</div></div>${mult}</div>
+    <div class="main">${teamHTML(0)}
+      <div class="center">
+        <div class="qbar${S.qShown?'':' hid'}">${S.qShown?esc(rd.q):'★ SURVEY SAYS… ★'}</div>
+        <div class="marq"><div class="grid" style="grid-template-rows:repeat(${rows},90px)">${tiles}</div></div>
+        <div class="strk">${low}</div>
+      </div>${teamHTML(1)}</div>`;
+}
+function lightningHTML(){
+  const lt=S.lt, tot=ltTotal(), r=remaining(), tgt=+CFG.target;
+  const col=p=>`<div class="lcol${lt.player===p?' cur':''}${p===0&&lt.cover?' cover':''}"><h3>PLAYER ${p+1}</h3>${lt.p[p].map((c,i)=>
+     `<div class="lrow${c.set?' set':''}${c.show?' show':''}${c.show&&!c.pts?' zero':''}" data-ui="ltcell" data-p="${p}" data-i="${i}">
+       <div class="t ${c.t.length>14?'long':''}">${c.set?esc(c.t):''}</div><div class="p">${c.show?c.pts:''}</div></div>`).join('')}</div>`;
+  return `<div class="hdr"><div class="pill x2">LIGHTNING ROUND</div>
+      <div class="oval minilogo"><div class="lbl">${esc(CFG.label)}</div><div class="word">${esc(CFG.title)}</div></div><div class="pill">TARGET ${tgt}</div></div>
+    <div class="lt">${col(0)}
+      <div class="lmid"><div id="tmr" class="timer${lt.endAt?' run':''}${r<=5?' low':''}">${r}</div>
+        <div class="total"><small>TOTAL</small><b>${tot}</b><div class="bar"><i style="width:${Math.min(100,tot/tgt*100)}%"></i></div></div></div>
+      ${col(1)}</div>${lt.won?`<div class="ltwin">${tot} POINTS!</div>`:''}`;
+}
+function winnerHTML(){
+  const [a,b]=S.teams, tie=a.score===b.score, w=a.score>b.score?a:b;
+  return `<div class="screen winner"><div class="ribbon">${tie?'IT\'S A TIE!':'AND THE WINNER IS'}</div>
+    <div class="oval"><div class="lbl">${esc(CFG.label)} · ${esc(CFG.title)}</div><div class="word">${tie?'BOTH TEAMS':esc(w.name)}</div></div>
+    <div class="scores"><div class="stub">${esc(a.name)} · ${a.score}</div><div class="stub">${esc(b.name)} · ${b.score}</div></div>
+    <div class="tag">THANK YOU FOR PLAYING · TARANG 2026</div></div>`;
+}
+
+/* ---------------- control bar (projector window, mouse users) ---------------- */
+function renderCbar(){
+  const b=(lbl,a,c='')=>`<button class="btn ${c}" ${typeof a==='string'?`data-ui="${a}"`:A(a)}>${lbl}</button>`;
+  let h='';
+  if(S.screen==='round') h+= b('Show Q',{t:'showQ'})+b('✖ Strike',{t:'strike'},'r')+b('Undo ✖',{t:'unstrike'})+b('Single X',{t:'x1'},'r')
+    +b('◀ '+esc(S.teams[0].name)+' plays',{t:'active',i:0},'b')+b(esc(S.teams[1].name)+' plays ▶',{t:'active',i:1},'b')
+    +b('Award ◀',{t:'award',i:0},'g')+b('Award ▶',{t:'award',i:1},'g')+b('Reveal rest',{t:'revealAll'})+b('Prev',{t:'prev'},'w')+b('Next round',{t:'next'},'k');
+  if(S.screen==='lightning') h+= b('Timer ▶/❚❚',{t:'ltTimer'},'r')+b('Reset timer',{t:'ltTimerReset'})+b('Player 1',{t:'ltPlayer',p:0},'b')+b('Player 2',{t:'ltPlayer',p:1},'b')
+    +b('Hide/show P1',{t:'ltCover'})+b('Duplicate!',{t:'dup'},'r')+b('Points → '+esc(S.teams[0].name),{t:'ltAward',i:0},'g')+b('Points → '+esc(S.teams[1].name),{t:'ltAward',i:1},'g')+b('Clear lightning',{t:'ltReset'},'w');
+  h+= b('Title',{t:'screen',s:'title'},'w')+b('Board',{t:'screen',s:'round'},'w')+b('Lightning',{t:'screen',s:'lightning'},'w')+b('Winner',{t:'screen',s:'winner'},'w')
+    +b('Scores','scores')+b('Host view ↗','hostwin','g')+b('Edit','edit')+b('Help','help')+b('Fullscreen','fs')+b(muted?'Unmute':'Mute','mute');
+  $('#cbar').innerHTML=h;
+}
+
+/* ---------------- host view (second window on the laptop screen) ---------------- */
+function renderHost(){
+  const rd=R(), lt=S.lt, conn=Date.now()-lastSeen<4000;
+  const b=(lbl,a,c='')=>`<button class="btn ${c}" ${A(a)}>${lbl}</button>`;
+  let h=`<div class="hwrap">
+  <section><div class="row" style="justify-content:space-between"><h1>Host view · ${esc(CFG.title)}</h1>
+    <span><span class="dot ${conn?'ok':''}"></span>${conn?'Connected to the projector window':'Projector window not found: open the main page in this browser'}</span></div>
+    <p class="muted">The audience can't see this window. Keep it on your laptop screen and the main page on the projector. Your keyboard shortcuts work here too.</p>
+    <div class="row" style="margin-top:10px">${b('Title',{t:'screen',s:'title'},'w')}${b('Board',{t:'screen',s:'round'},'w')}${b('Lightning',{t:'screen',s:'lightning'},'w')}${b('Winner',{t:'screen',s:'winner'},'w')}
+    <button class="btn" data-ui="edit">Edit questions</button><button class="btn" data-ui="help">Shortcuts</button><span class="muted">On screen now: <b>${S.screen}</b></span></div></section>
+  <section><h2>TEAMS</h2><div class="hteams">${S.teams.map((t,i)=>`<div class="hteam ${S.active===i?'on':''}">
+    <input value="${esc(t.name)}" data-name="${i}"><div class="row" style="justify-content:space-between;margin-top:6px"><div class="sc">${t.score}</div>
+    <div class="row">${b('−10',{t:'score',i,d:-10},'w')}${b('−5',{t:'score',i,d:-5},'w')}${b('+5',{t:'score',i,d:5},'w')}${b('+10',{t:'score',i,d:10},'w')}<button class="btn w" data-ui="setscore" data-i="${i}">Set…</button></div></div>
+    <div class="row" style="margin-top:8px">${b(S.active===i?'Playing ✓':'This team plays',{t:'active',i},'b')}${b('Award points ('+S.bank+')',{t:'award',i},'g')}</div></div>`).join('')}</div></section>`;
+  if(rd){
+    h+=`<section><div class="row" style="justify-content:space-between"><h2>ROUND ${S.r+1} / ${DATA.rounds.length} ${rd.mult>1?'· ×'+rd.mult:''} · POT ${S.bank} · STRIKES ${S.strikes}/3</h2>
+      <select data-goto>${DATA.rounds.map((r,i)=>`<option value="${i}" ${i===S.r?'selected':''}>Round ${i+1}${r.mult>1?' ×'+r.mult:''}: ${esc(r.q.slice(0,48))}</option>`).join('')}</select></div>
+      <div class="hq">${esc(rd.q)}</div>
+      <div class="hans">${rd.answers.map(([t,p],i)=>`<button class="btn ${S.revealed.includes(i)?'done':''}" ${A({t:'reveal',i})}><span><b>${i+1}.</b> ${esc(t)}</span><span>${p}${rd.mult>1?' ×'+rd.mult:''}</span></button>`).join('')}</div>
+      <div class="row" style="margin-top:12px">${b(S.qShown?'Hide question':'Show question',{t:'showQ'})}${b('✖ Strike',{t:'strike'},'r')}${b('Undo strike',{t:'unstrike'},'w')}${b('Single X (face-off)',{t:'x1'},'r')}
+      ${b('Reveal remaining',{t:'revealAll'})}${b('Undo award',{t:'unaward'},'w')}${b('Reset round',{t:'resetRound'},'w')}${b('◀ Prev',{t:'prev'},'w')}${b('Next round ▶',{t:'next'},'k')}</div></section>`;
+  }
+  h+=`<section><h2>LIGHTNING ROUND · TOTAL ${ltTotal()} / ${CFG.target} · TIMER ${remaining()}s</h2>
+    <div class="row">${b('Player 1 answering',{t:'ltPlayer',p:0},lt.player===0?'r':'w')}${b('Player 2 answering',{t:'ltPlayer',p:1},lt.player===1?'r':'w')}
+    ${b(lt.endAt?'❚❚ Pause timer':'▶ Start timer',{t:'ltTimer'},'k')}${b('Reset timer',{t:'ltTimerReset'},'w')}${b(lt.cover?'Show P1 answers':'Hide P1 answers',{t:'ltCover'},'w')}
+    ${b('Duplicate buzzer',{t:'dup'},'r')}${b('Points → '+esc(S.teams[0].name),{t:'ltAward',i:0},'g')}${b('Points → '+esc(S.teams[1].name),{t:'ltAward',i:1},'g')}${b('Clear all',{t:'ltReset'},'w')}</div>
+    <p class="muted" style="margin:8px 0">Tap the answer the player gave. It goes on the board for <b>Player ${lt.player+1}</b>. Then tap “Reveal” to show the points.</p>
+    ${DATA.lightning.map((q,i)=>`<div class="lq"><div><b>${i+1}. ${esc(q.q)}</b></div>
+      <div class="row" style="margin:6px 0">${q.answers.map(([t,p],k)=>`<button class="chip" data-ui="hset" data-i="${i}" data-k="${k}">${esc(t)} · ${p}</button>`).join('')}
+      <button class="chip" data-ui="hset" data-i="${i}" data-k="-1">No match · 0</button><button class="chip" data-ui="hcustom" data-i="${i}">Other…</button></div>
+      <div class="cells">${[0,1].map(p=>{const c=lt.p[p][i];return `<span>P${p+1}: <b>${c.set?esc(c.t)+' ('+c.pts+')':'—'}</b> ${c.set&&!c.show?`<button class="chip" ${A({t:'ltShow',p,i})}>Reveal</button>`:''}${c.set?`<button class="chip" ${A({t:'ltClear',p,i})}>✕</button>`:''}</span>`}).join('')}</div></div>`).join('')}
+  </section></div>`;
+  $('#stage').style.display='none';
+  let w=$('#hostroot'); if(!w){ w=document.createElement('div'); w.id='hostroot'; document.body.prepend(w); }
+  const y=scrollY; w.innerHTML=h; scrollTo(0,y);
+}
+
+/* ---------------- overlays ---------------- */
+function closeOv(){ $('#ov').innerHTML=''; }
+function openOv(html){ $('#ov').innerHTML=`<div class="ov" data-ui="ovbg"><div class="card">${html}</div></div>`; }
+function openHelp(){
+  const k=(keys,d)=>`<tr><td>${keys.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</td><td>${d}</td></tr>`;
+  openOv(`<h2>Host controls</h2>
+  <p class="muted">Best setup: open this page on the projector (press <kbd>F</kbd> for fullscreen), then press <kbd>O</kbd> to open the <b>Host view</b> on your laptop screen. It shows all the answers, and the audience can't see it. Both windows must be in the same browser on the same laptop.</p>
+  <h4>MAIN ROUNDS</h4><table>
+  ${k('Enter N','Start the game / next round')}${k('B','Previous round')}${k('Space','Show / hide the question')}
+  ${k('1 2 3 4 5 6 7 8','Reveal that answer (ding!) and add its points to the pot')}
+  ${k('X','Strike: a wrong answer (buzzer + big red X). 3 strikes lets the other team steal')}${k('0','Single X with no strike (face-off misses, failed steals)')}${k('Z','Undo a strike')}
+  ${k('Q P','Left / right team is playing (or click the team ticket)')}
+  ${k('← →','Award the pot to the left / right team')}${k('U','Undo the award')}${k('V','Reveal the remaining answers (no points)')}</table>
+  <h4>LIGHTNING ROUND</h4><table>
+  ${k('L','Go to the lightning round')}${k('S','Start / pause the timer')}${k('[ ]','Player 1 / Player 2 is answering')}${k('J','Hide / show Player 1’s answers')}
+  ${k('1 2 3 4 5','Reveal the points for that row (current player)')}${k('D','Duplicate-answer buzzer')}
+  <tr><td>Click a row</td><td>Enter what the player said (pick from the survey list), then click again to reveal the points</td></tr></table>
+  <h4>GENERAL</h4><table>
+  ${k('T','Title screen')}${k('G','Back to the board')}${k('W','Winner screen')}${k('F','Fullscreen')}${k('O','Open the host view')}${k('E','Edit questions & settings')}
+  ${k('K','Edit scores')}${k('C','Show / hide the clickable control bar')}${k('M','Mute / unmute')}${k('H ?','This help')}${k('Esc','Close this window')}</table>
+  <p class="muted" style="margin-top:12px">The game saves itself after every move, so a refresh won't lose the scores.</p>
+  <div class="row" style="margin-top:14px"><button class="btn k" data-ui="close">Got it</button></div>`);
+}
+function openEditor(){
+  openOv(`<h2>Questions & settings</h2>
+  <div class="row"><label>Logo word <input id="e_title" value="${esc(CFG.title)}" size="10"></label><label>Label <input id="e_label" value="${esc(CFG.label)}" size="16"></label>
+  <label>Ribbon <input id="e_ribbon" value="${esc(CFG.ribbon)}" size="18"></label></div>
+  <div class="row" style="margin-top:8px"><label>Team A <input id="e_t0" value="${esc(S.teams[0].name)}" size="14"></label><label>Team B <input id="e_t1" value="${esc(S.teams[1].name)}" size="14"></label>
+  <label>Lightning target <input id="e_tg" type="number" value="${CFG.target}" style="width:80px"></label><label>Timer P1 <input id="e_t1s" type="number" value="${CFG.t1}" style="width:64px"></label><label>P2 <input id="e_t2s" type="number" value="${CFG.t2}" style="width:64px"></label></div>
+  <h4>QUESTIONS</h4><textarea id="e_text" spellcheck="false">${esc(CFG.text)}</textarea>
+  <p class="muted" id="e_stat"></p>
+  <div class="row" style="margin-top:10px"><button class="btn g" data-ui="esave">Save</button><button class="btn w" data-ui="close">Cancel</button>
+  <button class="btn w" data-ui="edefault">Restore default questions</button><button class="btn r" data-ui="enew">New game (scores → 0)</button></div>`);
+  const st=()=>{ const d=parse($('#e_text').value); $('#e_stat').textContent=`${d.rounds.length} main rounds · ${d.lightning.length}/5 lightning questions`; };
+  $('#e_text').addEventListener('input',st); st();
+}
+function openEntry(p,i){
+  const q=DATA.lightning[i];
+  openOv(`<h2>Player ${p+1} · question ${i+1}</h2><div class="hq">${q?esc(q.q):'(No lightning question here: add L: questions in Edit)'}</div>
+   <p class="muted">Pick the survey answer that matches what the player said.</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">${q?q.answers.map(([t,pt],k)=>`<button class="btn w ans" data-ui="eset" data-p="${p}" data-i="${i}" data-k="${k}"><span>${esc(t)}</span><span>${pt}</span></button>`).join(''):''}</div>
+   <div class="row"><input id="c_t" placeholder="What they said" size="22"><input id="c_p" type="number" placeholder="pts" style="width:80px" value="0">
+   <button class="btn" data-ui="ecustom" data-p="${p}" data-i="${i}">Use this</button><button class="btn r" data-ui="eset" data-p="${p}" data-i="${i}" data-k="-1">No match (0)</button>
+   <button class="btn r" data-ui="edup">Duplicate!</button><button class="btn w" data-ui="eclear" data-p="${p}" data-i="${i}">Clear</button><button class="btn w" data-ui="close">Cancel</button></div>`);
+}
+function openScores(){
+  openOv(`<h2>Edit scores</h2>${S.teams.map((t,i)=>`<div class="row" style="margin:8px 0"><input id="sn${i}" value="${esc(t.name)}" size="18"><input id="ss${i}" type="number" value="${t.score}" style="width:110px"></div>`).join('')}
+  <div class="row" style="margin-top:10px"><button class="btn g" data-ui="ssave">Save</button><button class="btn w" data-ui="close">Cancel</button></div>`);
+}
+function setFromAnswer(p,i,k,text,pts){
+  const q=DATA.lightning[i];
+  if(k>=0&&q){ text=q.answers[k][0]; pts=q.answers[k][1]; } else if(k===-1&&text==null){ text='No match'; pts=0; }
+  dispatch({t:'ltSet',p,i,text,pts});
+}
+function saveCfg(){ LS.set('tf_cfg',CFG); DATA=parse(CFG.text); if(chan) chan.postMessage({type:'cfg'}); }
+
+/* ---------------- input ---------------- */
+document.addEventListener('click',e=>{
+  ac(); // unlock audio on first click
+  const a=e.target.closest('[data-a]'); if(a){ dispatch(JSON.parse(a.dataset.a)); return; }
+  const u=e.target.closest('[data-ui]'); if(!u) return;
+  const d=u.dataset, p=+d.p, i=+d.i;
+  switch(d.ui){
+    case 'ovbg': if(e.target===u) closeOv(); break;
+    case 'close': closeOv(); break;
+    case 'help': openHelp(); break;
+    case 'edit': openEditor(); break;
+    case 'scores': openScores(); break;
+    case 'cbar': $('#cbar').classList.toggle('on'); break;
+    case 'fs': toggleFs(); break;
+    case 'mute': muted=!muted; renderCbar(); break;
+    case 'hostwin': window.open(location.pathname+'?host','tarang-host','width=1150,height=900'); break;
+    case 'rename': { const v=prompt('Team name',S.teams[i].name); if(v!=null) dispatch({t:'name',i,v:v.toUpperCase()}); break; }
+    case 'setscore': { const v=prompt('Score for '+S.teams[i].name,S.teams[i].score); if(v!=null) dispatch({t:'setScore',i,v}); break; }
+    case 'ltcell': { const c=S.lt.p[p][i]; if(c.set&&!c.show) dispatch({t:'ltShow',p,i}); else openEntry(p,i); break; }
+    case 'eset': setFromAnswer(p,i,+d.k); closeOv(); break;
+    case 'ecustom': { const t=$('#c_t').value.trim(); if(!t) return; dispatch({t:'ltSet',p,i,text:t,pts:+$('#c_p').value||0}); closeOv(); break; }
+    case 'edup': dispatch({t:'dup'}); break;
+    case 'eclear': dispatch({t:'ltClear',p,i}); closeOv(); break;
+    case 'hset': setFromAnswer(S.lt.player,i,+d.k); break;
+    case 'hcustom': { const t=prompt('What did the player say?'); if(!t) return; const pts=prompt('Points (0 if not on the survey)','0'); dispatch({t:'ltSet',p:S.lt.player,i,text:t,pts:+pts||0}); break; }
+    case 'esave':
+      Object.assign(CFG,{title:$('#e_title').value||'TARANG',label:$('#e_label').value,ribbon:$('#e_ribbon').value,target:+$('#e_tg').value||200,t1:+$('#e_t1s').value||20,t2:+$('#e_t2s').value||25,text:$('#e_text').value});
+      saveCfg(); dispatch({t:'name',i:0,v:$('#e_t0').value}); dispatch({t:'name',i:1,v:$('#e_t1').value});
+      if(S.r>=DATA.rounds.length) dispatch({t:'goto',r:0}); closeOv(); render(); break;
+    case 'edefault': if(confirm('Replace the questions with the defaults?')){ $('#e_text').value=DEFAULT_TEXT; $('#e_text').dispatchEvent(new Event('input')); } break;
+    case 'enew': if(confirm('Start a new game? Scores go back to 0.')){ dispatch({t:'resetAll'}); closeOv(); } break;
+    case 'ssave': [0,1].forEach(k=>{ dispatch({t:'name',i:k,v:$('#sn'+k).value}); dispatch({t:'setScore',i:k,v:$('#ss'+k).value}); }); closeOv(); break;
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.name!=null) dispatch({t:'name',i:+e.target.dataset.name,v:e.target.value});
+  if(e.target.hasAttribute('data-goto')) dispatch({t:'goto',r:+e.target.value});
+});
+function toggleFs(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
+
+addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select')){ if(e.key==='Escape') e.target.blur(); return; }
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  ac();
+  const k=e.key, kl=k.toLowerCase();
+  if($('#ov').innerHTML){ if(k==='Escape') closeOv(); return; }
+  if(/^[1-8]$/.test(k)){
+    if(S.screen==='lightning'){ const i=+k-1; if(i<5) dispatch({t:'ltShow',p:S.lt.player,i}); }
+    else dispatch({t:'reveal',i:+k-1});
+    return;
+  }
+  const map={
+    'x':{t:'strike'},'0':{t:'x1'},'z':{t:'unstrike'},'q':{t:'active',i:0},'p':{t:'active',i:1},
+    'arrowleft':{t:'award',i:0},'arrowright':{t:'award',i:1},'u':{t:'unaward'},'v':{t:'revealAll'},
+    'n':{t:'next'},'enter':{t:'next'},'pagedown':{t:'next'},'b':{t:'prev'},'pageup':{t:'prev'},
+    'l':{t:'screen',s:'lightning'},'w':{t:'screen',s:'winner'},'t':{t:'screen',s:'title'},'g':{t:'screen',s:'round'},
+    's':{t:'ltTimer'},'[':{t:'ltPlayer',p:0},']':{t:'ltPlayer',p:1},'j':{t:'ltCover'},'d':{t:'dup'}
+  };
+  if(k===' '){ e.preventDefault(); dispatch({t:'showQ'}); return; }
+  if(map[kl]){ e.preventDefault(); dispatch(map[kl]); return; }
+  if(kl==='f') toggleFs(); else if(kl==='h'||k==='?') openHelp(); else if(kl==='e') openEditor(); else if(kl==='k') openScores();
+  else if(kl==='c') $('#cbar').classList.toggle('on'); else if(kl==='m'){ muted=!muted; renderCbar(); }
+  else if(kl==='o') window.open(location.pathname+'?host','tarang-host','width=1150,height=900');
+});
+
+/* ---------------- sync between projector and host windows ---------------- */
+if(chan){
+  chan.onmessage=({data:m})=>{
+    if(ROLE==='board'){
+      if(m.type==='action') act(m.a);
+      else if(m.type==='hello') chan.postMessage({type:'state',S});
+      else if(m.type==='cfg'){ CFG=Object.assign({},DEFAULT_CFG,LS.get('tf_cfg')||{}); DATA=parse(CFG.text); render(); }
+    } else {
+      if(m.type==='state'||m.type==='ping'){ lastSeen=Date.now(); if(m.S){ S=m.S; } renderHost(); }
+      else if(m.type==='cfg'){ CFG=Object.assign({},DEFAULT_CFG,LS.get('tf_cfg')||{}); DATA=parse(CFG.text); renderHost(); }
+    }
+  };
+  if(ROLE==='host') chan.postMessage({type:'hello'});
+  else setInterval(()=>chan.postMessage({type:'ping'}),1500);
+}
+
+/* ---------------- timer loop ---------------- */
+let lastRem=null;
+setInterval(()=>{
+  if(S.screen!=='lightning'||!S.lt.endAt) { lastRem=null; return; }
+  const r=remaining();
+  if(ROLE==='board'){
+    const el=$('#tmr'); if(el){ el.textContent=r; el.classList.toggle('low',r<=5); }
+    if(r!==lastRem && r<=5 && r>0 && !muted) SFX.tick();
+    if(r<=0){ S.lt.endAt=0; S.lt.left=0; LS.set('tf_state',S); render(); if(!muted) SFX.time(); chan&&chan.postMessage({type:'state',S}); }
+  }
+  lastRem=r;
+},200);
+
+/* ---------------- scale stage to the screen ---------------- */
+function fit(){ const s=Math.min(innerWidth/1920,innerHeight/1080); $('#stage').style.transform=`translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize',fit); fit();
+if(ROLE==='host'){ $('#cbtog').style.display='none'; setInterval(()=>{ if(!document.querySelector('.hwrap input:focus,.hwrap select:focus')) renderHost(); },1000); }
+document.fonts?.ready.then(render); render();
+if(ROLE==='board' && !LS.get('tf_seen_help')){ LS.set('tf_seen_help',1); setTimeout(openHelp,400); }
+</script>
+</body>
+</html>

@@ -67,7 +67,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .tile.flip .in{animation:flip .55s cubic-bezier(.2,.9,.3,1.25)}
 
 #xo{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;pointer-events:none}
-#xo b{font-family:var(--slab);font-size:560px;line-height:1;color:var(--red);text-shadow:-7px -7px 0 var(--ink),7px -7px 0 var(--ink),-7px 7px 0 var(--ink),7px 7px 0 var(--ink),24px 24px 0 var(--ink);animation:xpop 1.4s forwards}
+#xo b{display:block;line-height:0;animation:xpop 1.4s forwards}
 #flash{position:absolute;inset:0;z-index:39;pointer-events:none;background:var(--red);opacity:0}
 #flash.go{animation:fl .45s}
 .end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;padding-top:30px}
@@ -422,7 +422,7 @@ function showX(){
   const st=$('#stage'); let xo=$('#xo'); if(!xo){ xo=document.createElement('div'); xo.id='xo'; st.appendChild(xo); }
   let fl=$('#flash'); if(!fl){ fl=document.createElement('div'); fl.id='flash'; st.appendChild(fl); }
   fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
-  xo.innerHTML='<b>X</b>'; clearTimeout(xT); xT=setTimeout(()=>xo.innerHTML='',1450);
+  xo.innerHTML='<b><svg viewBox="-6 -6 116 116" width="520" height="520"><polygon points="0,18 18,0 50,32 82,0 100,18 68,50 100,82 82,100 50,68 18,100 0,82 32,50" transform="translate(5 5)" fill="#1A1446"/><polygon points="0,18 18,0 50,32 82,0 100,18 68,50 100,82 82,100 50,68 18,100 0,82 32,50" fill="#D7262B" stroke="#1A1446" stroke-width="3" stroke-linejoin="round"/></svg></b>'; clearTimeout(xT); xT=setTimeout(()=>xo.innerHTML='',1450);
 }
 let parts=[],cfRun=false;
 function confetti(n=280){

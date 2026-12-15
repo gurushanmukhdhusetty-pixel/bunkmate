@@ -61,7 +61,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .tile.hid .num{min-width:110px;height:74px;border-radius:999px;background:var(--yellow);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--slab);font-size:50px;color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .tile.rev .in{background:var(--cream);border:3px solid var(--yellow)}
 .tile.rev .at{flex:1;display:flex;align-items:center;padding:0 26px;font-family:var(--slab);font-size:48px;color:var(--ink);text-transform:uppercase;line-height:1;min-width:0}
-.tile.rev .at.long{font-size:38px}.tile.rev .at.xlong{font-size:30px}
+.tile.rev .at.long{font-size:40px}.tile.rev .at.xlong{font-size:36px;line-height:1.05}
 .tile.rev .ap{flex:0 0 130px;display:flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font-family:var(--bung);font-size:54px;border-left:4px solid var(--ink)}
 .tile.empty .in{background:repeating-linear-gradient(45deg,#16114a 0 10px,#1d1758 10px 20px);border:3px solid #2a2470}
 .tile.flip .in{animation:flip .55s cubic-bezier(.2,.9,.3,1.25)}
@@ -132,112 +132,37 @@ textarea{width:100%;height:50vh;font:14px/1.45 ui-monospace,Menlo,Consolas,monos
    ====================================================================== */
 const DEFAULT_TEXT = `// Start each question with Q:  then one answer per line ending in its votes, e.g.  Sleep 32
 // Up to 8 answers per question. Lines starting with // are ignored.
+// Source: SoM Campus Life Poll (13 responses). Points = % of votes, rounded. 0% answers left out.
 
-Q: Name something students do during a boring lecture
-Sleep 32
-Scroll on phone 25
-Chat with friends 14
-Doodle 10
-Bunk / walk out 8
-Eat snacks 6
-Daydream 5
+Q: What is the one thing students fear hearing from a professor?
+Attendance shortage 54
+Surprise test 23
+Viva tomorrow 23
 
-Q: Name something you will find in every hostel room
-Maggi 30
-Pile of clothes 22
-Extension board 15
-Kettle 12
-Bucket 9
-Posters 7
-Unwashed plates 5
+Q: What would people do if they became Dean for a day?
+Cancel attendance requirements 77
+Make classes shorter 15
+Increase fest celebrations 8
 
-Q: Name a Bollywood movie everyone has seen at least twice
-3 Idiots 30
-DDLJ 18
-Sholay 14
-Yeh Jawaani Hai Deewani 12
-Zindagi Na Milegi Dobara 10
-Hera Pheri 9
-K3G 7
+Q: What is something everyone carries to college but rarely uses?
+Notebooks 54
+Textbooks 15
+Calculators 15
+Highlighters 8
+Laptop chargers 8
 
-Q: Name a Tollywood star everyone knows
-Prabhas 28
-Allu Arjun 24
-Mahesh Babu 16
-Jr NTR 12
-Ram Charan 10
-Chiranjeevi 6
-Vijay Deverakonda 4
+Q: What is the biggest indicator that someone is a BBA student?
+Makes presentations about everything 62
+Uses business jargon 15
+Says "Let's brainstorm" 15
+Always talks about startups 8
 
-Q: Name something an MBA student says in every presentation
-Synergy 28
-Going forward 20
-Value addition 15
-Win-win 12
-Think outside the box 10
-Leverage 8
-Paradigm shift 7
-
-Q: Name something that always happens in a Bollywood movie
-Song and dance 30
-Hero beats 20 goons 22
-Slow-motion entry 15
-Love at first sight 11
-Maa cries 9
-Big fat wedding 8
-Rain song 5
-
-Q: Name a snack everyone buys at the college canteen
-Samosa 34
-Maggi 20
-Puff 15
-Sandwich 12
-Chai 8
-French fries 6
-Bread omelette 5
-
-Q: Name something you would see at a mela
-Giant wheel 32
-Food stalls 22
-Balloons 14
-Bangles 10
-Cotton candy 10
-Shooting games 7
-Crowds 5
-
-Q: Name something parents ask when you call home
-Did you eat? 42
-How are studies? 20
-Need money? 13
-When are you coming home? 10
-How is your health? 9
-Who are your friends? 6
-
-Q: Name a reason students give for being late to class
-Overslept 38
-Traffic / bus late 20
-Was in the canteen 12
-Washroom 10
-Was feeling sick 8
-Forgot the class 6
-Alarm did not ring 6
-
-Q: Name something a professor says that students dread
-Surprise test 35
-I will take attendance 20
-Submit by tonight 15
-Extra class on Saturday 12
-This is important for exams 10
-Put your phones away 8
-
-Q: Name something people do at a college fest
-Dance 30
-Click selfies 22
-Eat at food stalls 18
-Find their crush 12
-Cheer for friends 8
-Shop 5
-Skip classes 5
+Q: Which is the most feared subject in the School of Management?
+Statistics 46
+Economics 15
+Principles of Management 15
+Business Law 15
+Accounting 8
 `;
 
 /* ---------------- setup ---------------- */
@@ -269,10 +194,10 @@ function parse(text){
 }
 
 /* questions (cfg) and game state are both synced between devices */
-let CFG = LS.get('tf_cfg2') || {cv:0, by:'', text:DEFAULT_TEXT};
+let CFG = LS.get('tf_cfg3') || {cv:0, by:'', text:DEFAULT_TEXT};
 let ROUNDS = parse(CFG.text);
 const blank = ()=>({screen:'title', r:0, revealed:[], qShown:false, wrong:0, mute:false, v:0, by:'', fx:null});
-let S = Object.assign(blank(), LS.get('tf_state2')||{});
+let S = Object.assign(blank(), LS.get('tf_state3')||{});
 const cur = ()=>ROUNDS[S.r];
 
 /* ---------------- actions ---------------- */
@@ -308,7 +233,7 @@ function act(a){
     default: return;
   }
   S.v++; S.by=ME; S.fx={id:ME+S.v,list:fx};
-  LS.set('tf_state2',S); render(); runFx(fx);
+  LS.set('tf_state3',S); render(); runFx(fx);
   push('state',S);
 }
 
@@ -326,11 +251,11 @@ function receive(kind,data){
   if(kind==='state'){
     if(data.v<S.v || (data.v===S.v && (data.by||'')<=(S.by||''))) return;
     const fresh = data.fx && (!S.fx || data.fx.id!==S.fx.id);
-    S=Object.assign(blank(),data); LS.set('tf_state2',S); render();
+    S=Object.assign(blank(),data); LS.set('tf_state3',S); render();
     if(fresh && Date.now()-BOOT>2500) runFx(S.fx.list||[]);
   } else if(kind==='cfg'){
     if(data.cv<CFG.cv || (data.cv===CFG.cv && (data.by||'')<=(CFG.by||''))) return;
-    CFG=data; ROUNDS=parse(CFG.text); LS.set('tf_cfg2',CFG); render();
+    CFG=data; ROUNDS=parse(CFG.text); LS.set('tf_cfg3',CFG); render();
   }
 }
 async function push(kind,data){
@@ -454,7 +379,7 @@ function renderBoard(){
     const n=rd.a.length, slots=Math.max(4,n+(n%2)), rows=slots/2; let tiles='';
     for(let i=0;i<slots;i++){
       if(i>=n){ tiles+=`<div class="tile empty"><div class="in"></div></div>`; continue; }
-      const on=S.revealed.includes(i), isNew=on&&!prevRev.has(S.r+':'+i), [t,p]=rd.a[i], sz=t.length>22?'xlong':t.length>15?'long':'';
+      const on=S.revealed.includes(i), isNew=on&&!prevRev.has(S.r+':'+i), [t,p]=rd.a[i], sz=t.length>20?'xlong':t.length>14?'long':'';
       tiles+= on?`<div class="tile rev${isNew?' flip':''}"><div class="in"><div class="at ${sz}">${esc(t)}</div><div class="ap">${p}</div></div></div>`
                 :`<div class="tile hid"><div class="in"><div class="num">${i+1}</div></div></div>`;
     }
@@ -538,7 +463,7 @@ document.addEventListener('click',e=>{
     case 'close': $('#ov').innerHTML=''; break;
     case 'newgame': if(confirm('Start a new game from round 1?')){ act({t:'newGame'}); toast('New game ready'); } break;
     case 'hsave': { const text=$('#htext').value; if(!parse(text).length){ alert('No questions found. Each one needs a line starting with Q:'); return; }
-      CFG={cv:CFG.cv+1,by:ME,text}; ROUNDS=parse(text); LS.set('tf_cfg2',CFG); push('cfg',CFG); if(S.r>=ROUNDS.length) act({t:'goto',r:0}); else act({t:'resetRound'});
+      CFG={cv:CFG.cv+1,by:ME,text}; ROUNDS=parse(text); LS.set('tf_cfg3',CFG); push('cfg',CFG); if(S.r>=ROUNDS.length) act({t:'goto',r:0}); else act({t:'resetRound'});
       $('#htext').blur(); renderHost(); toast('Questions saved'); break; }
     case 'hdefault': if(confirm('Replace the questions with the defaults?')){ $('#htext').value=DEFAULT_TEXT; $('#htext').dispatchEvent(new Event('input')); } break;
   }

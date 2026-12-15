@@ -81,6 +81,18 @@ button{font-family:inherit;cursor:pointer}
 .team.on .tag{color:var(--yellow);animation:blink .8s steps(2) infinite}
 .team.pop .ts{animation:pop .9s}
 
+.main.many{grid-template-columns:380px 1fr}
+.tcol{display:flex;flex-direction:column;justify-content:center;gap:22px}
+.main.many .team{height:auto;align-self:stretch;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;}
+.main.many .team::before,.main.many .team::after{display:none}
+.main.many .team .adm{grid-column:1/3;font-size:18px;padding:6px 0;border-bottom-width:4px}
+.main.many .team .tn{flex:none;font-size:32px;justify-content:flex-start;text-align:left;padding:10px 12px 10px 18px}
+.main.many .team .ts{font-size:84px;padding:0 18px 0 6px;text-shadow:4px 4px 0 var(--blue),6px 6px 0 var(--ink)}
+.main.many .team .tag{grid-column:1/3;font-size:18px;padding:6px 0;border-top-width:4px}
+.main.many .team.on{transform:scale(1.04) rotate(-1deg)}
+.title .vs .stub{font-size:40px}
+.tcol.n4{gap:14px}.tcol.n4 .team .adm,.tcol.n4 .team .tag{font-size:15px;padding:3px 0}
+.tcol.n4 .team .tn{font-size:28px;padding:6px 10px 6px 16px}.tcol.n4 .team .ts{font-size:66px}
 .center{display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
 .bank{padding:2px 80px 8px;min-width:330px;border-width:14px;box-shadow:8px 9px 0 var(--ink)}
 .bank::before{inset:5px;border-width:5px}
@@ -191,7 +203,7 @@ html:has(body.host),body.host{background:#f4e9cc;overflow:auto}
 .hans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hans .btn{font-family:var(--body);font-weight:800;font-size:17px;text-align:left;display:flex;justify-content:space-between;background:#fff}
 .hans .btn.done{background:#cfe9d8;opacity:.7}
-.hteams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .hteam{border:3px solid var(--ink);padding:10px;background:#fff}
 .hteam.on{outline:5px solid var(--yellow)}
 .hteam input{font-family:var(--slab);font-size:20px;width:100%;border:2px solid var(--ink);padding:4px 8px}
@@ -400,9 +412,11 @@ function parse(text){
 const mk5=()=>Array.from({length:5},()=>({t:'',pts:0,set:false,show:false}));
 const blankLt=()=>({p:[mk5(),mk5()],player:0,endAt:0,left:null,cover:false,won:false});
 const blankRound=()=>({revealed:[],strikes:0,bank:0,qShown:false,awarded:false,awardedTo:null,active:null});
-const fresh=(names)=>Object.assign({screen:'title',teams:(names||['TEAM A','TEAM B']).map(n=>({name:n,score:0})),r:0,lt:blankLt()},blankRound());
+const fresh=(names)=>Object.assign({screen:'title',v3:1,teams:(names||['TEAM A','TEAM B','TEAM C']).map(n=>({name:n,score:0})),r:0,lt:blankLt()},blankRound());
 let S = LS.get('tf_state') || fresh();
 if(!S.lt) S.lt=blankLt();
+if(!S.v3){ S.v3=1; while(S.teams.length<3) S.teams.push({name:'TEAM '+'ABCD'[S.teams.length],score:0}); }
+const NT=()=>S.teams.length;
 
 const ROLE = new URLSearchParams(location.search).has('host') ? 'host' : 'board';
 document.body.className = ROLE;
@@ -436,8 +450,10 @@ function act(a){
     case 'x1': fx.push('x1'); break;
     case 'unstrike': S.strikes=Math.max(0,S.strikes-1); break;
     case 'showQ': S.qShown=!S.qShown; if(S.qShown) fx.push('whoosh'); break;
-    case 'active': S.active = S.active===a.i ? null : a.i; if(S.active!=null) fx.push('buzzin'); break;
-    case 'award': if(S.screen!=='round'||S.awarded) break; S.teams[a.i].score+=S.bank; S.awardedTo=a.i; S.bank=0; S.awarded=true; fx.push('win','applause','confetti'); break;
+    case 'cycle': S.active = S.active==null ? 0 : (S.active+1)%NT(); fx.push('buzzin'); break;
+    case 'active': if(!S.teams[a.i]) break; S.active = S.active===a.i ? null : a.i; if(S.active!=null) fx.push('buzzin'); break;
+    case 'awardActive': if(S.active==null) break; a={t:'award',i:S.active}; /* falls through */
+    case 'award': if(S.screen!=='round'||S.awarded||!S.teams[a.i]) break; S.teams[a.i].score+=S.bank; S.awardedTo=a.i; S.bank=0; S.awarded=true; fx.push('win','applause','confetti'); break;
     case 'unaward': if(!S.awarded) break; { const rd2=R(); const pot=S.revealed.reduce((s,i)=>s+rd2.answers[i][1]*rd2.mult,0); S.teams[S.awardedTo].score=Math.max(0,S.teams[S.awardedTo].score-pot); S.bank=pot; S.awarded=false; S.awardedTo=null; } break;
     case 'next':
       if(S.screen==='title'){ S.screen='round'; fx.push('theme'); break; }
@@ -450,7 +466,8 @@ function act(a){
     case 'resetRound': Object.assign(S,blankRound()); break;
     case 'score': S.teams[a.i].score=Math.max(0,S.teams[a.i].score+a.d); break;
     case 'setScore': S.teams[a.i].score=Math.max(0,+a.v||0); break;
-    case 'name': S.teams[a.i].name=String(a.v).slice(0,24)||('TEAM '+'AB'[a.i]); break;
+    case 'name': S.teams[a.i].name=String(a.v).slice(0,24)||('TEAM '+'ABCD'[a.i]); break;
+    case 'setTeams': { const n=Math.min(4,Math.max(2,+a.n||3)); while(S.teams.length<n) S.teams.push({name:'TEAM '+'ABCD'[S.teams.length],score:0}); S.teams.length=n; if(S.active>=n) S.active=null; if(S.awardedTo>=n){S.awardedTo=null;} break; }
     case 'resetAll': S=fresh(S.teams.map(t=>t.name)); break;
     case 'dup': fx.push('dup'); break;
     /* lightning */
@@ -466,7 +483,7 @@ function act(a){
       break;
     case 'ltTimerReset': lt.endAt=0; lt.left=null; break;
     case 'ltReset': S.lt=blankLt(); break;
-    case 'ltAward': S.teams[a.i].score+=ltTotal(); fx.push('win','applause'); break;
+    case 'ltAward': if(!S.teams[a.i]) break; S.teams[a.i].score+=ltTotal(); fx.push('win','applause'); break;
   }
   LS.set('tf_state',S);
   render(); runFx(fx);
@@ -572,7 +589,7 @@ function titleHTML(){
   return `<div class="screen title">
     <div class="oval"><div class="lbl">${esc(CFG.label)}</div><div class="word">${esc(CFG.title)}</div><div class="ribbon">${esc(CFG.ribbon)}</div></div>
     <div class="tag">WE SURVEYED THE CROWD · TOP ANSWERS ARE ON THE BOARD</div>
-    <div class="vs"><div class="stub" data-ui="rename" data-i="0">${esc(S.teams[0].name)}</div><b>VS</b><div class="stub" data-ui="rename" data-i="1">${esc(S.teams[1].name)}</div></div>
+    <div class="vs">${S.teams.map((t,i)=>`<div class="stub" data-ui="rename" data-i="${i}">${esc(t.name)}</div>`).join('<b>VS</b>')}</div>
     <div class="press">PRESS ENTER TO RAISE THE CURTAIN</div></div>`;
 }
 function teamHTML(i){
@@ -593,17 +610,17 @@ function roundHTML(){
   const mult = rd.mult>1 ? `<div class="pill x${Math.min(rd.mult,3)}">${rd.mult===2?'DOUBLE':rd.mult===3?'TRIPLE':rd.mult+'×'} POINTS ×${rd.mult}</div>` : `<div class="pill">SINGLE POINTS</div>`;
   let low='';
   if(S.awarded) low=`<div class="won">★ ${esc(S.teams[S.awardedTo].name)} TAKES THE POINTS ★</div>`;
-  else if(S.strikes>=3) low=`<div class="steal">STEAL! ${S.active!=null?esc(S.teams[1-S.active].name)+' · ':''}ONE GUESS</div>`;
+  else if(S.strikes>=3) low=`<div class="steal">STEAL! ${S.active!=null&&NT()===2?esc(S.teams[1-S.active].name)+' · ':''}ONE GUESS</div>`;
   else low=[0,1,2].map(k=>`<div class="sx${k<S.strikes?' on':''}">X</div>`).join('');
   const bankBump = '';
   return `<div class="hdr"><div class="pill">ROUND ${S.r+1} / ${DATA.rounds.length}</div>
       <div class="oval bank${bankBump}"><div class="lbl">${esc(CFG.title)} · POINTS</div><div class="word">${S.bank}</div></div>${mult}</div>
-    <div class="main">${teamHTML(0)}
+    <div class="main${NT()>2?' many':''}">${NT()>2?`<div class="tcol n${NT()}">${S.teams.map((_,i)=>teamHTML(i)).join('')}</div>`:teamHTML(0)}
       <div class="center">
         <div class="qbar${S.qShown?'':' hid'}">${S.qShown?esc(rd.q):'★ SURVEY SAYS… ★'}</div>
         <div class="marq"><div class="grid" style="grid-template-rows:repeat(${rows},90px)">${tiles}</div></div>
         <div class="strk">${low}</div>
-      </div>${teamHTML(1)}</div>`;
+      </div>${NT()>2?'':teamHTML(1)}</div>`;
 }
 function lightningHTML(){
   const lt=S.lt, tot=ltTotal(), r=remaining(), tgt=+CFG.target;
@@ -618,10 +635,10 @@ function lightningHTML(){
       ${col(1)}</div>${lt.won?`<div class="ltwin">${tot} POINTS!</div>`:''}`;
 }
 function winnerHTML(){
-  const [a,b]=S.teams, tie=a.score===b.score, w=a.score>b.score?a:b;
+  const top=Math.max(...S.teams.map(t=>t.score)), ws=S.teams.filter(t=>t.score===top), tie=ws.length>1, w=ws[0];
   return `<div class="screen winner"><div class="ribbon">${tie?'IT\'S A TIE!':'AND THE WINNER IS'}</div>
-    <div class="oval"><div class="lbl">${esc(CFG.label)} · ${esc(CFG.title)}</div><div class="word">${tie?'BOTH TEAMS':esc(w.name)}</div></div>
-    <div class="scores"><div class="stub">${esc(a.name)} · ${a.score}</div><div class="stub">${esc(b.name)} · ${b.score}</div></div>
+    <div class="oval"><div class="lbl">${esc(CFG.label)} · ${esc(CFG.title)}</div><div class="word">${tie?ws.map(t=>esc(t.name)).join(' & '):esc(w.name)}</div></div>
+    <div class="scores">${[...S.teams].sort((x,y)=>y.score-x.score).map(t=>`<div class="stub">${esc(t.name)} · ${t.score}</div>`).join('')}</div>
     <div class="tag">THANK YOU FOR PLAYING · TARANG 2026</div></div>`;
 }
 
@@ -630,10 +647,10 @@ function renderCbar(){
   const b=(lbl,a,c='')=>`<button class="btn ${c}" ${typeof a==='string'?`data-ui="${a}"`:A(a)}>${lbl}</button>`;
   let h='';
   if(S.screen==='round') h+= b('Show Q',{t:'showQ'})+b('✖ Strike',{t:'strike'},'r')+b('Undo ✖',{t:'unstrike'})+b('Single X',{t:'x1'},'r')
-    +b('◀ '+esc(S.teams[0].name)+' plays',{t:'active',i:0},'b')+b(esc(S.teams[1].name)+' plays ▶',{t:'active',i:1},'b')
-    +b('Award ◀',{t:'award',i:0},'g')+b('Award ▶',{t:'award',i:1},'g')+b('Reveal rest',{t:'revealAll'})+b('Prev',{t:'prev'},'w')+b('Next round',{t:'next'},'k');
+    +S.teams.map((t,i)=>b(esc(t.name)+' plays',{t:'active',i},'b')).join('')
+    +S.teams.map((t,i)=>b('Award '+esc(t.name),{t:'award',i},'g')).join('')+b('Reveal rest',{t:'revealAll'})+b('Prev',{t:'prev'},'w')+b('Next round',{t:'next'},'k');
   if(S.screen==='lightning') h+= b('Timer ▶/❚❚',{t:'ltTimer'},'r')+b('Reset timer',{t:'ltTimerReset'})+b('Player 1',{t:'ltPlayer',p:0},'b')+b('Player 2',{t:'ltPlayer',p:1},'b')
-    +b('Hide/show P1',{t:'ltCover'})+b('Duplicate!',{t:'dup'},'r')+b('Points → '+esc(S.teams[0].name),{t:'ltAward',i:0},'g')+b('Points → '+esc(S.teams[1].name),{t:'ltAward',i:1},'g')+b('Clear lightning',{t:'ltReset'},'w');
+    +b('Hide/show P1',{t:'ltCover'})+b('Duplicate!',{t:'dup'},'r')+S.teams.map((t,i)=>b('Points → '+esc(t.name),{t:'ltAward',i},'g')).join('')+b('Clear lightning',{t:'ltReset'},'w');
   h+= b('Title',{t:'screen',s:'title'},'w')+b('Board',{t:'screen',s:'round'},'w')+b('Lightning',{t:'screen',s:'lightning'},'w')+b('Winner',{t:'screen',s:'winner'},'w')
     +b('Scores','scores')+b('Host view ↗','hostwin','g')+b('Edit','edit')+b('Help','help')+b('Fullscreen','fs')+b(muted?'Unmute':'Mute','mute');
   $('#cbar').innerHTML=h;
@@ -664,7 +681,7 @@ function renderHost(){
   h+=`<section><h2>LIGHTNING ROUND · TOTAL ${ltTotal()} / ${CFG.target} · TIMER ${remaining()}s</h2>
     <div class="row">${b('Player 1 answering',{t:'ltPlayer',p:0},lt.player===0?'r':'w')}${b('Player 2 answering',{t:'ltPlayer',p:1},lt.player===1?'r':'w')}
     ${b(lt.endAt?'❚❚ Pause timer':'▶ Start timer',{t:'ltTimer'},'k')}${b('Reset timer',{t:'ltTimerReset'},'w')}${b(lt.cover?'Show P1 answers':'Hide P1 answers',{t:'ltCover'},'w')}
-    ${b('Duplicate buzzer',{t:'dup'},'r')}${b('Points → '+esc(S.teams[0].name),{t:'ltAward',i:0},'g')}${b('Points → '+esc(S.teams[1].name),{t:'ltAward',i:1},'g')}${b('Clear all',{t:'ltReset'},'w')}</div>
+    ${b('Duplicate buzzer',{t:'dup'},'r')}${S.teams.map((t,i)=>b('Points → '+esc(t.name),{t:'ltAward',i},'g')).join('')}${b('Clear all',{t:'ltReset'},'w')}</div>
     <p class="muted" style="margin:8px 0">Tap the answer the player gave. It goes on the board for <b>Player ${lt.player+1}</b>. Then tap “Reveal” to show the points.</p>
     ${DATA.lightning.map((q,i)=>`<div class="lq"><div><b>${i+1}. ${esc(q.q)}</b></div>
       <div class="row" style="margin:6px 0">${q.answers.map(([t,p],k)=>`<button class="chip" data-ui="hset" data-i="${i}" data-k="${k}">${esc(t)} · ${p}</button>`).join('')}
@@ -687,8 +704,8 @@ function openHelp(){
   ${k('Enter N','Start the game / next round')}${k('B','Previous round')}${k('Space','Show / hide the question')}
   ${k('1 2 3 4 5 6 7 8','Reveal that answer (ding!) and add its points to the pot')}
   ${k('X','Strike: a wrong answer (buzzer + big red X). 3 strikes lets the other team steal')}${k('0','Single X with no strike (face-off misses, failed steals)')}${k('Z','Undo a strike')}
-  ${k('Q P','Left / right team is playing (or click the team ticket)')}
-  ${k('← →','Award the pot to the left / right team')}${k('U','Undo the award')}${k('V','Reveal the remaining answers (no points)')}</table>
+  ${k('Shift+1 Shift+2 Shift+3','That team is playing (or click its ticket). Q / P also pick teams 1 / 2')}${k('Tab','Pass play to the next team')}
+  ${k('A','Award the pot to the team that is playing')}${k('← →','2-team mode only: award to the left / right team')}${k('U','Undo the award')}${k('V','Reveal the remaining answers (no points)')}</table>
   <h4>LIGHTNING ROUND</h4><table>
   ${k('L','Go to the lightning round')}${k('S','Start / pause the timer')}${k('[ ]','Player 1 / Player 2 is answering')}${k('J','Hide / show Player 1’s answers')}
   ${k('1 2 3 4 5','Reveal the points for that row (current player)')}${k('D','Duplicate-answer buzzer')}
@@ -703,7 +720,7 @@ function openEditor(){
   openOv(`<h2>Questions & settings</h2>
   <div class="row"><label>Logo word <input id="e_title" value="${esc(CFG.title)}" size="10"></label><label>Label <input id="e_label" value="${esc(CFG.label)}" size="16"></label>
   <label>Ribbon <input id="e_ribbon" value="${esc(CFG.ribbon)}" size="18"></label></div>
-  <div class="row" style="margin-top:8px"><label>Team A <input id="e_t0" value="${esc(S.teams[0].name)}" size="14"></label><label>Team B <input id="e_t1" value="${esc(S.teams[1].name)}" size="14"></label>
+  <div class="row" style="margin-top:8px"><label>Teams <select id="e_nt">${[2,3,4].map(n=>`<option ${n===NT()?'selected':''}>${n}</option>`).join('')}</select></label>${[0,1,2,3].map(i=>`<label>Team ${'ABCD'[i]} <input id="e_t${i}" value="${esc(S.teams[i]?S.teams[i].name:'TEAM '+'ABCD'[i])}" size="12"></label>`).join('')}</div><div class="row" style="margin-top:8px">
   <label>Lightning target <input id="e_tg" type="number" value="${CFG.target}" style="width:80px"></label><label>Timer P1 <input id="e_t1s" type="number" value="${CFG.t1}" style="width:64px"></label><label>P2 <input id="e_t2s" type="number" value="${CFG.t2}" style="width:64px"></label></div>
   <h4>QUESTIONS</h4><textarea id="e_text" spellcheck="false">${esc(CFG.text)}</textarea>
   <p class="muted" id="e_stat"></p>
@@ -759,11 +776,11 @@ document.addEventListener('click',e=>{
     case 'hcustom': { const t=prompt('What did the player say?'); if(!t) return; const pts=prompt('Points (0 if not on the survey)','0'); dispatch({t:'ltSet',p:S.lt.player,i,text:t,pts:+pts||0}); break; }
     case 'esave':
       Object.assign(CFG,{title:$('#e_title').value||'TARANG',label:$('#e_label').value,ribbon:$('#e_ribbon').value,target:+$('#e_tg').value||200,t1:+$('#e_t1s').value||20,t2:+$('#e_t2s').value||25,text:$('#e_text').value});
-      saveCfg(); dispatch({t:'name',i:0,v:$('#e_t0').value}); dispatch({t:'name',i:1,v:$('#e_t1').value});
+      saveCfg(); dispatch({t:'setTeams',n:+$('#e_nt').value}); S.teams.forEach((_,i)=>dispatch({t:'name',i,v:$('#e_t'+i).value}));
       if(S.r>=DATA.rounds.length) dispatch({t:'goto',r:0}); closeOv(); render(); break;
     case 'edefault': if(confirm('Replace the questions with the defaults?')){ $('#e_text').value=DEFAULT_TEXT; $('#e_text').dispatchEvent(new Event('input')); } break;
     case 'enew': if(confirm('Start a new game? Scores go back to 0.')){ dispatch({t:'resetAll'}); closeOv(); } break;
-    case 'ssave': [0,1].forEach(k=>{ dispatch({t:'name',i:k,v:$('#sn'+k).value}); dispatch({t:'setScore',i:k,v:$('#ss'+k).value}); }); closeOv(); break;
+    case 'ssave': S.teams.forEach((_,k)=>{ dispatch({t:'name',i:k,v:$('#sn'+k).value}); dispatch({t:'setScore',i:k,v:$('#ss'+k).value}); }); closeOv(); break;
   }
 });
 document.addEventListener('change',e=>{
@@ -778,6 +795,8 @@ addEventListener('keydown',e=>{
   ac();
   const k=e.key, kl=k.toLowerCase();
   if($('#ov').innerHTML){ if(k==='Escape') closeOv(); return; }
+  if(e.shiftKey && /^Digit[1-4]$/.test(e.code)){ dispatch({t:'active',i:+e.code.slice(5)-1}); return; }
+  if(k==='Tab'){ e.preventDefault(); dispatch({t:'cycle'}); return; }
   if(/^[1-8]$/.test(k)){
     if(S.screen==='lightning'){ const i=+k-1; if(i<5) dispatch({t:'ltShow',p:S.lt.player,i}); }
     else dispatch({t:'reveal',i:+k-1});
@@ -785,7 +804,7 @@ addEventListener('keydown',e=>{
   }
   const map={
     'x':{t:'strike'},'0':{t:'x1'},'z':{t:'unstrike'},'q':{t:'active',i:0},'p':{t:'active',i:1},
-    'arrowleft':{t:'award',i:0},'arrowright':{t:'award',i:1},'u':{t:'unaward'},'v':{t:'revealAll'},
+    'a':{t:'awardActive'},'arrowleft':NT()===2?{t:'award',i:0}:null,'arrowright':NT()===2?{t:'award',i:1}:null,'u':{t:'unaward'},'v':{t:'revealAll'},
     'n':{t:'next'},'enter':{t:'next'},'pagedown':{t:'next'},'b':{t:'prev'},'pageup':{t:'prev'},
     'l':{t:'screen',s:'lightning'},'w':{t:'screen',s:'winner'},'t':{t:'screen',s:'title'},'g':{t:'screen',s:'round'},
     's':{t:'ltTimer'},'[':{t:'ltPlayer',p:0},']':{t:'ltPlayer',p:1},'j':{t:'ltCover'},'d':{t:'dup'}

@@ -267,6 +267,7 @@ async function push(kind,data){
   if(bc) bc.postMessage({kind,data});
   if(!ROOM) return;
   if(MODE==='api'){
+    if(ROLE==='host' && kind==='state') fetch(NTFY,{method:'POST',body:JSON.stringify(data)}).catch(()=>{});   // instant fast path; the database below is the reliable copy
     try{ const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:ROOM,kind,data})}); setNet(r.ok); }catch(e){ setNet(false); }
   } else if(MODE==='ntfy'){
     if(ROLE==='board' && !peerSeen && kind==='state') return;   // save relay quota until a host phone shows up
@@ -282,10 +283,11 @@ async function poll(){
     if(!r.ok) throw 0; const d=await r.json(); setNet(true);
     if(d.cfg) receive('cfg',d.cfg); if(d.state) receive('state',d.state);
   }catch(e){ setNet(false); }
-  setTimeout(poll, document.hidden?2500:650);
+  setTimeout(poll, document.hidden?2500:(ROLE==='board'?300:700));
 }
-function ntfySub(topic,kind){
+function ntfySub(topic,kind,extra){
   const es=new EventSource(`${NTFY}${topic}/sse?since=latest`);
+  if(extra){ es.onmessage=e=>{ try{ const m=JSON.parse(e.data); if(m.event==='message') receive(kind,JSON.parse(m.message)); }catch(err){} }; return; }
   es.onopen=()=>setNet(true);
   es.onmessage=e=>{ try{ const m=JSON.parse(e.data); if(m.event==='message') receive(kind,JSON.parse(m.message)); }catch(err){} };
   es.onerror=()=>setNet(false);
@@ -296,7 +298,7 @@ async function startSync(){
   try{
     const r=await fetch(`/api/state?room=${ROOM}&cv=-1`,{cache:'no-store'});
     if(r.status===503||r.status===404) throw 0;
-    MODE='api'; poll();
+    MODE='api'; poll(); if(ROLE==='board') ntfySub('','state',true);
   }catch(e){ MODE='ntfy'; ntfySub('','state'); ntfySub('-cfg','cfg'); }
   status();
 }

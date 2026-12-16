@@ -114,18 +114,19 @@ window.MP = window.MP || {};
     const pend = pendingReply();
     const next = ts.find(t => !S.done[t.id]);
     const chanName = { general: 'General', results: 'Results', water: 'Water cooler', welcome: 'Welcome', feedback: 'Feedback' }[chan];
-    return `<div class="office">
+    const pane = S.mpane === 'tasks' ? 'tasks' : 'chat';
+    return `<div class="office" data-pane="${pane}">
+      <div class="mtabs"><button class="${pane === 'tasks' ? 'on' : ''}" onclick="MP.app.mpane('tasks')">Tasks <span>${doneN}/${ts.length}</span></button><button class="${pane === 'chat' ? 'on' : ''}" onclick="MP.app.mpane('chat')">Chat${pend ? ' <i></i>' : ''}</button></div>
       <section class="col col-left">
-        <div class="tasklist-h"><h2 class="h-title">Tasks</h2>${S.round <= NR ? `<small>Round ${r} · ${C.monthsLong[r]}</small>` : ''}</div>
-        ${S.round > NR ? `<div class="task" onclick="MP.app.go('results')"><span class="tname">Final debrief</span><span class="badge new">Open</span></div>` :
-        ts.map(t => `<div class="task ${next && next.id === t.id ? 'current' : ''}" data-task="${t.id}"><span class="tname"><span class="tnum">${taskNum(t)}</span>${t.name}<span class="twho">from ${C.people[t.who].name.split(' ')[0]}</span></span>${taskStatus(t)}</div>`).join('')}
-        ${S.round <= NR ? `<div class="round-card">
-          <h4>Round ${r}: ${C.rounds[r].title}</h4>
-          <p>${C.rounds[r].goal}</p>
+        ${S.round <= NR ? `<div class="round-card top">
+          <div class="rc-h"><span>Round ${r} of ${NR} · ${C.monthsLong[r]}</span><b>${doneN}/${ts.length}</b></div>
+          <h4>${C.rounds[r].title}</h4>
           <div class="progress"><i style="width:${doneN / ts.length * 100}%"></i></div>
-          <p style="margin:8px 0 10px;font-size:12px;color:var(--ink-3)">${doneN} of ${ts.length} tasks complete · ${C.rounds[r].topics}</p>
-          <button class="btn primary" style="width:100%;justify-content:center" ${allDone ? '' : 'disabled'} onclick="MP.app.runMonth()">▶ Run ${C.monthsLong[r]}</button>
+          <button class="btn primary run" ${allDone ? '' : 'disabled'} onclick="MP.app.runMonth()">${allDone ? '▶ Run ' + C.monthsLong[r] : 'Finish all tasks to run ' + C.monthsLong[r]}</button>
         </div>` : ''}
+        <div class="h-sub">Tasks</div>
+        ${S.round > NR ? `<div class="task" onclick="MP.app.go('results')"><span class="tname">Final debrief</span><span class="badge new">Open</span></div>` :
+        ts.map(t => `<div class="task ${next && next.id === t.id ? 'current' : ''} ${S.done[t.id] ? 'is-done' : ''}" data-task="${t.id}"><span class="tnum">${taskNum(t)}</span><span class="tname">${t.name}<span class="twho">${C.people[t.who].name.split(' ')[0]}</span></span>${taskStatus(t)}</div>`).join('')}
         <div class="h-sub">Past months</div>
         ${finishedRounds().length ? finishedRounds().map(fr => `<div class="task" onclick="MP.app.showResults(${fr})"><span class="tname">${C.monthsLong[fr]} results</span><span class="badge">${roundScore(fr).total}/100</span></div>`).join('') : '<div style="color:var(--ink-3);font-size:12.5px;padding:0 4px">Results appear here after you run a month.</div>'}
       </section>
@@ -204,12 +205,14 @@ window.MP = window.MP || {};
     const t = C.tasks.find(x => x.id === id); if (!t) return;
     if (t.round > S.round) return toast('This task arrives in a later month.');
     if (!S.briefed[id] && t.round === S.round) { S.briefed[id] = true; }
-    S.view = 'task'; S.task = id; S.tool = t.tool; S.qtab = S.done[id] ? 'done' : 'intro'; save(); render();
+    S.view = 'task'; S.task = id; S.tool = t.tool; S.wpane = 'task'; S.qtab = S.done[id] ? 'done' : 'intro'; save(); render();
   }
   function workspace() {
     const t = C.tasks.find(x => x.id === S.task);
     const done = S.done[t.id];
-    return `<div class="workspace">
+    const wp = S.wpane === 'tool' ? 'tool' : 'task';
+    return `<div class="workspace" data-pane="${wp}">
+      <div class="mtabs"><button class="${wp === 'task' ? 'on' : ''}" onclick="MP.app.wpane('task')">Task ${taskNum(t)}</button><button class="${wp === 'tool' ? 'on' : ''}" onclick="MP.app.wpane('tool')">${C.tools[S.tool] ? C.tools[S.tool].name : 'Data'}</button></div>
       <section class="qpanel">
         <div class="qtabs">
           <button class="qtab" onclick="MP.app.go('office')">${ICON.back}Back</button>
@@ -240,6 +243,8 @@ window.MP = window.MP || {};
       <button class="btn" onclick="MP.app.qtab('q')">Review my answers</button> <button class="btn primary" onclick="MP.app.nextTask()">${tasksFor(t.round).every(x => S.done[x.id]) ? 'Back to office' : 'Next task →'}</button></div>`;
   }
   function qtab(t) { S.qtab = t; save(); render(); }
+  function mpane(p) { S.mpane = p; if (p === 'chat') S.unread.general = 0; save(); render(); }
+  function wpane(p) { S.wpane = p; save(); render(); }
   function nextTask() { const n = tasksFor(Math.min(S.round, NR)).find(x => !S.done[x.id]); if (n) openTask(n.id); else go('office'); }
   function submitTask() {
     const t = C.tasks.find(x => x.id === S.task);
@@ -269,7 +274,7 @@ window.MP = window.MP || {};
     </div>`;
   }
   function openTool(k, inPlace) {
-    S.tool = k;
+    S.tool = k; if (S.view === 'task') S.wpane = 'tool';
     if (!inPlace && S.view !== 'task') { S.view = 'tools'; }
     save(); render();
   }
@@ -523,7 +528,7 @@ window.MP = window.MP || {};
   }
 
   // public
-  MP.app = { nextTask, doReset, go, openTask, qtab, submitTask, openTool, refreshTool, runMonth, showResults, nextRound, reply, closeModal, reset, instructor, autoplay, exportCsv, toast, save: () => save(), render, roundScore, state: () => S };
+  MP.app = { mpane, wpane, nextTask, doReset, go, openTask, qtab, submitTask, openTool, refreshTool, runMonth, showResults, nextRound, reply, closeModal, reset, instructor, autoplay, exportCsv, toast, save: () => save(), render, roundScore, state: () => S };
   window.addEventListener('resize', () => { if (S.view === 'results' || S.view === 'debrief' || S.view === 'instructor') after(); });
   document.addEventListener('DOMContentLoaded', () => {
     repairScript();

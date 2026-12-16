@@ -344,3 +344,67 @@ table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums
 .review p{margin:6px 0;color:var(--ink-2);font-size:13px;line-height:1.55}
 .review .reply{margin-top:10px;padding:10px;border-left:3px solid var(--brand);background:var(--panel-2);border-radius:0 8px 8px 0;font-size:12.5px}
 .review .reply p{margin:4px 0 0}
+
+/* ---- v4: layout polish + responsive ---- */
+.mtabs{display:none}
+.round-card.top{margin:0 0 6px;padding:14px;background:linear-gradient(150deg,#0f5c4c,#13806a);border:0;color:#fff;border-radius:12px}
+.round-card.top .rc-h{display:flex;justify-content:space-between;font-size:11.5px;opacity:.85;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.round-card.top h4{font-size:16px;margin:4px 0 10px;color:#fff}
+.round-card.top .progress{background:rgba(255,255,255,.25)}.round-card.top .progress i{background:#fff}
+.round-card.top .run{width:100%;justify-content:center;margin-top:12px;background:#fff;color:var(--brand);border-color:#fff;font-weight:650}
+.round-card.top .run:disabled{background:rgba(255,255,255,.14);color:rgba(255,255,255,.8);border-color:transparent;opacity:1;font-weight:500}
+.col-left .task{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:6px;padding:9px 10px;margin-bottom:2px}
+.col-left .task .tnum{margin:0;font-size:11.5px;color:var(--ink-3);font-weight:700}
+.col-left .task .tname{font-size:13px;line-height:1.3}
+.col-left .task .twho{display:inline;margin-left:6px;font-weight:400}
+.col-left .task.current{border-color:var(--brand-2);background:var(--brand-soft)}
+.col-left .task.is-done .tname{color:var(--ink-3)}
+@media (max-width:760px){
+  #app{grid-template-rows:52px 1fr 58px;height:100dvh}
+  .topbar{padding:0 12px;gap:10px}
+  .logo{font-size:14px}.logo small{display:none}.logo-mark{width:28px;height:28px}
+  .top-stats .chip:not(:first-child){display:none}
+  .chip{min-width:0;padding:3px 10px}
+  .bottomnav .meta,.bottomnav .brandline{display:none}
+  .bottomnav{gap:0;justify-content:space-around}
+  .navbtn{padding:6px 4px;font-size:11px}
+  .navbtn.active::after{bottom:-6px}
+  .mtabs{display:flex;gap:4px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .mtabs button{flex:1;border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:8px;font-weight:600;color:var(--ink-2);position:relative}
+  .mtabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .mtabs button span{opacity:.7;font-weight:500;margin-left:4px}
+  .mtabs button i{position:absolute;top:6px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--crit)}
+  .office,.workspace{display:flex;flex-direction:column;width:100%;min-height:0}
+  .office .col-right{display:none}
+  .office[data-pane=chat] .col-left{display:none}
+  .office[data-pane=tasks] .chat-wrap{display:none}
+  .office .col-left,.office .chat-wrap{flex:1;min-height:0;border:0}
+  .workspace[data-pane=task] .browser-col{display:none}
+  .workspace[data-pane=tool] .qpanel{display:none}
+  .workspace .qpanel,.workspace .browser-col{flex:1;min-height:0;border:0}
+  .browser-col{padding:0}
+  .browser{border-radius:0;border:0}
+  .b-top{display:none}
+  .b-tabs{flex-wrap:nowrap;overflow-x:auto}
+  .b-tab{white-space:nowrap}
+  .b-body{padding:14px 12px}
+  .b-body table{display:block;overflow-x:auto}
+  .tool-head{flex-wrap:wrap}.tool-head .right{margin-left:0;width:100%}
+  .chat-head{padding:10px 14px;font-size:13px}.chat-head .sim{display:none}
+  .chat{padding:14px 12px}
+  .msg .avatar{width:30px;height:30px;font-size:11px;flex:0 0 30px}
+  .reply-bar{padding:10px 12px;gap:8px}.reply-bar small{display:none}.reply-bar .btn{flex:1;justify-content:center}
+  .qtabs .qtab{font-size:11px}
+  .page{padding:16px 14px}
+  .page h1{font-size:22px}
+  .g2,.g3{grid-template-columns:1fr}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card.stat .val{font-size:20px}
+  .hero{padding:28px 18px 18px;gap:22px}
+  .hero h1{font-size:28px}
+  .hero p{font-size:14.5px}
+  .weeks{padding:0 14px 30px}
+  .wk{grid-template-columns:1fr;gap:4px}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .slider-row{grid-template-columns:110px 1fr 70px!important}
+}

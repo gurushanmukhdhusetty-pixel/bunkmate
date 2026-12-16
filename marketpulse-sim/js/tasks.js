@@ -38,7 +38,7 @@ MP.TASKS = (function () {
       h += section('Questions');
     }
     if (t.id === 't13') {
-      h += section('Assignment 1 · Customer journey map', 'Riya, 27, product manager in Techbay. Tag each touchpoint of her journey with its moment of truth.');
+      h += section('Customer journey map', 'Riya, 27, product manager in Techbay. Tag each touchpoint of her journey with its moment of truth.');
     }
     if (t.id === 't21') {
       h += section('Decision · Target up to 5 keywords', 'Tick a keyword, then choose the page type that will target it. Metrics are in Searchly.');

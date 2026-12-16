@@ -252,7 +252,7 @@ MP.TOOLS = (function () {
         </tbody></table></div>
       <div class="grid g2" style="margin-top:12px">
         <div class="card"><h4>January budget plan</h4><div class="sub">${F().inr(tot)} of ₹4,00,000 allocated</div><div id="lg1"></div></div>
-        <div class="card"><h4>PESO model reference</h4><div class="sub">From the course deck</div><table class="t"><thead><tr><th>Media</th><th>Examples</th><th>Control</th><th>Cost</th><th>Trust</th><th>Goal</th></tr></thead><tbody>${pe.map(r => `<tr><td><span class="peso ${r[0][0]}">${r[0][0]}</span> ${r[0]}</td><td style="font-size:12px">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td style="font-size:12px">${r[5]}</td></tr>`).join('')}</tbody></table></div>
+        <div class="card"><h4>PESO model reference</h4><div class="sub">How we classify our media</div><table class="t"><thead><tr><th>Media</th><th>Examples</th><th>Control</th><th>Cost</th><th>Trust</th><th>Goal</th></tr></thead><tbody>${pe.map(r => `<tr><td><span class="peso ${r[0][0]}">${r[0][0]}</span> ${r[0]}</td><td style="font-size:12px">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td style="font-size:12px">${r[5]}</td></tr>`).join('')}</tbody></table></div>
       </div>`;
   }
   function ledgrAfter(S) {

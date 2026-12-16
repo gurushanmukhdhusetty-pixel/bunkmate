@@ -3,7 +3,7 @@ window.MP = window.MP || {};
 (function () {
   const D = MP.DATA, E = MP.ENGINE, C = MP.CONTENT, CH = MP.CHARTS;
   const $ = s => document.querySelector(s);
-  const KEY = 'marketpulse_v3';
+  const KEY = 'marketpulse_v4';
 
   // ---------- formatting ----------
   const FMT = MP.FMT = {
@@ -16,11 +16,11 @@ window.MP = window.MP || {};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- state ----------
-  const fresh = () => ({ v: 3, beat: {}, added: {}, started: false, name: '', team: '', round: 1, view: 'office', channel: 'general', task: null, qtab: 'q', tool: 'pulse',
+  const fresh = () => ({ v: 4, beat: {}, added: {}, unlocks: {}, started: false, name: '', team: '', round: 1, view: 'office', channel: 'general', task: null, qtab: 'q', tool: 'pulse',
     done: {}, dec: { r1: { fixes: [] }, r2: { keywords: [], seoFixes: [], blackHat: null, post: {} }, r3: JSON.parse(JSON.stringify(E.DEFAULTS.r3)), r4: {} },
     answers: {}, chat: { general: [], results: [], water: [], feedback: [] }, briefed: {}, replied: {}, scripted: {}, finished: {}, unread: {}, pulse: { month: null, city: '', seg: '', ch: '', device: '' } });
   let S = load();
-  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 3) return s; } catch (e) { } return fresh(); }
+  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 4) return s; } catch (e) { } return fresh(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 
   let R = null; // results cache
@@ -140,7 +140,7 @@ window.MP = window.MP || {};
         <div class="h-sub">Your tasks</div>
         ${S.round > NR ? `<div class="task" onclick="MP.app.go('results')"><span class="tname">Final debrief</span><span class="badge new">Open</span></div>` :
         added.map(t => `<div class="task ${next && next.id === t.id ? 'current' : ''} ${S.done[t.id] ? 'is-done' : ''} ${S._flash === t.id ? 'flash' : ''}" data-task="${t.id}"><span class="tnum">${taskNum(t)}</span><span class="tname">${t.name}<span class="twho">${C.people[t.who].name.split(' ')[0]}</span></span>${taskStatus(t)}</div>`).join('') +
-        (left ? `<div class="task-ghost">${added.length ? '🔒 ' + left + ' more task' + (left > 1 ? 's' : '') + ' will arrive as the team briefs you in #general.' : '📭 Your task list is empty. Read <b>#general</b>: the team will brief you and you add each task here.'}</div>` : '')}
+        (left ? `<div class="task-ghost">${added.length ? '🔒 ' + left + ' more task' + (left > 1 ? 's' : '') + ' locked. Finishing your current tasks unlocks the next ones.' : '📭 Your task list is empty. Read <b>#general</b>: the team will brief you and you add each task here.'}</div>` : '')}
         <div class="h-sub">Past months</div>
         ${finishedRounds().length ? finishedRounds().map(fr => `<div class="task past" onclick="MP.app.showResults(${fr})"><span class="tname">${C.monthsLong[fr]} results</span><span class="badge">${roundScore(fr).total}/100</span></div>`).join('') : '<div style="color:var(--ink-3);font-size:12.5px;padding:0 4px">Results appear here after you run a month.</div>'}
       </section>
@@ -177,7 +177,8 @@ window.MP = window.MP || {};
   // ---------- story engine ----------
   let playing = false;
   const bi = r => S.beat['r' + r] || 0;
-  const beatsFor = r => MP.STORY.beats(r, ctx(), tasksFor(r));
+  const beatsFor = r => MP.STORY.beats(r, ctx(), tasksFor(r), S.unlocks['r' + r] || []);
+  function checkUnlocks(byId) { const r = S.round; const ids = MP.STORY.unlocks(tasksFor(r), S.done, S.unlocks['r' + r]); if (ids.length) { (S.unlocks['r' + r] = S.unlocks['r' + r] || []).push({ by: byId, ids }); } return ids; }
   function waitBeat() {
     if (S.round > NR || playing) return null;
     const b = beatsFor(S.round)[bi(S.round)];
@@ -195,8 +196,8 @@ window.MP = window.MP || {};
       if (S.round !== r) { playing = false; S._typing = null; return; }
       const b = beatsFor(r)[bi(r)];
       if (!b || b.me || b.add) { playing = false; S._typing = null; save(); render(); return; }
-      playing = true; S._typing = b.from; render();
-      setTimeout(() => { S._typing = null; pushBeat(r, b); save(); render(); setTimeout(step, 420); }, Math.min(1800, 500 + b.text.length * 2));
+      playing = true; S._typing = b.from; render(); const at = bi(r);
+      setTimeout(() => { S._typing = null; if (bi(r) !== at || S.round !== r) { playing = false; render(); return; } pushBeat(r, b); save(); render(); setTimeout(step, 420); }, Math.min(1800, 500 + b.text.length * 2));
     };
     step();
   }
@@ -263,13 +264,15 @@ window.MP = window.MP || {};
   }
   function briefText(t) { const m = S.chat.general.find(x => x.task === t.id); return m ? m.text : '<p>' + t.brief + '</p>'; }
   function taskDone(t) {
+    const u = S._unlockedBy && S._unlockedBy.id === t.id ? S._unlockedBy.n : 0;
     return `<div style="text-align:center;padding:24px 10px"><div style="font-size:44px">✅</div><h3>Task submitted</h3><p class="lead">Your decisions are locked in. Answers are graded when you run the month, and the feedback appears on the Results page.</p>
-      <button class="btn" onclick="MP.app.qtab('q')">Review my answers</button> <button class="btn primary" onclick="MP.app.nextTask()">${tasksFor(t.round).every(x => S.done[x.id]) ? 'Back to office' : 'Next task →'}</button></div>`;
+      ${u ? `<div class="unlock-note">🔓 Your work opened up <b>${u} new task${u > 1 ? 's' : ''}</b>. The team is messaging you in #general.</div>` : ''}
+      <button class="btn" onclick="MP.app.qtab('q')">Review my answers</button> <button class="btn primary" onclick="MP.app.${u ? "go('office')" : 'nextTask()'}">${u ? 'Go to #general →' : tasksFor(t.round).every(x => S.done[x.id]) ? 'Back to office' : 'Next task →'}</button></div>`;
   }
   function qtab(t) { S.qtab = t; save(); render(); }
   function mpane(p) { S.mpane = p; if (p === 'chat') S.unread.general = 0; save(); render(); }
   function wpane(p) { S.wpane = p; save(); render(); }
-  function nextTask() { const n = tasksFor(Math.min(S.round, NR)).find(x => !S.done[x.id]); if (n) openTask(n.id); else go('office'); }
+  function nextTask() { const n = tasksFor(Math.min(S.round, NR)).find(x => S.added[x.id] && !S.done[x.id]); if (n) openTask(n.id); else { S.channel = 'general'; S.mpane = 'chat'; go('office'); } }
   function submitTask() {
     const t = C.tasks.find(x => x.id === S.task);
     const miss = MP.TASKS.missing(t, S, R);
@@ -283,10 +286,11 @@ window.MP = window.MP || {};
       t15: ['ananya', 'Clear thinking. That’s the story I’ll tell investors.'], t16: ['meera', 'Funding approved for those two fixes. 💸'], t25: ['kabir', 'Good. Earned links take time, but they last.'], t26: ['dev', 'Speed fixes are in my sprint. ⚡'],
       t35: ['farah', 'Okay okay, the data wins. 😅 Shipping your pick.'], t36: ['meera', 'That changes how I’ll read the budget report. Thanks.'], t45: ['meera', 'Reply posted. Let’s see how people react.'], t46: ['kabir', 'Now we know what a subscriber is worth. Great work.'] }[t.id];
     const all = tasksFor(t.round).every(x => S.done[x.id]);
-    S.chat.general.push({ from: ack[0], text: '<p>' + ack[1] + '</p>', t: clock() });
+    const opened = checkUnlocks(t.id); S._unlockedBy = opened.length ? { id: t.id, n: opened.length } : null;
+    if (!opened.length) S.chat.general.push({ from: ack[0], text: '<p>' + ack[1] + '</p>', t: clock() });
     if (all) S.chat.general.push({ from: 'kabir', t: clock(), text: `<p>That’s every task for ${C.monthsLong[t.round]}. 🎉 Run the month when you’re ready and we’ll see how the market responds.</p>` });
     S.unread.general = (S.unread.general || 0) + 1;
-    save(); render();
+    save(); render(); if (opened.length) play();
   }
 
   // ---------- fake browser + tools ----------
@@ -508,9 +512,9 @@ window.MP = window.MP || {};
   function autoplay() {
     closeModal(); if (S.round > NR) return toast('Simulation already complete.');
     const r = S.round;
-    fastForward();
     MP.TASKS.model(r, S, R);
-    tasksFor(r).forEach(t => S.done[t.id] = true);
+    for (let g = 0; g < 8 && tasksFor(r).some(t => !S.done[t.id]); g++) { fastForward(); tasksFor(r).filter(t => S.added[t.id] && !S.done[t.id]).forEach(t => { S.done[t.id] = true; checkUnlocks(t.id); }); }
+    fastForward();
     save(); toast('Model answers filled for Round ' + r + '. Run the month to see results.'); S.view = 'office'; render();
   }
 

@@ -97,17 +97,17 @@ MP.STORY = (function () {
         `This time I want it <b>engineered</b>. Every scroll-stopping post has the same bones: a <b>hook</b> in the first second, a <b>teaser</b> that makes you stay, real <b>substance</b>, a <b>wrap-up</b>, and one clear <b>call to action</b>.`,
         `Build the hero post in <b>Socialite</b>, piece by piece, for your persona. The preview updates live. If your hook wouldn’t stop <i>you</i> scrolling at 11 pm, it won’t stop them either.`) +
         ul(['Choose one option for each part of the content anatomy', 'Every part should speak to your persona']) },
-    t24: { opener: 'What else is on your list, @Dev?',
+    t24: { ping: c => p(`${c.name}, Dev here. Kabir sent me your keyword map, and I have a confession about our product page. 🙈`), opener: 'Confess away, @Dev.',
       brief: c => p(`Promise this one’s quick. I opened our main product page in PageCraft and the title tag is… <b>“Home | Product 1”</b>. 🤦 That’s what Google shows in the search results. That’s what people click on. Or don’t.`,
         `The title and meta description are our ad on Google, and they’re free. Even when we rank, a boring snippet loses the click to whoever wrote a better one. Brewhaus’s snippet has stars, a price and a promise.`,
         `Write the <b>title tag, meta description, H1 and URL slug</b> for the product page, built around your main keyword. PageCraft shows a live Google preview and an on-page checklist, so keep an eye on the character limits.`) +
         ul(['Put your main keyword in the title, H1 and slug', 'Write a meta description that earns the click']) },
-    t25: { opener: 'Back to you, @Kabir. What’s next?',
+    t25: { ping: c => p(`${c.name}, Kabir here. Got a minute? I found out why Brewhaus beats us even on pages that are worse than ours. 🕵️`), opener: 'Tell me, @Kabir.',
       brief: c => p(`Remember how I said Brewhaus outranks us on almost everything? I dug into why. They have <b>310 websites</b> linking to them. We have <b>41</b>. To Google, every quality link is a vote of confidence, and right now we’re losing the election.`,
         `There are fast ways to get links: buying them, swapping them, spamming forums. There are slow ways too: being genuinely worth linking to. Google is very good at telling the difference, and it’s not forgiving.`,
         `Open <b>LinkScope</b>, look at who links to Brewhaus and why, and choose <b>three link-building tactics</b> for December. I want links that still count a year from now.`) +
         ul(['Read the backlink gap and the sites linking to Brewhaus', 'Pick 3 off-page tactics, and know which ones are black hat']) },
-    t26: { ping: c => p(`Last one from me this month, I swear. ⚡ Actually, it’s an important one.`), opener: 'Go on, @Dev.',
+    t26: { ping: c => p(`${c.name}, I need you on something else. ⚡ It’s an important one.`), opener: 'Go on, @Dev.',
       brief: c => p(`I loaded our site on my phone on the metro this morning. I counted to <b>five</b> before the hero image appeared, and then the “Buy” button jumped down just as I tapped it. I bought nothing, and I work here. 🙃`,
         `Roughly <b>8 in 10</b> of our visitors are on phones, many on patchy 4G in Deccanpur and Marinapur. Google ranks the mobile version of our site first, and it measures speed with the Core Web Vitals.`,
         `<b>SpeedLab</b> has our mobile report. Read the metrics against Google’s thresholds, work out what’s failing, and pick the <b>two fixes</b> with the biggest impact for my sprint.`) +
@@ -123,22 +123,22 @@ MP.STORY = (function () {
         `Your ad’s <b>Quality Score</b> decides what we pay. If the ad copy matches the keyword and the page matches the ad, Adwise rewards us with cheaper clicks. If they don’t match, we pay a premium to annoy people.`,
         `Set up January in <b>Adwise</b>: pick the search keywords, the bid level and the ad copy, then choose the audience for paid social and the creator. Use your persona. If they’re not in the audience, they’re not seeing the ad.`) +
         ul(['Choose keywords with buying intent', 'Match ad copy to the keywords', 'Target paid social and the creator at your persona']) },
-    t33: { opener: 'Is there a catch, @Meera?',
-      brief: c => p(`Of course there’s a catch. 😌 Before I release the first rupee, I want proof that you can read an ad report without guessing. Too many people nod at “ROAS 3.2” without knowing what it means.`,
+    t33: { ping: c => p(`${c.name}, Meera here. Before anyone spends a single rupee of that ₹4 lakh, I have a little test for you. 😌`), opener: 'A test? Go on, @Meera.',
+      brief: c => p(`I’m not being difficult, I promise. It’s just that too many people nod at “ROAS 3.2” without knowing what it means. Before I release the budget, I want proof that you can read an ad report without guessing.`,
         `Open December’s campaign numbers in <b>Adwise</b>: impressions, clicks, spend, conversions and revenue. From those, calculate the <b>CTR, CPC, CPM, CPA and ROAS</b> yourself. Show your working.`,
-        `Numbers within 3% are fine. I’m an accountant, not a monster.`) +
+        `Pass this and the budget is yours. Numbers within 3% are fine. I’m an accountant, not a monster.`) +
         ul(['Calculate CTR, CPC, CPM, CPA and ROAS from the raw numbers', 'Read what they say about each campaign']) },
     t34: { ping: c => p(`${c.name}, I need your brain on something that’s been bugging me. 🤔`), opener: 'Sure, @Kabir. What is it?',
       brief: c => p(`Our most-liked Instagram post ever is a cat sitting next to a coffee filter. 4,800 likes. It sold <b>three</b> subscriptions. Meanwhile a boring “how to make decoction in 3 minutes” Reel sold forty.`,
         `Farah’s monthly report celebrates likes and followers. Meera asks, “But did it sell?” Both have a point. The trick is knowing which metrics are <b>vanity</b> and which show <b>value</b>.`,
         `Open <b>Socialite › Insights</b>. Calculate engagement rate properly, compare reach, saves, shares and orders, and work out what kind of content actually drives business. Then pick <b>three content pillars</b> for January. Sorry, Kaapi, you might not make the cut. 🐱`) +
         ul(['Calculate engagement rate the right way', 'Find which post types drive orders, not just likes', 'Choose 3 content pillars']) },
-    t35: { opener: 'What did you test, @Farah?',
+    t35: { ping: c => p(`${c.name}!! Can you settle something for me? It’s about my button. 🙈`), opener: 'Your button? What did you test, @Farah?',
       brief: c => p(`Okay, confession time. In December we ran our first proper <b>A/B test</b> on the product page: the original (A), a version with a big red “Subscribe” button (B), and a version with a customer-video header (C). Around 6,000 visitors each.`,
         `I <i>designed</i> the red button. I <i>love</i> the red button. My gut says the red button won. 😄 But Kabir says that gut feelings aren’t a methodology, and that a difference can just be noise.`,
         `Open <b>TestLab</b>. Calculate each version’s conversion rate and its lift over A, and check whether the difference is <b>statistically significant</b> before you call a winner. Whatever you pick ships to 100% of traffic in January.`) +
         ul(['Work out conversion rate and lift for B and C', 'Use significance, not gut feeling, to choose what ships']) },
-    t36: { opener: 'Who’s right about paid social, @Meera?',
+    t36: { ping: c => p(`One more from me, ${c.name}. Farah and Kabir are at it again. 🙄`), opener: 'Who’s right about paid social, @Meera?',
       brief: c => p(`That’s exactly my question. 😅 Farah and Kabir argued for forty minutes in yesterday’s meeting. Farah says <b>paid social barely converts</b> and wants to cut it. Kabir says it <b>starts most journeys</b> and that cutting it would starve search later.`,
         `The funny thing is that they’re both looking at the same orders. They’re just giving the credit to different clicks. Our dashboard uses <b>last-click</b>, which gives all the credit to the final touch before purchase.`,
         `Open <b>TestLab › Attribution</b> and compare first-click, last-click and linear models for the same customers. Tell me which channels open journeys and which close them, and which model I should use to set next quarter’s budget.`) +
@@ -213,24 +213,63 @@ MP.STORY = (function () {
     return [];
   }
   function outro(r, c) {
-    return { from: 'kabir', text: p(`That’s everything for <b>${c.monthsLong[r]}</b>. Your task list is full. 📋 Work through the tasks in any order. Each one opens with the tools you need, and the data is always from last month.`, `When every task is done, hit <b>Run ${c.monthsLong[r]}</b> at the top of your task list and the market will respond. Shout in #general if you need anything!`) };
+    return { from: 'kabir', text: p(`That’s every task for <b>${c.monthsLong[r]}</b> unlocked. 📋 Each one opens with the tools you need, and the data is always from last month.`, `When every task is done, hit <b>Run ${c.monthsLong[r]}</b> at the top of your task list and the market will respond. Shout in #general if you need anything!`) };
   }
 
-  // the full beat list for a round
-  function beats(r, c, tasks) {
+  // ---------- unlocking: which finished tasks open which ----------
+  const DEPS = { t12: ['t11'], t13: ['t11'], t14: ['t12'], t15: ['t12'], t16: ['t13'],
+    t23: ['t21'], t24: ['t21'], t25: ['t24'], t26: ['t22'],
+    t31: ['t33'], t32: ['t31'], t36: ['t31'], t35: ['t34'],
+    t43: ['t45'], t46: ['t41'], t44: ['t43', 't46'] };
+  // what the team says when your finished task reveals the next problem
+  const REACT = {
+    t11: ['ananya', c => p(`I read your diagnosis twice. 😳 So October wasn’t one problem, it was several stacked on top of each other: the wrong visitors, a leaky funnel and money going to the wrong places.`, `I shared it in the leadership channel, and now <b>Kabir</b> and <b>Dev</b> both want you. Good problems to have!`)],
+    t12: ['kabir', c => p(`Locked in: we build around <b>${seg(c.dec.r1.target)}</b>${c.dec.r1.creator ? ', with <b>' + cre(c.dec.r1.creator) + '</b> carrying the message' : ''}. That’s the first real strategic decision this company has made on data. 👏`, `Word travels fast here. Farah is already pacing around my desk, and Ananya wants to borrow you for the investors.`)],
+    t13: ['dev', c => p(`Fixes are in my sprint. 🛠️ And your journey map showed something I hadn’t noticed: Riya’s story doesn’t end at checkout. The <b>TMOT</b>, what happens after the box arrives, is where we quietly lose people.`, `Meera has been tracking exactly that. I’ll let her explain.`)],
+    t14: ['farah', c => p(`The persona is printed and pinned. 📌 I just rewrote three ads using it and they already sound like they’re talking to a real person.`)],
+    t21: ['kabir', c => p(`Keyword map received: <b>${(c.dec.r2.keywords || []).length} battles</b> we can actually win. 🎯 Now for the catch. Ranking needs pages that deserve to rank and content people want to share.`, `Dev has looked at our product page and he’s… unhappy. Farah wants content built around your keywords.`)],
+    t22: ['dev', c => p(c.dec.r2.blackHat === true ? `Okay, I’ve signed with RankRocket like you asked. 😬 They’ve “started building links”. I’ll be honest, I have a weird feeling about this one.` : `Declined RankRocket. 🙌 Thank you. A forum post I found says three of their clients got Google penalties last year.`, `While SiteDoctor was crawling, it flagged something else: the site is <b>painfully slow on phones</b>.`)],
+    t24: ['dev', c => p(`New title and meta are live, and the Google preview finally looks like a real business. 😌`, `But a great page that nobody links to is a billboard in the desert. Kabir has been digging into why Brewhaus wins anyway.`)],
+    t33: ['meera', c => p(`You passed. 😌 Every number checks out, which is more than I can say for some agency reports I’ve seen.`, `The <b>₹4,00,000</b> is released to you. Now let’s decide where it goes.`)],
+    t34: ['kabir', c => p(`Pillars locked for January. Kaapi’s modelling career is officially on pause. 🐱`, `Speaking of data beating gut feel, Farah has been sitting on an experiment result she’s very excited about.`)],
+    t31: ['meera', c => p(`Budget filed in Ledgr. 📒 Farah can finally launch.`, `One problem though. Before I approve next quarter’s plan, someone needs to settle the argument between Farah and Kabir about which channel deserves the credit.`)],
+    t41: ['farah', c => p(`February email is scheduled. 🤞 Kabir was looking over my shoulder at the lapsed-subscriber numbers and went very quiet.`, `Then he said, “But what is a subscriber actually <i>worth</i>?” and walked off. I think he wants you.`)],
+    t45: ['meera', c => p(`The reply is posted, and people are already reacting to it. 👀`, `This whole thing got Ananya thinking. She says trust is the only real moat we have, and she has some decisions she doesn’t want to make alone.`)],
+    t43: ['ananya', c => p(`Thank you. Those were the calls I’d be proud to explain to my grandmother. 🙂`, `With that, there’s only one thing left before I face the board.`)],
+    t46: ['kabir', c => p(`So now we <i>know</i> what a subscriber is worth, not just what it feels like. 📈 Ananya wants those numbers in front of the board.`)]
+  };
+  const who = id => (MP.CONTENT.tasks.find(x => x.id === id) || {}).who;
+
+  // the full beat list for a round: intro → starting briefings → one segment per unlock event
+  function beats(r, c, tasks, events) {
     const out = intro(r, c).slice();
-    let last = out.length ? out[out.length - 1].from || 'ananya' : null;
-    tasks.forEach(t => {
+    const lastFrom = () => { for (let i = out.length - 1; i >= 0; i--) if (out[i].from) return out[i].from; return null; };
+    const brief = t => {
       const s = T[t.id];
-      if (s.ping && t.who !== last) out.push({ from: t.who, text: s.ping(c) });
+      if (s.ping && t.who !== lastFrom()) out.push({ from: t.who, text: s.ping(c) });
       if (!out[out.length - 1].me) out.push({ me: s.opener });
       out.push({ from: t.who, text: s.brief(c), task: t.id });
       out.push({ add: t.id });
-      last = t.who;
+    };
+    const start = tasks.filter(t => !DEPS[t.id]);
+    start.forEach(brief);
+    if (start.length < tasks.length) out.push({ from: 'kabir', text: p(`That’s plenty to start with. 🙂 Work through these first. Every task you finish will open up the next problem, and the team will come to you with it here.`) });
+    let open = start.length;
+    (events || []).forEach(e => {
+      const re = REACT[e.by];
+      if (re) out.push({ from: re[0], text: re[1](c) });
+      e.ids.forEach(id => brief(tasks.find(t => t.id === id)));
+      open += e.ids.length;
     });
-    out.push(outro(r, c));
+    if (open >= tasks.length) out.push(outro(r, c));
     return out;
   }
+  // tasks a finished task opens (all prerequisites done, not yet opened)
+  function unlocks(tasks, done, events) {
+    const opened = new Set(tasks.filter(t => !DEPS[t.id]).map(t => t.id));
+    (events || []).forEach(e => e.ids.forEach(id => opened.add(id)));
+    return tasks.filter(t => !opened.has(t.id) && DEPS[t.id].every(d => done[d])).map(t => t.id);
+  }
 
-  return { face, T, beats };
+  return { face, T, beats, unlocks, DEPS };
 })();

@@ -448,3 +448,5 @@ table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums
 }
 .story p{margin:0 0 10px}.story p:last-of-type{margin-bottom:6px}.story .sl{margin:6px 0 0;padding-left:18px;line-height:1.55}
 .col-left .task.past{display:flex;justify-content:space-between;align-items:center;gap:8px}.col-left .task.past .tname{flex:1}
+
+.unlock-note{background:var(--brand-soft);color:var(--brand);border-radius:10px;padding:10px 14px;margin:0 auto 16px;max-width:420px;font-size:13.5px}

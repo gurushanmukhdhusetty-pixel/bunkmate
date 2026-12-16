@@ -28,6 +28,12 @@ MP.CONTENT = (function () {
     mailbird: { name: 'Mailbird', url: 'app.mailbird.co/campaigns', ic: 'M', color: '#b7791f' },
     askly: { name: 'Askly AI', url: 'askly.ai/search', ic: '✦', color: '#3b3bb3' },
     bench: { name: 'Industry benchmarks', url: 'drive.monsoonbean.in/benchmarks', ic: '%', color: '#0f766e' },
+    strategy: { name: 'Strategy board', url: 'drive.monsoonbean.in/strategy', ic: '▦', color: '#334155' },
+    linkscope: { name: 'LinkScope', url: 'linkscope.io/backlinks', ic: '⛓', color: '#6d28d9' },
+    speedlab: { name: 'SpeedLab', url: 'speedlab.dev/mobile', ic: '⚡', color: '#b45309' },
+    testlab: { name: 'TestLab', url: 'testlab.app/experiments', ic: 'AB', color: '#0369a1' },
+    reviews: { name: 'ReviewDesk', url: 'reviewdesk.io/inbox', ic: '★', color: '#ca8a04' },
+    cohorts: { name: 'Cohort Lens', url: 'pulse.app/cohorts', ic: 'C', color: '#047857' },
     news: { name: 'Marketing Today', url: 'marketingtoday.in', ic: 'N', color: '#9b2c2c' }
   };
 
@@ -60,6 +66,14 @@ MP.CONTENT = (function () {
       intro: 'Build the digital customer persona for your primary target (Assignment 2). Every campaign brief from now on will use it, and a sharp persona makes our content land better.',
       brief: 'I can’t write ads for “everyone” 😅 Build me a <b>persona card</b> for the target you chose: age, goals, pain points, channels and what makes them buy. Use Leadbook’s interviews.',
       concepts: ['Digital consumer persona', 'Buyer persona', 'Customer insight'] },
+    { id: 't15', round: 1, name: 'Growth strategy (BCG & Ansoff)', who: 'ananya', tool: 'strategy', tools: ['strategy', 'brief', 'leadbook'],
+      intro: 'Classify our product lines on the BCG matrix, then choose the Ansoff growth move for next quarter.',
+      brief: 'The investors keep asking “what’s the growth strategy?” Look at our product portfolio on the <b>Strategy board</b>, tell me which lines are stars and cash cows, and pick our growth move.',
+      concepts: ['BCG matrix', 'Ansoff matrix', 'Marketing strategy'] },
+    { id: 't16', round: 1, name: '7Ps marketing-mix audit', who: 'meera', tool: 'strategy', tools: ['strategy', 'leadbook', 'brief'],
+      intro: 'A subscription is a service as much as a product. Match each customer complaint to one of the 7Ps, then fund two fixes.',
+      brief: 'Cancellations are eating our margin. I’ve pulled the top complaints onto the <b>Strategy board</b>. Which of the 7Ps is each one about, and which two fixes should I fund?',
+      concepts: ['Marketing mix 4P / 7P', 'Services marketing', 'Retention'] },
 
     { id: 't21', round: 2, name: 'Keyword strategy', who: 'kabir', tool: 'searchly', tools: ['searchly', 'pulse', 'leadbook'],
       intro: 'Pick up to 5 keywords to target organically and map each to the right page type. Our domain authority is only 22, so choose battles you can win.',
@@ -77,6 +91,14 @@ MP.CONTENT = (function () {
       intro: 'Write the title tag, meta description, H1 and URL slug for our main product page in PageCraft. A live Google preview and checklist score your copy.',
       brief: 'Last one from me this month: our product page title is literally “Home | Product 1” 🤦 Write a proper <b>title, meta description, H1 and URL</b> in PageCraft for your main product keyword.',
       concepts: ['On-page SEO', 'Title tag & meta description', 'SERP CTR'] },
+    { id: 't25', round: 2, name: 'Off-page SEO & link building', who: 'kabir', tool: 'linkscope', tools: ['linkscope', 'searchly', 'inbox'],
+      intro: 'Brewhaus has seven times our referring domains. Choose three link-building tactics for December, white-hat only if you want them to last.',
+      brief: 'Brewhaus has <b>310 sites</b> linking to it; we have 41. That’s a big reason they outrank us. Look at <b>LinkScope</b> and choose three ways to earn links.',
+      concepts: ['Off-page SEO', 'Backlinks & domain authority', 'White vs black hat'] },
+    { id: 't26', round: 2, name: 'Mobile speed & Core Web Vitals', who: 'dev', tool: 'speedlab', tools: ['speedlab', 'pulse', 'sitedoctor'],
+      intro: 'Most visitors arrive on phones. Read the SpeedLab mobile report, then pick the two fixes with the biggest impact.',
+      brief: 'Most of our visitors are on phones, and SpeedLab says the mobile site is <b>slow</b>. Read the report and pick two speed fixes for me.',
+      concepts: ['Mobile SEO', 'LCP · CLS · INP · TBT', 'Page experience'] },
 
     { id: 't31', round: 3, name: 'PESO budget plan', who: 'meera', tool: 'ledgr', tools: ['ledgr', 'pulse', 'adwise', 'bench'],
       intro: 'Finance has approved ₹4,00,000 for January. Split it across Paid, Earned, Shared and Owned media.',
@@ -94,6 +116,14 @@ MP.CONTENT = (function () {
       intro: 'Analyse our last eight Instagram posts in Socialite › Insights. Work out what actually drives orders, then choose the content pillars for January.',
       brief: 'Our most-liked post sold almost nothing 🤔 Open <b>Socialite › Insights</b>, work out which content actually drives orders, and pick our three content pillars for January.',
       concepts: ['Engagement rate', 'Content pillars', 'Vanity vs value metrics'] },
+    { id: 't35', round: 3, name: 'A/B test readout', who: 'farah', tool: 'testlab', tools: ['testlab', 'pulse', 'bench'],
+      intro: 'Read the product-page experiment in TestLab, calculate conversion rates and lift, and decide which variant ships.',
+      brief: 'Our product-page test finished. My gut says the red button won 😄 Can you read the <b>TestLab</b> results properly and tell me which version we ship?',
+      concepts: ['A/B testing', 'Conversion rate & lift', 'Statistical significance'] },
+    { id: 't36', round: 3, name: 'Attribution & channel credit', who: 'meera', tool: 'testlab', tools: ['testlab', 'pulse', 'ledgr'],
+      intro: 'The same orders look very different under first-click, last-click and linear attribution. Read the model comparison and choose how we credit channels.',
+      brief: 'Farah says paid social barely converts. Kabir says it starts most journeys. Who’s right? Check <b>TestLab › Attribution</b> before I set next quarter’s budget.',
+      concepts: ['Attribution models', 'Customer journey', 'Marketing analytics'] },
 
     { id: 't41', round: 4, name: 'Email retention campaign', who: 'farah', tool: 'mailbird', tools: ['mailbird', 'bench', 'leadbook'],
       intro: 'Read December’s newsletter report, then build February’s retention email: audience, subject line, send time and offer.',
@@ -110,7 +140,15 @@ MP.CONTENT = (function () {
     { id: 't44', round: 4, name: 'Board memo', who: 'ananya', tool: 'pulse', tools: ['pulse', 'ledgr', 'leadbook'],
       intro: 'Write the memo for next quarter’s board meeting: three strategic priorities, one north-star metric and a short summary of what you learned.',
       brief: 'Final ask: the board meets next week. Write me a short <b>memo</b>: three priorities for next quarter, the one metric we should steer by, and what we learned.',
-      concepts: ['Marketing strategy', 'North-star metric', 'Evidence-based decisions'] }
+      concepts: ['Marketing strategy', 'North-star metric', 'Evidence-based decisions'] },
+    { id: 't45', round: 4, name: 'Online reputation response', who: 'meera', tool: 'reviews', tools: ['reviews', 'bench', 'news'],
+      intro: 'A 1-star review is climbing to the top of our Google listing. Read ReviewDesk, then choose how Monsoon Bean replies.',
+      brief: 'A very angry <b>1-star review</b> is now the first thing people see on Google. 23 people found it helpful. How do we respond?',
+      concepts: ['Online reputation management', 'TMOT & ZMOT', 'Earned media'] },
+    { id: 't46', round: 4, name: 'Customer lifetime value', who: 'kabir', tool: 'cohorts', tools: ['cohorts', 'ledgr', 'mailbird'],
+      intro: 'Use the October subscriber cohort to work out retention, payback period and lifetime value, then pick two retention levers.',
+      brief: 'Last question before the board: is a subscriber actually <b>worth</b> what we pay to acquire them? Work it out in <b>Cohort Lens</b>, then pick two retention levers.',
+      concepts: ['Customer lifetime value (CLV)', 'CAC payback', 'Retention & churn'] },
   ];
 
   // ---------- helpers for dynamic answer keys ----------
@@ -127,6 +165,7 @@ MP.CONTENT = (function () {
     return L;
   }
 
+  const BCG = ['Star', 'Cash cow', 'Question mark', 'Dog'];
   const Q = [
     // ---- Round 1 / t11 (uses October = R0, vs September = R-1)
     { id: 'q11', task: 't11', tool: 'pulse', text: 'Where did most of October’s visitors come from?', type: 'mc',
@@ -243,7 +282,65 @@ MP.CONTENT = (function () {
       options: () => ['ASCI', 'SEBI', 'TRAI', 'FSSAI'], answer: () => 'ASCI', concept: 'Influencer disclosure', explain: 'The Advertising Standards Council of India requires clear labels like “#ad” or “Paid partnership”.' },
     // ---- t44 memo
     { id: 'q54', task: 't44', tool: 'pulse', text: 'Which of these is a vanity metric for Monsoon Bean?', type: 'mc',
-      options: () => ['Instagram likes', 'Repeat-order rate', 'Contribution margin', 'Cost per new customer'], answer: () => 'Instagram likes', concept: 'Vanity vs value metrics', explain: 'Likes are easy to grow and rarely tied to revenue. Steer by metrics that move the business.' }
+      options: () => ['Instagram likes', 'Repeat-order rate', 'Contribution margin', 'Cost per new customer'], answer: () => 'Instagram likes', concept: 'Vanity vs value metrics', explain: 'Likes are easy to grow and rarely tied to revenue. Steer by metrics that move the business.' },
+    // ---- t15 BCG & Ansoff
+    { id: 'q55', task: 't15', tool: 'strategy', text: 'On the BCG matrix, the Filter Coffee Subscription (high market growth, high relative share) is a…', type: 'mc',
+      options: () => BCG, answer: () => 'Star', concept: 'BCG matrix', explain: 'High growth + high relative share = Star: invest to keep leading.' },
+    { id: 'q56', task: 't15', tool: 'strategy', text: 'Brass filters & gift boxes (low growth, high relative share) are a…', type: 'mc',
+      options: () => BCG, answer: () => 'Cash cow', concept: 'BCG matrix', explain: 'Low growth + high share = Cash cow: harvest cash to fund stars and question marks.' },
+    { id: 'q57', task: 't15', tool: 'strategy', text: 'Single-origin bags (high growth, low relative share) are a…', type: 'mc',
+      options: () => BCG, answer: () => 'Question mark', concept: 'BCG matrix', explain: 'High growth + low share = Question mark: invest selectively or drop.' },
+    { id: 'q58', task: 't15', tool: 'strategy', text: 'Selling cold-brew cans to our existing subscribers is which Ansoff strategy?', type: 'mc',
+      options: () => ['Market penetration', 'Product development', 'Market development', 'Diversification'], answer: () => 'Product development', concept: 'Ansoff matrix', explain: 'New product, existing market = Product development.' },
+    // ---- t16 7Ps
+    ...D.mixIssues.map((m, i) => ({ id: 'q' + (59 + i), task: 't16', tool: 'strategy', text: 'Complaint: “' + m.text + '”. Which P is this?', type: 'mc',
+      options: () => D.sevenPs, answer: () => m.p, concept: 'Marketing mix (7Ps)', explain: { Process: 'Process: how the service is delivered (ordering, subscription management).', 'Physical evidence': 'Physical evidence: tangible cues of quality, like packaging.', People: 'People: everyone who serves the customer.', Place: 'Place: where and how the product reaches customers.' }[m.p] })),
+    // ---- t25 off-page
+    { id: 'q63', task: 't25', tool: 'linkscope', text: 'How many times more referring domains does Brewhaus have than Monsoon Bean? (e.g. 3.5)', type: 'num', unit: '×',
+      answer: () => D.backlinks[0].refDomains / D.backlinks[1].refDomains, concept: 'Backlink gap analysis', explain: 'Referring domains ÷ our referring domains. Unique linking sites matter more than raw link count.' },
+    { id: 'q64', task: 't25', tool: 'linkscope', text: 'A “nofollow” link…', type: 'mc',
+      options: () => ['Tells search engines not to pass ranking credit through it', 'Is invisible to visitors', 'Is a penalty from Google', 'Only works on mobile'],
+      answer: () => 'Tells search engines not to pass ranking credit through it', concept: 'Off-page SEO: link attributes', explain: 'Nofollow (and sponsored / ugc) links can still send traffic, but pass little or no ranking value.' },
+    { id: 'q65', task: 't25', tool: 'linkscope', text: 'Which is an off-page SEO activity?', type: 'mc',
+      options: () => ['Earning a mention in a food magazine', 'Writing a better title tag', 'Fixing robots.txt', 'Compressing images'],
+      answer: () => 'Earning a mention in a food magazine', concept: 'On-page vs off-page SEO', explain: 'Off-page = signals from outside your site: links, mentions, reviews.' },
+    // ---- t26 speed
+    { id: 'q66', task: 't26', tool: 'speedlab', text: 'Our mobile LCP is 4.8 s. How does Google rate it?', type: 'mc',
+      options: () => ['Good', 'Needs improvement', 'Poor'], answer: () => 'Poor', concept: 'Core Web Vitals thresholds', explain: 'LCP ≤ 2.5 s is good, 2.5–4 s needs improvement, above 4 s is poor.' },
+    { id: 'q67', task: 't26', tool: 'speedlab', text: 'Which metric measures how quickly the page responds after a tap?', type: 'mc',
+      options: () => ['LCP', 'CLS', 'INP', 'FCP'], answer: () => 'INP', concept: 'Core Web Vitals', explain: 'Interaction to Next Paint measures responsiveness to taps and clicks.' },
+    { id: 'q68', task: 't26', tool: 'speedlab', text: 'How many of our five mobile metrics are in the “poor” range?', type: 'num', unit: 'metrics',
+      answer: () => D.vitals.filter(v => v.val > v.poor).length, concept: 'Reading a page-speed report', explain: 'Compare each value with its “poor” threshold in SpeedLab.' },
+    // ---- t35 A/B
+    { id: 'q69', task: 't35', tool: 'testlab', text: 'Conversion rate of variant A (control), in %?', type: 'num', unit: '%',
+      answer: () => { const v = D.abTest.variants[0]; return v.orders / v.visitors * 100; }, concept: 'Conversion rate', explain: 'Orders ÷ visitors × 100.' },
+    { id: 'q70', task: 't35', tool: 'testlab', text: 'Conversion rate of variant B, in %?', type: 'num', unit: '%',
+      answer: () => { const v = D.abTest.variants[1]; return v.orders / v.visitors * 100; }, concept: 'Conversion rate', explain: 'Orders ÷ visitors × 100.' },
+    { id: 'q71', task: 't35', tool: 'testlab', text: 'Relative lift of B over A, in %?', type: 'num', unit: '%',
+      answer: () => { const [a, b] = D.abTest.variants; return ((b.orders / b.visitors) / (a.orders / a.visitors) - 1) * 100; }, concept: 'Lift', explain: 'Lift = (CR of B ÷ CR of A − 1) × 100.' },
+    { id: 'q72', task: 't35', tool: 'testlab', text: 'Variant C beat A slightly, with 31% confidence. What should we conclude?', type: 'mc',
+      options: () => ['The difference could easily be chance: not significant', 'C is clearly better than A', 'C is clearly worse than A', 'We should ship C and B together'],
+      answer: () => 'The difference could easily be chance: not significant', concept: 'Statistical significance', explain: 'Teams usually want ~95% confidence before calling a winner.' },
+    // ---- t36 attribution
+    { id: 'q73', task: 't36', tool: 'testlab', text: 'Under last-click attribution, which channel gets the most credit?', type: 'mc',
+      options: () => D.attribution.map(a => a.ch), answer: () => argmax(D.attribution, a => a.last).ch, concept: 'Last-click attribution', explain: 'Last-click credits the final touch, which favours search and email.' },
+    { id: 'q74', task: 't36', tool: 'testlab', text: 'Which channel is most undervalued by last-click compared with first-click?', type: 'mc',
+      options: () => D.attribution.map(a => a.ch), answer: () => argmax(D.attribution, a => a.first - a.last).ch, concept: 'Attribution bias', explain: 'Find the biggest gap between first-click and last-click credit: the channel that starts journeys.' },
+    { id: 'q75', task: 't36', tool: 'testlab', text: 'In the PESO and funnel terms we used, channels that mostly start journeys sit at the…', type: 'mc',
+      options: () => ['Top of the funnel (TOFU)', 'Middle of the funnel (MOFU)', 'Bottom of the funnel (BOFU)'], answer: () => 'Top of the funnel (TOFU)', concept: 'Funnel & attribution', explain: 'Awareness channels start journeys; last-click hides their value.' },
+    // ---- t45 reputation
+    { id: 'q76', task: 't45', tool: 'reviews', text: 'What share of our Google reviews are 1-star, in %?', type: 'num', unit: '%',
+      answer: () => D.reviewStats.dist[4] / D.reviewStats.count * 100, concept: 'Reading review data', explain: '1-star reviews ÷ total reviews × 100.' },
+    { id: 'q77', task: 't45', tool: 'reviews', text: 'Who is a public reply to a negative review mainly for?', type: 'mc',
+      options: () => ['Future customers reading it during their research (ZMOT)', 'Google’s ranking algorithm', 'Our competitors', 'Nobody: replies don’t matter'],
+      answer: () => 'Future customers reading it during their research (ZMOT)', concept: 'Online reputation management', explain: 'One customer’s TMOT becomes many shoppers’ ZMOT. Prospects judge how you handle problems.' },
+    // ---- t46 CLV
+    { id: 'q78', task: 't46', tool: 'cohorts', text: 'What % of the October cohort is still subscribed in month 6?', type: 'num', unit: '%',
+      answer: () => D.cohort.months[6] / D.cohort.start * 100, concept: 'Cohort retention', explain: 'Active in month 6 ÷ starting cohort × 100.' },
+    { id: 'q79', task: 't46', tool: 'cohorts', text: 'How many months of contribution does it take to pay back the ₹1,450 CAC? (contribution per month = price × margin)', type: 'num', unit: 'months',
+      answer: () => D.cohort.cac / (D.cohort.price * D.cohort.margin), concept: 'CAC payback period', explain: 'CAC ÷ (₹799 × 55%) monthly contribution per subscriber.' },
+    { id: 'q80', task: 't46', tool: 'cohorts', text: '6-month CLV per starting subscriber: ₹ contribution over Month 0 to Month 5?', type: 'num', unit: '₹',
+      answer: () => D.cohort.months.slice(0, 6).reduce((a, v) => a + v, 0) / D.cohort.start * D.cohort.price * D.cohort.margin, concept: 'Customer lifetime value', explain: 'Sum active subscribers in Months 0–5, divide by the starting cohort, multiply by monthly contribution.' }
   ];
 
   // ---------- Decision rubrics ----------
@@ -278,6 +375,15 @@ MP.CONTENT = (function () {
       if (fx.includes('f3')) { f += 12; push('mid', '<b>Brew-guides blog</b> is good TOFU, but robots.txt currently blocks /blog/ (see Round 2), so search engines can’t find it yet.', 'TOFU · Crawling'); }
       if (fx.includes('f5')) { f -= 10; push('no', '<b>Full-screen exit popup:</b> an intrusive interstitial that hurts mobile UX and trains people to expect discounts.', 'Mobile UX · BOFU mistakes'); }
       parts.push(Math.max(0, Math.min(100, f)));
+      if (d.growth) {
+        const g = D.growthMoves.find(x => x.id === d.growth); const v = Math.round(g.good * 100) * 0.7 + (d.sachets === 'divest' ? 30 : d.sachets === 'hold' ? 12 : 0); parts.push(Math.round(v));
+        push(g.good >= 1 ? 'ok' : g.good >= 0.5 ? 'mid' : 'no', 'Growth move: <b>' + g.quad + '</b>. ' + (g.good >= 1 ? 'Lowest risk while the funnel is still being fixed.' : 'Ansoff risk rises as you move away from existing products and markets: ' + g.risk.toLowerCase() + ' risk.'), 'Ansoff matrix');
+        push(d.sachets === 'divest' ? 'ok' : 'mid', 'Instant sachets are a <b>Dog</b> (low growth, low share). ' + (d.sachets === 'divest' ? 'Divesting frees cash for stars.' : 'Investing more rarely pays off.'), 'BCG matrix');
+      }
+      if ((d.mixFixes || []).length) {
+        const mf = D.mixFixes.filter(x => d.mixFixes.includes(x.id)); const v = Math.round(mf.reduce((a, x) => a + x.good, 0) / 1.8 * 100); parts.push(Math.min(100, v));
+        mf.forEach(x => push(x.good >= 0.7 ? 'ok' : 'no', '<b>' + x.p + '</b> fix: ' + x.text + '.' + (x.good < 0.5 ? ' This doesn’t address any complaint customers raised.' : ''), 'Marketing mix (7Ps)'));
+      }
       if (d.persona) {
         const ps = Math.round(E.personaScore(dec) * 100); parts.push(ps);
         push(ps >= 75 ? 'ok' : ps >= 50 ? 'mid' : 'no', 'Your <b>persona card</b> matches ' + ps + '% of what Leadbook’s research says about ' + (D.segments[d.target] || { short: 'your target' }).short + '. Sharper personas make every post land better.', 'Digital customer persona (Assignment 2)');
@@ -310,6 +416,16 @@ MP.CONTENT = (function () {
       if (cta && cta.dark) { cScore = Math.max(0, cScore - 30); push('no', 'Your CTA uses <b>fake urgency</b> (a resetting timer): a classic BOFU mistake.', 'Anatomy of content · CTA'); }
       push(cScore >= 75 ? 'ok' : cScore >= 50 ? 'mid' : 'no', 'Your post scores <b>' + cScore + '/100</b> for hook strength and fit with ' + D.segments[target].short + '.', 'Anatomy of content');
       parts.push(cScore);
+      if ((d.links || []).length) {
+        const lt = D.linkTactics.filter(x => d.links.includes(x.id)); const bad = lt.filter(x => x.good < 0);
+        const v = Math.max(0, Math.round(lt.reduce((a, x) => a + x.good, 0) / 2.9 * 100)); parts.push(Math.min(100, v));
+        if (bad.length) push('no', '<b>' + bad.map(x => x.text).join('; ') + '</b>: link schemes like these break search guidelines and are discounted or penalised.', 'Black-hat link building');
+        else push('ok', 'All three link tactics are <b>white-hat</b>: links you earn from relevant, trusted sites.', 'Off-page SEO');
+      }
+      if ((d.speed || []).length) {
+        const sf = D.speedFixes.filter(x => d.speed.includes(x.id)); const v = Math.max(0, Math.round(sf.reduce((a, x) => a + x.good, 0) / 2 * 100)); parts.push(v);
+        sf.forEach(x => push(x.good >= 0.8 ? 'ok' : 'no', x.good > 0 ? 'Speed fix: <b>' + x.text + '</b> improves ' + x.fixes + '.' : '<b>' + x.text + '</b> makes the mobile experience worse.', 'Core Web Vitals'));
+      }
       if (d.onpage) {
         const op = E.onpageCheck(dec); const v = Math.round(op.score * 100); parts.push(v);
         push(v >= 80 ? 'ok' : v >= 50 ? 'mid' : 'no', 'Product-page copy passes <b>' + op.passed + ' of ' + op.checks.length + '</b> on-page checks for “' + op.kw + '”. Better snippets earn more clicks at the same rank.', 'On-page SEO');
@@ -337,6 +453,14 @@ MP.CONTENT = (function () {
       if (d.socialAudience !== target) push('mid', 'Paid social audience differs from your Round 1 target. Consistency compounds.', 'Targeting');
       const cr = D.creators[d.creator]; if (cr) cs = cs * 0.8 + 20 * Math.min(1, cr.mix[target] / 0.6);
       parts.push(Math.round(Math.min(100, cs)));
+      if (d.abWinner) {
+        parts.push({ B: 100, A: 45, C: 10 }[d.abWinner]);
+        push(d.abWinner === 'B' ? 'ok' : 'no', d.abWinner === 'B' ? 'Shipped <b>variant B</b>: a large lift at 98% confidence. Reviews and risk-reducers win the FMOT.' : d.abWinner === 'C' ? 'Shipped <b>variant C</b> on a result that wasn’t significant: the “win” was likely noise.' : 'Kept the control even though B won clearly. You left conversions on the table.', 'A/B testing');
+      }
+      if (d.attrModel) {
+        const m = D.attrModels.find(x => x.id === d.attrModel); parts.push(Math.round(m.good * 100));
+        push(m.good >= 1 ? 'ok' : 'mid', m.good >= 1 ? 'A <b>multi-touch</b> view credits the channels that start journeys as well as those that close them.' : '<b>' + m.text.split(':')[0] + '</b> gives all the credit to one touch and misreads the journey.', 'Attribution models');
+      }
       const pl = d.pillars || [];
       if (pl.length) {
         const v = Math.round(E.pillarScore(dec) * 100); parts.push(v);
@@ -363,6 +487,14 @@ MP.CONTENT = (function () {
       D.ethics.forEach(x => { if (eth[x.id] === x.good) ok++; else if (eth[x.id]) push('no', '<b>' + x.title + ':</b> ' + x.lesson, 'Ethics & privacy'); });
       parts.push(Math.round(ok / D.ethics.length * 100));
       if (ok === D.ethics.length) push('ok', 'You turned down <b>every shortcut</b> that traded trust for a short-term lift.', 'Ethics & privacy');
+      if (d.reviewReply) {
+        const rr = D.reviewReplies.find(x => x.id === d.reviewReply); parts.push(Math.max(0, Math.round(rr.good * 100)));
+        push(rr.good >= 1 ? 'ok' : 'no', rr.good >= 1 ? 'Replied publicly, <b>owned the mistake and fixed it</b>: future shoppers see a brand that cares.' : rr.good < 0 ? '<b>Fake reviews</b> are deceptive, against platform rules and ASCI guidelines.' : 'A <b>' + rr.tone.toLowerCase() + '</b> response tells every future shopper how we treat problems.', 'Online reputation management');
+      }
+      if ((d.levers || []).length) {
+        const lv = D.retentionLevers.filter(x => d.levers.includes(x.id)); parts.push(Math.max(0, Math.round(lv.reduce((a, x) => a + x.good, 0) / 1.9 * 100)));
+        lv.forEach(x => push(x.good >= 0.8 ? 'ok' : 'no', x.good >= 0.8 ? 'Retention lever: <b>' + x.text + '</b>.' : x.id === 'rl4' ? '<b>Making cancelling harder</b> is a dark pattern: churn turns into angry reviews.' : '<b>' + x.text + '</b> ignores that keeping a subscriber is cheaper than finding a new one.', 'Retention & CLV'));
+      }
       const m = d.memo || {}; const pr = D.memoOptions.filter(o => (m.priorities || []).includes(o.id));
       const ns = D.northStars.find(o => o.id === m.northStar);
       const words = (m.summary || '').trim().split(/\s+/).filter(Boolean).length;
@@ -387,7 +519,7 @@ MP.CONTENT = (function () {
       return [
         { from: 'ananya', text: `<p>Hello ${ctx.name}! Welcome to <b>Monsoon Bean Co.</b> ☕ We roast South Indian coffee in small batches and deliver it fresh, mostly as a ₹799 monthly subscription.</p><p>I’ve shared our company brief with you. Open it whenever you need it.</p>`, attach: 'brief' },
         { from: 'ananya', text: `<p>October was strange. After the <b>@campusfoodie</b> Reels, traffic went up <b>${f.pct((o.sessions - s.sessions) / s.sessions)}</b>, but we lost <b>${f.inr(-o.contribution)}</b> on ${f.inr(o.spend)} of marketing. More visitors, almost no extra sales.</p>` },
-        { from: 'kabir', text: `<p>Hi! I’m Kabir, your manager. You’re with us for four months (Nov → Feb). Each month the team will send you <b>four tasks</b> here in the chat. When all four are done, you run the month and see how the market responds.</p>`, reply: 'Sounds good!' }
+        { from: 'kabir', text: `<p>Hi! I’m Kabir, your manager. You’re with us for four months (Nov → Feb). Each month the team will send you <b>six tasks</b> here in the chat. When all of them are done, you run the month and see how the market responds.</p>`, reply: 'Sounds good!' }
       ];
     }
     if (round === 2) return [{ from: 'kabir', text: `<p>Welcome to <b>December</b>. With the funnel patched and a clear target, it’s time to get found when customers search.</p>`, reply: 'Let’s go!' }];

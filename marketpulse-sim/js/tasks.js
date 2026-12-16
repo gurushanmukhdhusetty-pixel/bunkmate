@@ -146,6 +146,57 @@ MP.TASKS = (function () {
       h += `<textarea class="txt" rows="6" data-txt="r4.memo.summary" placeholder="Over four months we…" ${lock ? 'disabled' : ''}>${esc(m.summary || '')}</textarea><div class="cnt" data-cnt="summary">${words} words</div>`;
       h += section('Question');
     }
+    if (t.id === 't15') {
+      h += section('Questions · BCG matrix', 'Market growth and relative share for each line are on the Strategy board.');
+      h += qs.filter(q => q.id !== 'q58').map(q => question(q, lock)).join('');
+      h += section('Decision 1 · What do we do with Instant coffee sachets?');
+      h += `<div class="opts two">${[['invest', 'Invest to grow share'], ['hold', 'Hold as is'], ['divest', 'Divest / phase out']].map(([k, l]) => opt('d:r1.sachets', k, l, d1.sachets === k, lock)).join('')}</div>`;
+      h += section('Decision 2 · Growth move for next quarter (Ansoff)');
+      h += `<div class="opts">${D.growthMoves.map(g => opt('d:r1.growth', g.id, `<span>${esc(g.text)}</span>`, d1.growth === g.id, lock, false, true)).join('')}</div>`;
+      h += section('Question · Ansoff matrix');
+      return h + qs.filter(q => q.id === 'q58').map(q => question(q, lock)).join('');
+    }
+    if (t.id === 't16') {
+      h += section('Questions · Match each complaint to a P', 'Complaints come from the exit survey and support tickets.');
+      h += qs.map(q => question(q, lock)).join('');
+      h += section('Decision · Fund 2 fixes', 'Meera can fund two changes this month.');
+      h += `<div class="opts">${D.mixFixes.map(f => opt('m:r1.mixFixes:2', f.id, `<span><b>${f.p}</b> · ${esc(f.text)}</span>`, (d1.mixFixes || []).includes(f.id), lock, true, true)).join('')}</div>`;
+      return h;
+    }
+    if (t.id === 't25') {
+      h += section('Decision · Choose 3 link-building tactics', 'Our domain authority is 22. Brewhaus is 48.');
+      h += `<div class="opts">${D.linkTactics.map(l => opt('m:r2.links:3', l.id, esc(l.text), (d2.links || []).includes(l.id), lock, true, true)).join('')}</div>`;
+      h += section('Questions');
+    }
+    if (t.id === 't26') {
+      h += section('Decision · Choose 2 speed fixes for Dev');
+      h += `<div class="opts">${D.speedFixes.map(f => opt('m:r2.speed:2', f.id, esc(f.text), (d2.speed || []).includes(f.id), lock, true, true)).join('')}</div>`;
+      h += section('Questions');
+    }
+    if (t.id === 't35') {
+      h += `<div class="feedback">Use <b>TestLab › Experiments</b>. Round to 2 decimals. Answers within ±3% are accepted.</div>`;
+      h += qs.map(q => question(q, lock)).join('');
+      h += section('Decision · Which version ships to all visitors in January?');
+      h += `<div class="opts">${D.abTest.variants.map(v => opt('d:r3.abWinner', v.id, esc(v.name), d3.abWinner === v.id, lock, false, true)).join('')}</div>`;
+      return h;
+    }
+    if (t.id === 't36') {
+      h += section('Decision · How should we credit channels from now on?');
+      h += `<div class="opts">${D.attrModels.map(m => opt('d:r3.attrModel', m.id, esc(m.text), d3.attrModel === m.id, lock, false, true)).join('')}</div>`;
+      h += section('Questions');
+    }
+    if (t.id === 't45') {
+      h += section('Decision · Choose our public reply', 'The review and our rating history are in ReviewDesk.');
+      h += `<div class="opts">${D.reviewReplies.map(r => opt('d:r4.reviewReply', r.id, `<span><b>${r.tone}</b><br><small style="color:var(--ink-2)">${esc(r.text)}</small></span>`, d4.reviewReply === r.id, lock, false, true)).join('')}</div>`;
+      h += section('Questions');
+    }
+    if (t.id === 't46') {
+      h += `<div class="feedback">Use <b>Cohort Lens</b>. Round to 2 decimals. Answers within ±3% are accepted.</div>`;
+      h += qs.map(q => question(q, lock)).join('');
+      h += section('Decision · Choose 2 retention levers for February');
+      h += `<div class="opts">${D.retentionLevers.map(l => opt('m:r4.levers:2', l.id, esc(l.text), (d4.levers || []).includes(l.id), lock, true, true)).join('')}</div>`;
+      return h;
+    }
     if (t.id === 't33') h += `<div class="feedback">Use <b>Adwise › December report</b>. Round to 2 decimals. Answers within ±3% are accepted.</div>`;
     if (t.id === 't13') {
       h += qs.map(q => question(q, lock)).join('');
@@ -207,6 +258,14 @@ MP.TASKS = (function () {
     const d4 = S.dec.r4 || {};
     if (t.id === 't14') { const p = d1.persona || {}; if (!p.age || (p.goals || []).length < 2 || (p.pains || []).length < 2 || (p.channels || []).length < 2 || !p.motivator || !p.type) return 'Complete every field of the persona card (pick 2 where asked).'; }
     if (t.id === 't24') { const o = d2.onpage || {}; if (!['title', 'meta', 'h1', 'slug'].every(k => (o[k] || '').trim())) return 'Write a title, meta description, H1 and URL slug.'; }
+    if (t.id === 't15' && (!d1.growth || !d1.sachets)) return 'Choose a growth move and decide on Instant sachets.';
+    if (t.id === 't16' && (d1.mixFixes || []).length !== 2) return 'Fund exactly 2 fixes.';
+    if (t.id === 't25' && (d2.links || []).length !== 3) return 'Choose exactly 3 link-building tactics.';
+    if (t.id === 't26' && (d2.speed || []).length !== 2) return 'Choose exactly 2 speed fixes.';
+    if (t.id === 't35' && !d3.abWinner) return 'Decide which version ships.';
+    if (t.id === 't36' && !d3.attrModel) return 'Choose an attribution model.';
+    if (t.id === 't45' && !d4.reviewReply) return 'Choose a reply to the review.';
+    if (t.id === 't46' && (d4.levers || []).length !== 2) return 'Choose exactly 2 retention levers.';
     if (t.id === 't34' && (d3.pillars || []).length !== 3) return 'Choose exactly 3 content pillars.';
     if (t.id === 't41') { const e = d4.email || {}; if (!e.list || !e.subject || !e.time || !e.offer) return 'Choose an audience, subject line, send time and offer.'; }
     if (t.id === 't42' && (d4.geo || []).length !== 3) return 'Choose exactly 3 GEO tactics.';
@@ -221,13 +280,13 @@ MP.TASKS = (function () {
   function model(round, s, r) {
     S = s; R = r;
     if (round === 1) Object.assign(S.dec.r1, { target: 'pro', secondary: 'brewer', positioning: 'p1', creator: 'desk', fixes: ['f1', 'f2'],
-      persona: { name: 'Riya, the 9-to-9 PM', age: '25–34', goals: ['Save time on weekday mornings', 'Café-quality taste at home'], pains: ['Café runs cost ₹250 a day', 'Long, card-only checkouts'], channels: ['Instagram Reels', 'Google search'], motivator: 'Ease & speed', type: 'Digital consumer persona' } });
+      persona: { name: 'Riya, the 9-to-9 PM', age: '25–34', goals: ['Save time on weekday mornings', 'Café-quality taste at home'], pains: ['Café runs cost ₹250 a day', 'Long, card-only checkouts'], channels: ['Instagram Reels', 'Google search'], motivator: 'Ease & speed', type: 'Digital consumer persona' }, growth: 'g_pen', sachets: 'divest', mixFixes: ['mx1', 'mx2'] });
     if (round === 2) Object.assign(S.dec.r2, { keywords: [{ id: 'k2', page: 'product' }, { id: 'k3', page: 'blog' }, { id: 'k4', page: 'compare' }, { id: 'k12', page: 'blog' }, { id: 'k6', page: 'product' }],
       seoFixes: ['s1', 's2', 's3', 's5', 's7', 's6', 's12', 's4', 's9', 's8', 's10'].filter((x, i, a) => a.slice(0, i + 1).reduce((h, id) => h + D.seoIssues.find(z => z.id === id).hrs, 0) <= 40),
       blackHat: false, post: { hook: 'h1', teaser: 't1', substance: 'b1', wrap: 'w1', cta: 'c1', format: 'Reel (vertical video)' },
-      onpage: { title: 'Filter Coffee Powder Online | Fresh Roast | Monsoon Bean', meta: 'Order freshly roasted filter coffee powder online. Small-batch South Indian coffee, roasted to order and delivered in 2 days. Start your plan today.', h1: 'South Indian Filter Coffee Powder, Roasted Fresh', slug: '/filter-coffee-powder-online' } });
-    if (round === 3) Object.assign(S.dec.r3, { budget: { search: 110000, social: 90000, creator: 60000, content: 60000, email: 50000, pr: 30000 }, socialAudience: S.dec.r1.target || 'pro', creator: 'desk', adKeywords: ['k2', 'k4', 'k6', 'k15'], bid: 'med', adCopy: 'a1', pillars: ['Brew guides', 'Customer reviews (UGC)', 'Behind the scenes'] });
-    if (round === 4) S.dec.r4 = Object.assign(S.dec.r4 || {}, { email: { list: 'lapsed', subject: 'e2', time: 'tm1', offer: 'o2' }, geo: ['g1', 'g2', 'g3'], ethics: { x1: 'decline', x2: 'banner', x3: 'label', x4: 'honest' },
+      onpage: { title: 'Filter Coffee Powder Online | Fresh Roast | Monsoon Bean', meta: 'Order freshly roasted filter coffee powder online. Small-batch South Indian coffee, roasted to order and delivered in 2 days. Start your plan today.', h1: 'South Indian Filter Coffee Powder, Roasted Fresh', slug: '/filter-coffee-powder-online' }, links: ['l1', 'l2', 'l4'], speed: ['sp1', 'sp2'] });
+    if (round === 3) Object.assign(S.dec.r3, { budget: { search: 110000, social: 90000, creator: 60000, content: 60000, email: 50000, pr: 30000 }, socialAudience: S.dec.r1.target || 'pro', creator: 'desk', adKeywords: ['k2', 'k4', 'k6', 'k15'], bid: 'med', adCopy: 'a1', pillars: ['Brew guides', 'Customer reviews (UGC)', 'Behind the scenes'], abWinner: 'B', attrModel: 'am_lin' });
+    if (round === 4) S.dec.r4 = Object.assign(S.dec.r4 || {}, { email: { list: 'lapsed', subject: 'e2', time: 'tm1', offer: 'o2' }, geo: ['g1', 'g2', 'g3'], ethics: { x1: 'decline', x2: 'banner', x3: 'label', x4: 'honest' }, reviewReply: 'rv2', levers: ['rl1', 'rl3'],
       memo: { priorities: ['m1', 'm2', 'm3'], northStar: 'n3', summary: 'Over four months we stopped chasing reach and focused on Hustling Professionals. Fixing checkout and indexing unlocked the funnel, search content compounded, and paid media worked once targeting and copy matched intent. Retention email and honest, consent-first marketing will protect margin as we scale next quarter.' } });
     C.Q.filter(q => C.tasks.find(t => t.id === q.task).round === round).forEach(q => { const k = q.answer({ R }); S.answers[q.id] = q.type === 'num' ? (+k).toFixed(2) : k; });
   }

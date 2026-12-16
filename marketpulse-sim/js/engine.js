@@ -65,6 +65,23 @@ MP.ENGINE = (function () {
       if (off && off.aov) st.aovMul *= off.aov;
       if ((e4.ethics || {}).x4 === 'fake') st.pur *= 1.04;
     }
+    // v3 extras
+    const mx = r1.mixFixes || [];
+    if (has(mx, 'mx1')) st.repeat *= 1.08;
+    if (has(mx, 'mx2')) st.atc *= 1.05;
+    if (has(mx, 'mx3')) { st.co *= 1.03; st.repeat *= 1.02; }
+    if (has(mx, 'mx4')) st.aovMul *= 0.85;
+    const sp = r2.speed || [];
+    if (has(sp, 'sp1')) { st.bounce -= 0.03; st.pv *= 1.03; }
+    if (has(sp, 'sp2')) { st.bounce -= 0.015; st.atc *= 1.02; }
+    if (has(sp, 'sp3')) st.co *= 1.02;
+    if (has(sp, 'sp4')) st.bounce += 0.03;
+    if (has(sp, 'sp5')) st.organic *= 0.95;
+    const r3x = round >= 3 ? (dec.r3 || {}) : {};
+    if (r3x.abWinner === 'B') st.pur *= 1.08; else if (r3x.abWinner === 'C') st.pur *= 1.01;
+    const r4x = round >= 4 ? (dec.r4 || {}) : {};
+    const lv = D.retentionLevers.filter(l => (r4x.levers || []).includes(l.id));
+    lv.forEach(l => st.repeat *= l.repeat);
     st.seo = seo; st.fixes = fx;
     return st;
   }
@@ -247,6 +264,9 @@ MP.ENGINE = (function () {
     const penalty = (round >= 3 && (dec.r2 || {}).blackHat === true);
     const penF = round === 3 ? 0.35 : 0.6;
     if (penalty) orgMul *= penF;
+    if (round >= 2) { const lt = D.linkTactics.filter(t => ((dec.r2 || {}).links || []).includes(t.id));
+      orgMul *= 1 + 0.05 * lt.filter(t => t.good > 0).reduce((a, t) => a + t.good, 0);
+      if (round >= 3 && lt.some(t => t.good < 0)) orgMul *= 0.82; }
     if (round >= 4 && geoScore(dec).spam) orgMul *= 0.85;
     SK.forEach(s => add(s, 'Organic search', baseOrganic[s] * orgMul * jitter(round * 3 + s.length), 1, 0));
     // blog launched in R1 (only discoverable when robots.txt allows it)
@@ -290,6 +310,7 @@ MP.ENGINE = (function () {
     SK.forEach(s => add(s, 'Referral', refBase * refMix[s], 1.15, 0));
 
     let trust = 1 + 0.10 * Math.min(1, plan.pr / 80000);
+    if (round >= 4) { const rr = D.reviewReplies.find(x => x.id === (dec.r4 || {}).reviewReply); if (rr) trust *= rr.good >= 1 ? 1.04 : rr.good < 0 ? 0.9 : 0.97; if (((dec.r4 || {}).levers || []).includes('rl4')) trust *= 0.95; }
     if (eth.x1 === 'use') trust *= 0.95; if (eth.x2 === 'skip') trust *= 0.97; if (eth.x4 === 'fake') trust *= 0.92;
 
     // ---- Funnel ----

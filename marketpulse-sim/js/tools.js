@@ -341,8 +341,121 @@ MP.TOOLS = (function () {
     return head('news', 'The weekly briefing for Indian marketers') + `<div style="max-width:820px">${arts.map(a => `<div class="card" style="margin-bottom:10px"><span class="tag">${a[0]}</span><h4 style="margin:6px 0 4px;font-size:15px">${a[1]}</h4><p style="margin:0;color:var(--ink-2);font-size:13px;line-height:1.6">${a[2]}</p></div>`).join('')}</div>`;
   }
 
+  // ---------------- Strategy board (BCG, Ansoff, 7Ps) ----------------
+  function strategy(S) {
+    const P = D.portfolio;
+    const W = 460, H = 300, pad = 40;
+    const half = (W - 2 * pad) / 2 - 14; const x = sh => W / 2 - (sh >= 1 ? Math.min(1, Math.log2(sh)) : Math.max(-1, Math.log10(sh))) * half;
+    const y = g => H - pad - Math.min(1, g / 32) * (H - 2 * pad);
+    const cols = ['#257de0', '#f47230', '#00b894', '#f2a600'];
+    const svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px">
+      <rect x="${pad}" y="${pad / 2}" width="${W - 2 * pad}" height="${H - 1.5 * pad}" fill="#fff" stroke="#e3e8ef"/>
+      <line x1="${W / 2}" y1="${pad / 2}" x2="${W / 2}" y2="${H - pad}" stroke="#cfd6df" stroke-dasharray="4 4"/><line x1="${pad}" y1="${y(10)}" x2="${W - pad}" y2="${y(10)}" stroke="#cfd6df" stroke-dasharray="4 4"/>
+      ${[['High growth · high share', pad + 8, pad / 2 + 16], ['High growth · low share', W / 2 + 8, pad / 2 + 16], ['Low growth · high share', pad + 8, H - pad - 8], ['Low growth · low share', W / 2 + 8, H - pad - 8]].map(q => `<text x="${q[1]}" y="${q[2]}" font-size="11" font-weight="600" fill="#a0a9b6">${q[0]}</text>`).join('')}
+      ${P.map((p, i) => `<circle cx="${x(p.share)}" cy="${y(p.growth)}" r="${8 + p.rev / 3}" fill="${cols[i]}" fill-opacity=".75" stroke="#fff" stroke-width="2"><title>${esc(p.name)}</title></circle><text x="${x(p.share)}" y="${y(p.growth) + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${i + 1}</text>`).join('')}
+      <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5b6675">← Relative market share (high to low)</text>
+      <text x="12" y="${H / 2}" font-size="11" fill="#5b6675" transform="rotate(-90 12 ${H / 2})" text-anchor="middle">Market growth ↑</text></svg>`;
+    return head('strategy', 'Prepared by Ananya for the investor update') + `
+      <div class="grid g2" style="align-items:start">
+        <div class="card"><h4>Product portfolio</h4><div class="sub">Bubble size = share of our revenue. Relative share = our share ÷ the largest rival’s.</div>${svg}</div>
+        <div class="card" style="overflow-x:auto"><h4>Portfolio data</h4><table class="t"><thead><tr><th>#</th><th>Product line</th><th class="num">Market growth</th><th class="num">Relative share</th><th class="num">% of revenue</th></tr></thead><tbody>
+          ${P.map((p, i) => `<tr><td><span class="tag" style="background:${cols[i]};color:#fff;border:0">${i + 1}</span></td><td><b>${esc(p.name)}</b><br><small style="color:var(--ink-3)">${esc(p.note)}</small></td><td class="num">${p.growth}%</td><td class="num">${p.share.toFixed(1)}×</td><td class="num">${p.rev}%</td></tr>`).join('')}</tbody></table>
+          <p style="font-size:12px;color:var(--ink-3)">Rule of thumb: growth above 10% = high; relative share above 1.0× = market leader.</p></div>
+      </div>
+      <div class="grid g2" style="margin-top:12px;align-items:start">
+        <div class="card"><h4>Ansoff matrix</h4><div class="sub">Products × markets</div>
+          <div class="ansoff"><div></div><div class="ah">Existing products</div><div class="ah">New products</div>
+          <div class="ah v">Existing markets</div><div class="ac">Market penetration<small>lowest risk</small></div><div class="ac">Product development<small>medium risk</small></div>
+          <div class="ah v">New markets</div><div class="ac">Market development<small>medium risk</small></div><div class="ac hi">Diversification<small>highest risk</small></div></div></div>
+        <div class="card"><h4>Top complaints · October</h4><div class="sub">Exit survey + support tickets (cancelled subscribers)</div>
+          ${D.mixIssues.map((m, i) => `<div class="chk"><span>${i + 1}</span><div>${esc(m.text)}</div></div>`).join('')}
+          <p style="font-size:12px;color:var(--ink-3);margin-top:8px">The 7Ps: Product, Price, Place, Promotion, People, Process, Physical evidence.</p></div>
+      </div>`;
+  }
+
+  // ---------------- LinkScope (backlinks) ----------------
+  function linkscope() {
+    const B = D.backlinks; const n = F().num;
+    const refs = [['foodmag.in', 61, 'Brewhaus', 'Editorial'], ['homebarista.blog', 44, 'Brewhaus', 'Guest article'], ['bestof-bengaluru.com', 38, 'Both', 'Directory'], ['coffeeboard.example', 57, 'Brewhaus', 'Industry listing'], ['techbaytimes.in', 52, 'Monsoon Bean', 'Local news'], ['cheaplinks4u.biz', 3, 'Neither', 'Spam network']];
+    return head('linkscope', 'Backlink comparison · December') + `
+      <div class="grid g2">${B.map(b => `<div class="card"><h4>${esc(b.site)}</h4><div class="grid g2" style="margin-top:8px">
+        <div class="card stat"><div class="lbl">Domain authority</div><div class="val">${b.da}</div></div><div class="card stat"><div class="lbl">Referring domains</div><div class="val">${n(b.refDomains)}</div></div>
+        <div class="card stat"><div class="lbl">Total backlinks</div><div class="val">${n(b.links)}</div></div><div class="card stat"><div class="lbl">Follow links</div><div class="val">${F().pct(b.follow, 0)}</div></div></div></div>`).join('')}</div>
+      <div class="card" style="margin-top:12px"><h4>Top referring sites in our niche</h4><div class="sub">Who links to whom</div>
+        <table class="t"><thead><tr><th>Site</th><th class="num">DA</th><th>Links to</th><th>Type</th></tr></thead><tbody>${refs.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td>${r[2]}</td><td><span class="tag">${r[3]}</span></td></tr>`).join('')}</tbody></table>
+        <p style="font-size:12px;color:var(--ink-3)">A few links from relevant, trusted sites beat hundreds from unrelated ones. Paid or exchanged links violate search guidelines.</p></div>`;
+  }
+
+  // ---------------- SpeedLab (Core Web Vitals) ----------------
+  function speedlab(S) {
+    const sp = (S.dec.r2.speed || []);
+    const rate = v => v.val <= v.good ? ['Good', 'var(--good)'] : v.val <= v.poor ? ['Needs improvement', 'var(--warn)'] : ['Poor', 'var(--crit)'];
+    const score = 38;
+    return head('speedlab', 'Mobile report · shop.monsoonbean.in · Moto G (4G)') + `
+      <div class="grid g2" style="align-items:start">
+        <div class="card" style="display:flex;gap:18px;align-items:center"><div class="gauge" style="--v:${score};--c:var(--crit)"><b>${score}</b><small>Performance</small></div>
+          <div style="font-size:13px;color:var(--ink-2);line-height:1.6">Mobile performance is <b style="color:#b42318">poor</b>. 82% of our sessions come from phones, and Google ranks the <b>mobile</b> version of the site.</div></div>
+        <div class="card"><h4>Diagnostics</h4><div class="sub">Biggest opportunities</div>
+          ${[['Hero image is 3.2 MB (JPEG, not preloaded)', 'LCP'], ['Images and banner have no width/height set', 'CLS'], ['6 marketing scripts block the main thread', 'TBT · INP']].map(d => `<div class="chk"><span>!</span><div>${d[0]}<small>affects ${d[1]}</small></div></div>`).join('')}</div>
+      </div>
+      <div class="card" style="margin-top:12px"><h4>Metrics</h4><div class="sub">Thresholds: green = good, amber = needs improvement, red = poor</div>
+        <table class="t"><thead><tr><th>Metric</th><th>What it measures</th><th class="num">Ours</th><th class="num">Good</th><th class="num">Poor above</th><th>Rating</th></tr></thead><tbody>
+        ${D.vitals.map(v => { const r = rate(v); return `<tr><td><b>${v.id}</b><br><small style="color:var(--ink-3)">${v.name}</small></td><td style="font-size:12.5px">${v.what}</td><td class="num"><b>${v.val}${v.unit}</b></td><td class="num">≤ ${v.good}${v.unit}</td><td class="num">${v.poor}${v.unit}</td><td><span class="sev" style="background:${r[1]};color:#fff;border:0">${r[0]}</span></td></tr>`; }).join('')}</tbody></table>
+        ${sp.length ? `<p style="font-size:12.5px;margin:8px 0 0">Queued for Dev: ${sp.map(id => '<span class="tag">' + esc(D.speedFixes.find(f => f.id === id).text) + '</span>').join(' ')}</p>` : ''}</div>`;
+  }
+
+  // ---------------- TestLab (A/B tests + attribution) ----------------
+  function testlab(S) {
+    const def = S.view === 'task' && S.task === 't36' ? 'attr' : 'ab';
+    const tab = S._tl || def; const n = F().num;
+    const tabs = `<div class="tabs">${[['ab', 'Experiments'], ['attr', 'Attribution']].map(([k, l]) => `<button class="tab ${tab === k ? 'active' : ''}" data-tl="${k}">${l}</button>`).join('')}</div>`;
+    if (tab === 'attr') {
+      const A = D.attribution;
+      return head('testlab', 'Attribution · new orders, Oct–Dec') + tabs + `<div class="card"><h4>Orders credited to each channel, by attribution model</h4><div class="sub">Same 700 orders, different rules for who gets the credit</div>
+        <table class="t"><thead><tr><th>Channel</th><th class="num">First-click</th><th class="num">Last-click</th><th class="num">Linear</th></tr></thead><tbody>
+        ${A.map(a => `<tr><td><b>${a.ch}</b></td><td class="num">${a.first}</td><td class="num">${a.last}</td><td class="num">${a.linear}</td></tr>`).join('')}</tbody></table></div>
+        <div class="card" style="margin-top:12px"><h4>First-click vs last-click credit</h4><div class="sub">Orders credited</div><div id="tlA"></div></div>`;
+    }
+    const T = D.abTest;
+    return head('testlab', 'Experiments · shop.monsoonbean.in') + tabs + `<div class="card"><h4>${T.name}</h4><div class="sub">Primary metric: ${T.metric}. Traffic split evenly; each visitor sees one version.</div>
+      <table class="t"><thead><tr><th>Variant</th><th class="num">Visitors</th><th class="num">Orders</th><th class="num">Confidence vs A</th></tr></thead><tbody>
+      ${T.variants.map(v => `<tr><td><b>${esc(v.name)}</b></td><td class="num">${n(v.visitors)}</td><td class="num">${n(v.orders)}</td><td class="num">${v.id === 'A' ? '—' : Math.round(T.sig[v.id] * 100) + '%'}</td></tr>`).join('')}</tbody></table>
+      <p style="font-size:12px;color:var(--ink-3)">Conversion rate = orders ÷ visitors. Lift = (variant CR ÷ control CR) − 1. Most teams call a winner only at ≥ 95% confidence.</p></div>
+      <div class="grid g3" style="margin-top:12px">${T.variants.map(v => `<div class="card"><div class="ab-mock ${v.id}"><div class="ab-img">☕</div><div class="ab-l"></div><div class="ab-l s"></div>${v.id === 'B' ? '<div class="ab-rev">★★★★★ 4.7 · 380 reviews<br>Cancel anytime · UPI & COD</div>' : ''}<div class="ab-btn">${v.id === 'C' ? 'BUY NOW!!' : 'Add to cart'}</div></div><div style="text-align:center;font-size:12.5px;margin-top:8px"><b>${v.id}</b></div></div>`).join('')}</div>`;
+  }
+
+  // ---------------- ReviewDesk ----------------
+  function reviews(S) {
+    const st = D.reviewStats, rv = D.review; const mx = Math.max(...st.dist);
+    const rep = D.reviewReplies.find(x => x.id === (S.dec.r4 || {}).reviewReply);
+    return head('reviews', 'Google reviews · Monsoon Bean Co.') + `
+      <div class="grid g2" style="align-items:start">
+        <div class="card"><div style="display:flex;gap:20px;align-items:center"><div><div style="font-size:40px;font-weight:750">${st.rating}</div><div style="color:#ca8a04">★★★★☆</div><small style="color:var(--ink-3)">${st.count} reviews</small></div>
+          <div style="flex:1">${st.dist.map((v, i) => `<div style="display:grid;grid-template-columns:18px 1fr 34px;gap:8px;align-items:center;font-size:12px"><span>${5 - i}</span><div class="meter"><i style="width:${v / mx * 100}%;background:#f2a600"></i></div><span class="num">${v}</span></div>`).join('')}</div></div>
+          <div class="grid g2" style="margin-top:12px"><div class="card stat"><div class="lbl">Unanswered reviews</div><div class="val">${st.unanswered}</div></div><div class="card stat"><div class="lbl">Avg. reply time</div><div class="val">${st.avgReplyHrs} h</div></div></div></div>
+        <div class="card"><h4>Most relevant review</h4><div class="sub">Shown first on our Google listing</div>
+          <div class="review"><div style="display:flex;justify-content:space-between"><b>${rv.who}</b><span style="color:#ca8a04">${'★'.repeat(rv.stars)}${'☆'.repeat(5 - rv.stars)}</span></div><p>${esc(rv.text)}</p><small style="color:var(--ink-3)">👍 ${rv.likes} people found this helpful</small>
+          ${rep ? `<div class="reply"><b>Reply from Monsoon Bean</b><p>${esc(rep.text)}</p></div>` : '<div class="reply" style="opacity:.6"><i>No reply yet</i></div>'}</div></div>
+      </div>`;
+  }
+
+  // ---------------- Cohort Lens (retention, CLV) ----------------
+  function cohorts() {
+    const c = D.cohort; const n = F().num;
+    return head('cohorts', 'Subscriber cohorts · October sign-ups') + `
+      <div class="grid g4">
+        <div class="card stat"><div class="lbl">Cohort size</div><div class="val">${n(c.start)}</div></div>
+        <div class="card stat"><div class="lbl">Subscription price</div><div class="val">₹${c.price}</div><div class="delta flat">per month</div></div>
+        <div class="card stat"><div class="lbl">Gross margin</div><div class="val">${Math.round(c.margin * 100)}%</div></div>
+        <div class="card stat"><div class="lbl">Blended CAC</div><div class="val">₹${n(c.cac)}</div><div class="delta flat">cost to acquire one subscriber</div></div></div>
+      <div class="grid g2" style="margin-top:12px;align-items:start">
+        <div class="card"><h4>Active subscribers by month</h4><div class="sub">Month 0 = sign-up month</div><table class="t"><thead><tr><th>Month</th><th class="num">Active</th><th class="num">% of cohort</th><th class="num">Churned that month</th></tr></thead><tbody>
+          ${c.months.map((v, i) => `<tr><td>Month ${i}${i ? '' : ' (sign-up)'}</td><td class="num">${n(v)}</td><td class="num">${(v / c.start * 100).toFixed(1)}%</td><td class="num">${i ? n(c.months[i - 1] - v) : '—'}</td></tr>`).join('')}</tbody></table></div>
+        <div class="card"><h4>Retention curve</h4><div class="sub">% of the cohort still subscribed</div><div id="coL"></div></div></div>`;
+  }
+
   function render(tool, S, R) {
-    const fn = { brief, pulse, leadbook, searchly, sitedoctor, socialite, adwise, ledgr, inbox, pagecraft, mailbird, askly, bench, news }[tool] || pulse;
+    const fn = { brief, pulse, leadbook, searchly, sitedoctor, socialite, adwise, ledgr, inbox, pagecraft, mailbird, askly, bench, news, strategy, linkscope, speedlab, testlab, reviews, cohorts }[tool] || pulse;
     return fn(S, R);
   }
   function after(tool, S, R) {
@@ -351,6 +464,11 @@ MP.TOOLS = (function () {
     const er = document.getElementById('soER'), re = document.getElementById('soRe');
     if (er) CH.hbar(er, { rows: D.socialPosts.map(p => ({ label: p.id + ' · ' + p.format, value: (p.likes + p.comments + p.shares + p.saves) / p.reach * 100 })), fmt: v => v.toFixed(1) + '%' });
     if (re) CH.hbar(re, { rows: D.socialPosts.map(p => ({ label: p.id + ' · ' + p.format, value: p.reach })), fmt: v => F().num(v) });
+    const tlA = document.getElementById('tlA');
+    if (tlA) CH.hbar(tlA, { rows: D.attribution.flatMap(a => [{ label: a.ch + ' · first', value: a.first }, { label: a.ch + ' · last', value: a.last }]), fmt: v => v + ' orders' });
+    const coL = document.getElementById('coL');
+    if (coL) CH.line(coL, { labels: D.cohort.months.map((v, i) => 'M' + i), series: [{ name: 'Retained', color: '#00b894', values: D.cohort.months.map(v => v / D.cohort.start * 100) }], fmt: v => v.toFixed(1) + '%', height: 200 });
+    document.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { S._tl = b.dataset.tl; MP.app.save(); MP.app.refreshTool(); });
     document.querySelectorAll('[data-so]').forEach(b => b.onclick = () => { S._so = b.dataset.so; MP.app.save(); MP.app.refreshTool(); });
     document.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => { S._lb = b.dataset.lb; MP.app.save(); MP.app.refreshTool(); });
     document.querySelectorAll('[data-sd]').forEach(r => r.onclick = () => { S._sd = S._sd === r.dataset.sd ? null : r.dataset.sd; MP.app.save(); MP.app.refreshTool(); });

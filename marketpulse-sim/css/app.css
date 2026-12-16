@@ -326,3 +326,21 @@ table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums
 .chat-head .sim{color:var(--ink-3);font-weight:500}
 .channel .lock{float:right;color:var(--ink-3);font-size:11px}
 .member .st.idle::before{background:var(--line-2)}
+/* ---- v3 tools ---- */
+.ansoff{display:grid;grid-template-columns:90px 1fr 1fr;gap:6px;margin-top:8px}
+.ansoff .ah{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;text-align:center}
+.ansoff .ac{border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center;font-weight:650;background:var(--brand-soft);color:var(--ink)}
+.ansoff .ac small{display:block;font-weight:400;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+.ansoff .ac.hi{background:#fdecec}
+.gauge{width:96px;height:96px;border-radius:50%;flex:0 0 96px;display:grid;place-items:center;align-content:center;background:radial-gradient(closest-side,#fff 78%,transparent 80% 100%),conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0)}
+.gauge b{font-size:26px;color:#b42318;line-height:1}.gauge small{font-size:10.5px;color:var(--ink-3)}
+.ab-mock{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;min-height:170px;display:flex;flex-direction:column;gap:6px}
+.ab-img{height:56px;border-radius:6px;background:linear-gradient(135deg,#f3e6d8,#e7d2bb);display:grid;place-items:center;font-size:24px}
+.ab-l{height:8px;border-radius:4px;background:var(--line)}.ab-l.s{width:60%}
+.ab-rev{font-size:10.5px;color:#7f5a00;background:#fff7e0;border-radius:6px;padding:4px 6px;line-height:1.4}
+.ab-btn{margin-top:auto;text-align:center;padding:7px;border-radius:6px;background:var(--brand);color:#fff;font-size:12px;font-weight:650}
+.ab-mock.C .ab-btn{background:#e11d1d;font-weight:800;letter-spacing:.05em}
+.review{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+.review p{margin:6px 0;color:var(--ink-2);font-size:13px;line-height:1.55}
+.review .reply{margin-top:10px;padding:10px;border-left:3px solid var(--brand);background:var(--panel-2);border-radius:0 8px 8px 0;font-size:12.5px}
+.review .reply p{margin:4px 0 0}

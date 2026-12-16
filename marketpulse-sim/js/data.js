@@ -375,7 +375,108 @@ MP.DATA = (function () {
     ['Instagram engagement rate (brand accounts)', '2–6%'], ['Checkout completion (with UPI & COD)', '55–65%'], ['Mobile share of traffic (India)', '75–85%']
   ];
 
-  return { company, cities, cityBlurb, segments, segKeys, cityMix, channels, channelBounce, rates,
+
+  // ================= v3: two extra tasks per round =================
+  // R1 · Growth strategy (BCG & Ansoff)
+  const portfolio = [
+    { id: 'pf1', name: 'Filter Coffee Subscription', growth: 22, share: 1.4, rev: 62, note: 'Our core. Leads a fast-growing D2C niche.' },
+    { id: 'pf2', name: 'Single-origin bags (Araku, Coorg)', growth: 28, share: 0.3, rev: 14, note: 'Fast-growing category, we are small in it.' },
+    { id: 'pf3', name: 'Brass filter & gift boxes', growth: 4, share: 1.2, rev: 19, note: 'Steady Diwali seller, mature market.' },
+    { id: 'pf4', name: 'Instant coffee sachets', growth: 2, share: 0.1, rev: 5, note: 'Tiny share in a slow, crowded market.' }
+  ];
+  const growthMoves = [
+    { id: 'g_pen', text: 'Win more Hustling Professionals in our 5 cities with the subscription', quad: 'Market penetration', good: 1, risk: 'Lowest' },
+    { id: 'g_prod', text: 'Launch cold-brew cans for existing subscribers', quad: 'Product development', good: 0.6, risk: 'Medium' },
+    { id: 'g_mkt', text: 'Take the subscription to cafés & offices in 3 new cities', quad: 'Market development', good: 0.5, risk: 'Medium' },
+    { id: 'g_div', text: 'Open a chain of physical coffee bars', quad: 'Diversification', good: 0.15, risk: 'Highest' }
+  ];
+  // R1 · 7Ps audit
+  const sevenPs = ['Product', 'Price', 'Place', 'Promotion', 'People', 'Process', 'Physical evidence'];
+  const mixIssues = [
+    { id: 'p_a', text: 'Subscribers can’t pause or skip a month, so they cancel instead', p: 'Process' },
+    { id: 'p_b', text: 'The pack has no roast date and looks like a supermarket brand', p: 'Physical evidence' },
+    { id: 'p_c', text: 'Support replies on Instagram take 3 days and sound robotic', p: 'People' },
+    { id: 'p_d', text: 'We don’t deliver to two of the five cities’ outer pin codes', p: 'Place' }
+  ];
+  const mixFixes = [
+    { id: 'mx1', text: 'Add “pause / skip a month” to the subscription', p: 'Process', good: 1 },
+    { id: 'mx2', text: 'Redesign the pack with roast date, origin & brew guide', p: 'Physical evidence', good: 0.8 },
+    { id: 'mx3', text: 'Train a 2-person support team with a 4-hour reply SLA', p: 'People', good: 0.7 },
+    { id: 'mx4', text: 'Cut the subscription price by 20%', p: 'Price', good: 0.15 },
+    { id: 'mx5', text: 'Double the Instagram ad budget', p: 'Promotion', good: 0.1 }
+  ];
+  // R2 · Off-page SEO / link building
+  const linkTactics = [
+    { id: 'l1', text: 'Digital PR: pitch our “40 decoction ratios” study to food journalists', good: 1, hat: 'White', da: 3 },
+    { id: 'l2', text: 'Guest article on a respected home-barista blog', good: 0.9, hat: 'White', da: 2 },
+    { id: 'l3', text: 'Get listed on café & roaster directories and the local chamber of commerce', good: 0.6, hat: 'White', da: 1 },
+    { id: 'l4', text: 'Reclaim broken links pointing to our old recipe pages', good: 0.7, hat: 'White', da: 1 },
+    { id: 'l5', text: 'Pay ₹500 per link on 40 “general news” sites', good: -1, hat: 'Black', da: 0 },
+    { id: 'l6', text: 'Post our link in comments on 300 forums', good: -0.8, hat: 'Black', da: 0 },
+    { id: 'l7', text: 'Join a “link exchange” ring of 80 unrelated sites', good: -1, hat: 'Black', da: 0 }
+  ];
+  const backlinks = [
+    { site: 'brewhaus.in', da: 48, links: 1240, refDomains: 310, follow: 0.78 },
+    { site: 'shop.monsoonbean.in', da: 22, links: 182, refDomains: 41, follow: 0.66 }
+  ];
+  // R2 · Mobile speed (Core Web Vitals)
+  const vitals = [
+    { id: 'LCP', name: 'Largest Contentful Paint', val: 4.8, unit: 's', good: 2.5, poor: 4, what: 'Time until the main image or text block is visible' },
+    { id: 'CLS', name: 'Cumulative Layout Shift', val: 0.27, unit: '', good: 0.1, poor: 0.25, what: 'How much the layout jumps while loading' },
+    { id: 'INP', name: 'Interaction to Next Paint', val: 310, unit: 'ms', good: 200, poor: 500, what: 'Delay after a tap before the page responds' },
+    { id: 'FCP', name: 'First Contentful Paint', val: 2.9, unit: 's', good: 1.8, poor: 3, what: 'Time until anything appears on screen' },
+    { id: 'TBT', name: 'Total Blocking Time', val: 640, unit: 'ms', good: 200, poor: 600, what: 'Time the main thread is blocked by scripts' }
+  ];
+  const speedFixes = [
+    { id: 'sp1', text: 'Compress the 3.2 MB hero image to WebP and preload it', fixes: 'LCP', good: 1 },
+    { id: 'sp2', text: 'Reserve space for the banner and product images', fixes: 'CLS', good: 1 },
+    { id: 'sp3', text: 'Defer the 6 marketing scripts that load before the page', fixes: 'TBT', good: 0.8 },
+    { id: 'sp4', text: 'Add an autoplaying background video to the home page', fixes: '—', good: -0.6 },
+    { id: 'sp5', text: 'Move the desktop site to a separate m-dot domain', fixes: '—', good: -0.3 }
+  ];
+  // R3 · A/B test
+  const abTest = { name: 'Product page test · 14 Dec – 28 Dec', metric: 'Purchase conversion',
+    variants: [
+      { id: 'A', name: 'A · Control (current page)', visitors: 6200, orders: 112 },
+      { id: 'B', name: 'B · Reviews + “cancel anytime” above the fold', visitors: 6150, orders: 151 },
+      { id: 'C', name: 'C · Bright red “BUY NOW” button', visitors: 6180, orders: 118 }
+    ],
+    sig: { B: 0.98, C: 0.31 } };
+  // R3 · Attribution
+  const attribution = [
+    { ch: 'Search ads', last: 212, first: 98, linear: 168 },
+    { ch: 'Paid social', last: 64, first: 188, linear: 121 },
+    { ch: 'Creators', last: 31, first: 142, linear: 88 },
+    { ch: 'Organic search', last: 158, first: 120, linear: 151 },
+    { ch: 'Email & WhatsApp', last: 141, first: 12, linear: 78 },
+    { ch: 'Direct', last: 94, first: 40, linear: 94 }
+  ];
+  const attrModels = [
+    { id: 'am_last', text: 'Last-click: credit only the final touch', good: 0.3 },
+    { id: 'am_first', text: 'First-click: credit only the first touch', good: 0.3 },
+    { id: 'am_lin', text: 'Linear / data-driven: share credit across the journey', good: 1 }
+  ];
+  // R4 · Online reputation
+  const review = { who: 'Karthik S.', stars: 1, where: 'Google reviews', text: 'Ordered for my dad’s birthday. Arrived 6 days late, box was crushed and nobody replied to my 2 emails. Never again.', likes: 23 };
+  const reviewReplies = [
+    { id: 'rv1', text: 'Delete-request it as “fake” and say nothing', good: 0, tone: 'Ignore' },
+    { id: 'rv2', text: '“Hi Karthik, we’re really sorry. That’s not the experience we want. We’ve refunded your order and sent a fresh box; Meera from our team will call you today.”', good: 1, tone: 'Own it & fix it' },
+    { id: 'rv3', text: '“Our records show the courier delayed it. Please check your facts before posting.”', good: 0.05, tone: 'Defensive' },
+    { id: 'rv4', text: 'Ask 20 friends to post 5-star reviews to push it down', good: -1, tone: 'Fake reviews' }
+  ];
+  const reviewStats = { rating: 4.1, count: 412, dist: [268, 71, 24, 17, 32], unanswered: 38, avgReplyHrs: 71 };
+  // R4 · Customer lifetime value
+  const cohort = { start: 1200, months: [1200, 936, 806, 717, 652, 600, 558], price: 799, margin: 0.55, cac: 1450 };
+  const retentionLevers = [
+    { id: 'rl1', text: 'Onboarding emails + brew-guide series in the first 30 days', good: 1, repeat: 1.07 },
+    { id: 'rl2', text: 'Loyalty points: every 6th bag free', good: 0.8, repeat: 1.05 },
+    { id: 'rl3', text: 'WhatsApp “your coffee ships tomorrow, skip?” reminders', good: 0.9, repeat: 1.06 },
+    { id: 'rl4', text: 'Make cancelling harder (call-only, 3 retention screens)', good: -1, repeat: 1.01 },
+    { id: 'rl5', text: 'Spend it all on new-customer ads instead', good: 0.1, repeat: 1 }
+  ];
+
+  return { portfolio, growthMoves, sevenPs, mixIssues, mixFixes, linkTactics, backlinks, vitals, speedFixes, abTest, attribution, attrModels, review, reviewReplies, reviewStats, cohort, retentionLevers,
+    company, cities, cityBlurb, segments, segKeys, cityMix, channels, channelBounce, rates,
     socialBroadMix, creators, keywords, pageTypes, seoIssues, devHours, anatomy, positioning,
     siteFixesR1, adReport, blackHat, rivals, personaOptions, touchpoints, stages, pillars, socialPosts, pillarValue,
     emailReport, emailLists, emailSubjects, emailTimes, emailOffers, geoTactics, ethics, memoOptions, northStars, benchmarks };

@@ -133,7 +133,7 @@ window.MP = window.MP || {};
         <div class="chat-head"><span class="sim">Simulation chat ›</span> Company chat <span style="color:var(--line-2)">|</span> <span class="hash">#</span> ${chanName}</div>
         <div class="chat" id="chat">${msgs.map(msgHtml).join('')}${S._typing ? `<div class="msg">${avatar(C.people[S._typing])}<div><div class="who">${C.people[S._typing].name}</div><div class="bubble typing"><i></i><i></i><i></i></div></div></div>` : ''}</div>
         <div class="reply-bar">${pend ? `<small>Respond to ${C.people[pend.from].name}</small><button class="btn dark" onclick="MP.app.reply()">💬 ${pend.reply}</button>` :
-          (S.round <= NR ? (allDone ? `<small>All four tasks are done. Run the month to see how the market responds.</small><button class="btn primary" onclick="MP.app.runMonth()">▶ Run ${C.monthsLong[r]}</button>` : `<small>${next ? 'Next up: Task ' + taskNum(next) + ' from ' + C.people[next.who].name.split(' ')[0] : ''}</small><button class="btn primary" onclick="MP.app.openTask('${(next || ts[0]).id}')">Start Task ${taskNum(next || ts[0])} →</button>`) :
+          (S.round <= NR ? (allDone ? `<small>All tasks are done. Run the month to see how the market responds.</small><button class="btn primary" onclick="MP.app.runMonth()">▶ Run ${C.monthsLong[r]}</button>` : `<small>${next ? 'Next up: Task ' + taskNum(next) + ' from ' + C.people[next.who].name.split(' ')[0] : ''}</small><button class="btn primary" onclick="MP.app.openTask('${(next || ts[0]).id}')">Start Task ${taskNum(next || ts[0])} →</button>`) :
           `<small>Simulation complete.</small><button class="btn primary" onclick="MP.app.go('results')">View final debrief</button>`)}</div>
       </section>
       <aside class="col col-right">
@@ -250,9 +250,11 @@ window.MP = window.MP || {};
       t21: ['kabir', 'Keyword map received. I’ll get the content team writing.'], t22: ['dev', 'Sprint planned. Starting with the critical ones.'], t23: ['farah', 'Love it. Scheduling the post now.'],
       t31: ['meera', 'Budget plan received. I’ll release the funds once the campaign is set up.'], t32: ['farah', 'Campaign is configured in Adwise. Ready to launch.'], t33: ['meera', 'Numbers check out. Thanks for doing the math!'],
       t14: ['farah', 'Persona card received! Pinning it above my desk. 📌'], t24: ['dev', 'Much better than “Home | Product 1”. Publishing it now.'], t34: ['kabir', 'Great analysis. Pillars locked in for January.'],
-      t41: ['farah', 'Email scheduled. Fingers crossed for the open rate! 🤞'], t42: ['dev', 'On it. I’ll start with the tactics you picked.'], t43: ['ananya', 'Thank you. These calls define what kind of company we are.'], t44: ['ananya', 'Memo received. I’ll take it to the board.'] }[t.id];
+      t41: ['farah', 'Email scheduled. Fingers crossed for the open rate! 🤞'], t42: ['dev', 'On it. I’ll start with the tactics you picked.'], t43: ['ananya', 'Thank you. These calls define what kind of company we are.'], t44: ['ananya', 'Memo received. I’ll take it to the board.'],
+      t15: ['ananya', 'Clear thinking. That’s the story I’ll tell investors.'], t16: ['meera', 'Funding approved for those two fixes. 💸'], t25: ['kabir', 'Good. Earned links take time, but they last.'], t26: ['dev', 'Speed fixes are in my sprint. ⚡'],
+      t35: ['farah', 'Okay okay, the data wins. 😅 Shipping your pick.'], t36: ['meera', 'That changes how I’ll read the budget report. Thanks.'], t45: ['meera', 'Reply posted. Let’s see how people react.'], t46: ['kabir', 'Now we know what a subscriber is worth. Great work.'] }[t.id];
     const all = tasksFor(t.round).every(x => S.done[x.id]);
-    enqueue('general', [{ from: ack[0], text: '<p>' + ack[1] + '</p>' }].concat(all ? [{ from: 'kabir', text: `<p>That’s all four tasks for ${C.monthsLong[t.round]}. 🎉 Run the month when you’re ready and we’ll see how the market responds.</p>` }] : nextBrief(t.round)));
+    enqueue('general', [{ from: ack[0], text: '<p>' + ack[1] + '</p>' }].concat(all ? [{ from: 'kabir', text: `<p>That’s every task for ${C.monthsLong[t.round]}. 🎉 Run the month when you’re ready and we’ll see how the market responds.</p>` }] : nextBrief(t.round)));
     render();
   }
 
@@ -443,7 +445,7 @@ window.MP = window.MP || {};
     return `<div class="msg">${avatar(C.people.ananya)}<div><div class="who">${C.people.ananya.name}<small>pinned</small></div><div class="bubble">
       <p><b>How MarketPulse works</b></p>
       <p>• You play a new marketing associate at <b>${D.company.name}</b> for four months (Nov → Feb).<br>
-      • Each month is a <b>round</b> with 4 tasks. Colleagues brief you on each task here in the chat. Tasks combine <b>data-reading questions</b> (answer from the tools) and <b>decisions</b> (they change the market).<br>
+      • Each month is a <b>round</b> with 6 tasks. Colleagues brief you on each task here in the chat. Tasks combine <b>data-reading questions</b> (answer from the tools) and <b>decisions</b> (they change the market).<br>
       • When all tasks are done, <b>run the month</b>. A market model of five customer segments and five cities responds to your choices.<br>
       • Each round is scored: <b>45% decisions</b>, <b>30% data reading</b>, <b>25% business outcome</b> (contribution & ROAS).<br>
       • Graded assignments are built in: the <b>customer journey map</b> (1.3), <b>persona</b> (1.4), <b>ad metrics</b> (3.3) and a <b>board memo</b> (4.4).<br>
@@ -485,21 +487,21 @@ window.MP = window.MP || {};
 
   // ---------- landing ----------
   function landing() {
-    const wk = [['Marketing foundations', 'STP, 4P/7P, value creation', 'Round 1: segment economics, positioning choice'],
+    const wk = [['Marketing foundations', 'STP, 4P/7P, BCG & Ansoff, value creation', 'Segment economics, positioning, BCG/Ansoff growth move, 7Ps audit'],
       ['Attention economy', 'What is digital marketing; attention vs intent', 'Creator & paid social trade-offs'],
       ['Funnels & journeys', 'TOFU/MOFU/BOFU, AIDA, ZMOT/FMOT/SMOT/TMOT, PESO', 'Leaky-funnel diagnosis, journey map (Assignment 1), site fixes'],
       ['Personas', 'Buyer vs digital consumer persona', 'Persona builder (Assignment 2)'],
-      ['SEO', 'Crawling, indexing, ranking; on/off-page; white vs black hat', 'SiteDoctor sprint, PageCraft on-page copy, RankRocket offer'],
+      ['SEO', 'Crawling, indexing, ranking; on/off-page; white vs black hat', 'SiteDoctor sprint, PageCraft on-page copy, LinkScope link building, SpeedLab Core Web Vitals'],
       ['Keywords & content', 'Volume, KD, CPC, intent, long-tail, gap/overlap; anatomy of content', 'Searchly keyword map, Socialite post builder'],
-      ['SEM, social & analytics', 'CTR, CPC, CPM, ROAS; engagement and content pillars', 'Adwise campaign, ad math (Assignment 3), Socialite Insights'],
-      ['Email, GEO & privacy', 'Email marketing, generative engine optimization, DPDP, ASCI, dark patterns', 'Mailbird campaign, Askly AI tactics, ethics calls, board memo']];
+      ['SEM, social & analytics', 'CTR, CPC, CPM, ROAS; engagement and content pillars', 'Adwise campaign, ad math (Assignment 3), Socialite Insights, A/B test, attribution'],
+      ['Email, GEO & privacy', 'Email marketing, generative engine optimization, DPDP, ASCI, dark patterns', 'Mailbird campaign, Askly AI, ethics calls, review response, CLV, board memo']];
     return `<div class="landing">
       <div class="hero">
         <div>
           <span class="eyebrow">● Digital Marketing & Social Media Engagement · SMCC2141</span>
           <h1>Run the growth team of a coffee brand for four months.</h1>
           <p>MarketPulse is a high-fidelity marketing simulation. Diagnose a leaky funnel, win search, build content and spend real (simulated) rupees across PESO channels, all against a living market of five customer segments in five cities.</p>
-          <div style="display:flex;gap:16px;margin-top:18px;color:var(--ink-2);font-size:13px;flex-wrap:wrap"><span>⏱ 2–3 hours</span><span>🧭 4 rounds · 16 story tasks</span><span>📝 4 graded assignments</span><span>🛠 14 mock services</span><span>📊 Instant, explained feedback</span></div>
+          <div style="display:flex;gap:16px;margin-top:18px;color:var(--ink-2);font-size:13px;flex-wrap:wrap"><span>⏱ 3–4 hours</span><span>🧭 4 rounds · 24 story tasks</span><span>📝 4 graded assignments</span><span>🛠 20 mock services</span><span>📊 Instant, explained feedback</span></div>
         </div>
         <div class="hero-card">
           <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><div class="logo-mark" style="width:44px;height:44px;font-size:22px">☕</div><div><b>${D.company.name}</b><div style="font-size:12px;color:var(--ink-3)">${D.company.tagline}</div></div></div>

@@ -1,0 +1,274 @@
+/* MarketPulse — scenario data for "Monsoon Bean Co."
+   All companies, people, cities and tools are fictional. */
+window.MP = window.MP || {};
+
+MP.DATA = (function () {
+  const company = {
+    name: 'Monsoon Bean Co.',
+    site: 'shop.monsoonbean.in',
+    tagline: 'Fresh-roasted South Indian coffee, delivered.',
+    founded: 2023,
+    margin: 0.55,
+    domainAuthority: 22,
+    products: [
+      { name: 'Monthly Filter Coffee Subscription', price: 799, note: '2 × 250 g, roasted < 7 days ago' },
+      { name: 'Single-origin bag (250 g)', price: 449, note: 'Chikmagalur, Coorg, Araku' },
+      { name: 'Festive Gift Box', price: 1499, note: 'Brass filter + 2 blends' },
+      { name: 'Café / Office Bulk (5 kg)', price: 6500, note: 'B2B, monthly invoice' }
+    ]
+  };
+
+  const cities = ['Techbay', 'Marinapur', 'Old Kesarpur', 'Hillcrest', 'Deccanpur'];
+  const cityBlurb = {
+    Techbay: 'Tech-park city. Young professionals, long commutes.',
+    Marinapur: 'Coastal metro with 3 large university campuses.',
+    'Old Kesarpur': 'Traditional old city. Strong filter-coffee culture.',
+    Hillcrest: 'Affluent suburb. Villas, gifting, weekend hosts.',
+    Deccanpur: 'Fast-growing tier-2 city. Price-aware, mobile-first.'
+  };
+
+  // Segments = the hidden market. Funnel step rates are the baseline (no site fixes).
+  const segments = {
+    pro: {
+      key: 'pro', name: 'Hustling Professionals', short: 'Professionals', age: '25–34',
+      persona: { name: 'Riya Nair', age: 27, role: 'Product analyst, Techbay',
+        quote: '“I want café-quality coffee before my 10 AM stand-up, without the café queue.”',
+        goals: ['Save time on weekday mornings', 'Good coffee without a machine', 'Subscriptions she can pause'],
+        pains: ['Instant coffee tastes flat', 'Café runs cost ₹250/day', 'Hates long checkouts'],
+        channels: ['Instagram Reels', 'LinkedIn', 'Google search', 'UPI apps'],
+        motivators: 'Ease, speed, trust (reviews)' },
+      aov: 820, funnel: [0.36, 0.18, 0.52, 0.26], bounce: 0.50, mobile: 0.78, repeat: 0.22,
+      size: 210000
+    },
+    student: {
+      key: 'student', name: 'College Students', short: 'Students', age: '18–24',
+      persona: { name: 'Arjun Shetty', age: 20, role: 'B.Com student, Marinapur',
+        quote: '“Bro, ₹799 a month? My canteen coffee is ₹15.”',
+        goals: ['Stay awake for exams', 'Things to share with friends', 'Freebies'],
+        pains: ['Tight monthly budget', 'No kitchen in hostel', 'Short attention span'],
+        channels: ['Instagram Reels', 'YouTube Shorts', 'Creators'],
+        motivators: 'Price, fun, trends' },
+      aov: 420, funnel: [0.22, 0.10, 0.40, 0.16], bounce: 0.78, mobile: 0.94, repeat: 0.05,
+      size: 540000
+    },
+    brewer: {
+      key: 'brewer', name: 'Home-Brew Enthusiasts', short: 'Home-brewers', age: '30–44',
+      persona: { name: 'Hari Krishnan', age: 38, role: 'Architect, Old Kesarpur',
+        quote: '“Tell me the origin, roast date and decoction ratio — then we can talk.”',
+        goals: ['Perfect decoction every morning', 'Try new origins', 'Learn brewing'],
+        pains: ['Stale supermarket coffee', 'Unclear roast dates', 'Generic brands'],
+        channels: ['Google search', 'YouTube long-form', 'Blogs & forums'],
+        motivators: 'Quality, expertise, freshness' },
+      aov: 1150, funnel: [0.50, 0.24, 0.58, 0.34], bounce: 0.38, mobile: 0.55, repeat: 0.30,
+      size: 95000
+    },
+    gifter: {
+      key: 'gifter', name: 'Festive Gifters', short: 'Gifters', age: '45+',
+      persona: { name: 'Gita Menon', age: 46, role: 'School principal, Hillcrest',
+        quote: '“Diwali is in three weeks and I need 12 gifts that look thoughtful.”',
+        goals: ['Thoughtful, premium-looking gifts', 'On-time delivery', 'Easy bulk ordering'],
+        pains: ['Unsure about online payment', 'Late deliveries', 'Generic hampers'],
+        channels: ['Facebook', 'WhatsApp', 'Google search'],
+        motivators: 'Trust, presentation, delivery promise' },
+      aov: 1499, funnel: [0.35, 0.18, 0.50, 0.26], bounce: 0.48, mobile: 0.70, repeat: 0.10,
+      size: 160000
+    },
+    cafe: {
+      key: 'cafe', name: 'Café & Office Buyers (B2B)', short: 'B2B buyers', age: '30–50',
+      persona: { name: 'Thomas Mathew', age: 41, role: 'Owns 2 cafés in Techbay',
+        quote: '“I need consistent beans every month and an invoice my accountant accepts.”',
+        goals: ['Consistent supply', 'Credit terms & GST invoice', 'Good margins per cup'],
+        pains: ['Supplier inconsistency', 'Minimum order rules', 'Slow quotes'],
+        channels: ['LinkedIn', 'Google search', 'Email'],
+        motivators: 'Reliability, price per kg, service' },
+      aov: 6500, funnel: [0.50, 0.15, 0.45, 0.35], bounce: 0.42, mobile: 0.40, repeat: 0.50,
+      size: 6000
+    }
+  };
+  const segKeys = ['pro', 'student', 'brewer', 'gifter', 'cafe'];
+
+  // Where each segment lives (share of its sessions by city)
+  const cityMix = {
+    pro:     { Techbay: 0.45, Marinapur: 0.15, 'Old Kesarpur': 0.08, Hillcrest: 0.22, Deccanpur: 0.10 },
+    student: { Techbay: 0.10, Marinapur: 0.56, 'Old Kesarpur': 0.07, Hillcrest: 0.05, Deccanpur: 0.22 },
+    brewer:  { Techbay: 0.20, Marinapur: 0.12, 'Old Kesarpur': 0.30, Hillcrest: 0.25, Deccanpur: 0.13 },
+    gifter:  { Techbay: 0.12, Marinapur: 0.14, 'Old Kesarpur': 0.34, Hillcrest: 0.28, Deccanpur: 0.12 },
+    cafe:    { Techbay: 0.35, Marinapur: 0.20, 'Old Kesarpur': 0.15, Hillcrest: 0.15, Deccanpur: 0.15 }
+  };
+
+  const channels = ['Organic search', 'Paid search', 'Paid social', 'Creators', 'Email & WhatsApp', 'Direct', 'Referral'];
+  // Bounce modifier by traffic channel (added to segment base)
+  const channelBounce = { 'Organic search': -0.05, 'Paid search': -0.02, 'Paid social': 0.05, Creators: 0.07,
+    'Email & WhatsApp': -0.14, Direct: -0.10, Referral: -0.06 };
+
+  // Sessions per ₹1,000 when the whole ₹1,000 reaches that segment
+  const rates = {
+    'Paid social': { pro: 115, student: 230, brewer: 70, gifter: 75, cafe: 18 },
+    Creators:      { pro: 120, student: 270, brewer: 105, gifter: 85, cafe: 15 }
+  };
+  // Who sees broad (untargeted) paid social
+  const socialBroadMix = { pro: 0.32, student: 0.52, brewer: 0.07, gifter: 0.07, cafe: 0.02 };
+
+  const creators = {
+    campus:  { key: 'campus', name: '@campusfoodie', followers: '1.2M', type: 'College food & hacks creator',
+      mix: { pro: 0.12, student: 0.82, brewer: 0.02, gifter: 0.02, cafe: 0.02 }, note: 'Huge reach, very young audience.' },
+    barista: { key: 'barista', name: 'Brew with Anand', followers: '240K', type: 'YouTube home-barista educator',
+      mix: { pro: 0.30, student: 0.06, brewer: 0.58, gifter: 0.04, cafe: 0.02 }, note: 'Long-form reviews, very trusted by enthusiasts.' },
+    desk:    { key: 'desk', name: '@9to5withneha', followers: '410K', type: 'Workplace productivity creator',
+      mix: { pro: 0.74, student: 0.10, brewer: 0.08, gifter: 0.03, cafe: 0.05 }, note: 'Morning-routine and WFH content.' },
+    festive: { key: 'festive', name: '@homewithlata', followers: '520K', type: 'Home décor & festive lifestyle',
+      mix: { pro: 0.12, student: 0.03, brewer: 0.10, gifter: 0.73, cafe: 0.02 }, note: 'Diwali hampers, hosting ideas.' }
+  };
+
+  // ---------- Keyword universe (Searchly) ----------
+  // segMix = who searches it; you/comp = current rank of you vs competitor Brewhaus (0 = not in top 100)
+  const keywords = [
+    { id: 'k1', kw: 'coffee', vol: 368000, kd: 94, cpc: 38, intent: 'Informational', type: 'Head', trend: 'flat', you: 0, comp: 0,
+      seg: { student: 0.5, pro: 0.25, brewer: 0.1, gifter: 0.1, cafe: 0.05 }, rel: 0.2 },
+    { id: 'k2', kw: 'filter coffee powder online', vol: 9900, kd: 41, cpc: 22, intent: 'Transactional', type: 'Short-tail', trend: 'up', you: 0, comp: 4,
+      seg: { pro: 0.45, brewer: 0.25, gifter: 0.2, student: 0.05, cafe: 0.05 }, rel: 1 },
+    { id: 'k3', kw: 'how to make filter coffee at home', vol: 27100, kd: 33, cpc: 6, intent: 'Informational', type: 'Long-tail', trend: 'flat', you: 0, comp: 7,
+      seg: { pro: 0.4, brewer: 0.35, student: 0.15, gifter: 0.1 }, rel: 0.9 },
+    { id: 'k4', kw: 'best coffee subscription india', vol: 4400, kd: 36, cpc: 31, intent: 'Commercial', type: 'Long-tail', trend: 'up', you: 18, comp: 3,
+      seg: { pro: 0.6, brewer: 0.25, gifter: 0.1, cafe: 0.05 }, rel: 1 },
+    { id: 'k5', kw: 'buy arabica coffee beans online', vol: 6600, kd: 44, cpc: 27, intent: 'Transactional', type: 'Long-tail', trend: 'flat', you: 0, comp: 6,
+      seg: { brewer: 0.6, pro: 0.25, cafe: 0.1, gifter: 0.05 }, rel: 0.9 },
+    { id: 'k6', kw: 'coffee gift hamper diwali', vol: 12100, kd: 39, cpc: 34, intent: 'Transactional', type: 'Long-tail', trend: 'seasonal ↑ Oct–Nov', you: 0, comp: 9,
+      seg: { gifter: 0.75, pro: 0.15, brewer: 0.1 }, rel: 0.85 },
+    { id: 'k7', kw: 'bulk coffee beans for cafe', vol: 1900, kd: 28, cpc: 45, intent: 'Transactional', type: 'Long-tail', trend: 'flat', you: 0, comp: 0,
+      seg: { cafe: 0.85, brewer: 0.15 }, rel: 0.8 },
+    { id: 'k8', kw: 'nescafe classic price', vol: 22200, kd: 71, cpc: 9, intent: 'Navigational', type: 'Branded (competitor)', trend: 'flat', you: 0, comp: 0,
+      seg: { student: 0.55, pro: 0.25, gifter: 0.2 }, rel: 0.1 },
+    { id: 'k9', kw: 'coffee memes', vol: 14800, kd: 22, cpc: 1, intent: 'Informational', type: 'Short-tail', trend: 'flat', you: 0, comp: 0,
+      seg: { student: 0.9, pro: 0.1 }, rel: 0.05 },
+    { id: 'k10', kw: 'french press vs filter coffee', vol: 3600, kd: 24, cpc: 8, intent: 'Commercial', type: 'Long-tail', trend: 'flat', you: 0, comp: 11,
+      seg: { brewer: 0.6, pro: 0.35, student: 0.05 }, rel: 0.8 },
+    { id: 'k11', kw: 'is instant coffee bad for health', vol: 8100, kd: 52, cpc: 4, intent: 'Informational', type: 'Long-tail', trend: 'flat', you: 0, comp: 0,
+      seg: { pro: 0.3, student: 0.3, gifter: 0.3, brewer: 0.1 }, rel: 0.35 },
+    { id: 'k12', kw: 'south indian filter coffee decoction ratio', vol: 2900, kd: 18, cpc: 5, intent: 'Informational', type: 'Long-tail', trend: 'flat', you: 0, comp: 0,
+      seg: { brewer: 0.7, pro: 0.25, gifter: 0.05 }, rel: 0.9 },
+    { id: 'k13', kw: 'coffee subscription for office', vol: 880, kd: 21, cpc: 52, intent: 'Commercial', type: 'Long-tail', trend: 'up', you: 0, comp: 5,
+      seg: { cafe: 0.6, pro: 0.4 }, rel: 0.85 },
+    { id: 'k14', kw: 'cheap coffee', vol: 5400, kd: 35, cpc: 11, intent: 'Transactional', type: 'Short-tail', trend: 'flat', you: 0, comp: 0,
+      seg: { student: 0.85, pro: 0.1, gifter: 0.05 }, rel: 0.25 },
+    { id: 'k15', kw: 'monsoon bean coffee', vol: 1300, kd: 5, cpc: 4, intent: 'Navigational', type: 'Branded (own)', trend: 'up', you: 1, comp: 0,
+      seg: { pro: 0.4, brewer: 0.3, gifter: 0.2, student: 0.05, cafe: 0.05 }, rel: 1 },
+    { id: 'k16', kw: 'chikmagalur coffee beans', vol: 5900, kd: 38, cpc: 19, intent: 'Commercial', type: 'Short-tail', trend: 'flat', you: 0, comp: 8,
+      seg: { brewer: 0.55, gifter: 0.25, pro: 0.2 }, rel: 0.9 }
+  ];
+  const pageTypes = {
+    blog: { label: 'Blog guide (TOFU)', stage: 'TOFU', intent: 'Informational' },
+    compare: { label: 'Comparison page (MOFU)', stage: 'MOFU', intent: 'Commercial' },
+    product: { label: 'Product / landing page (BOFU)', stage: 'BOFU', intent: 'Transactional' }
+  };
+
+  // ---------- SEO audit (SiteDoctor) ----------
+  const seoIssues = [
+    { id: 's1', title: 'robots.txt disallows /blog/', area: 'Crawling', sev: 'Critical', hrs: 1,
+      detail: 'Line 4 of robots.txt: "Disallow: /blog/". Googlebot cannot crawl any blog post, so no blog page can rank.', value: 10 },
+    { id: 's2', title: 'Product pages carry a "noindex" tag', area: 'Indexing', sev: 'Critical', hrs: 1,
+      detail: 'Search Console: 38 product URLs "Excluded by ‘noindex’ tag" since the site migration in August.', value: 10 },
+    { id: 's3', title: 'Mobile LCP 5.8 s (hero image 3.4 MB)', area: 'Page speed', sev: 'High', hrs: 6,
+      detail: 'The homepage hero is an uncompressed 4000 px PNG. Mobile Largest Contentful Paint is 5.8 s (good is under 2.5 s).', value: 7 },
+    { id: 's4', title: 'Promo banner shifts layout (CLS 0.32)', area: 'Page speed', sev: 'Medium', hrs: 4,
+      detail: 'A top banner loads late and pushes content down. Cumulative Layout Shift is 0.32 (good is under 0.1).', value: 4 },
+    { id: 's5', title: 'Full-screen popup on mobile entry', area: 'Mobile UX', sev: 'High', hrs: 2,
+      detail: 'A newsletter popup covers the whole screen on arrival: an intrusive interstitial under Google’s mobile guidelines.', value: 6 },
+    { id: 's6', title: 'Duplicate product URLs without canonical tags', area: 'Indexing', sev: 'Medium', hrs: 3,
+      detail: '/coffee?grind=fine and /coffee?grind=coarse are indexed as separate pages and split ranking signals.', value: 4 },
+    { id: 's7', title: 'Missing title tags, auto-generated meta descriptions', area: 'On-page', sev: 'High', hrs: 4,
+      detail: '61% of pages use "Monsoon Bean | Home" as the title. Meta descriptions are auto-generated from the footer.', value: 6 },
+    { id: 's8', title: '212 images missing ALT text', area: 'On-page', sev: 'Low', hrs: 3,
+      detail: 'Product and blog images have no ALT attribute. This hurts image search and accessibility.', value: 2.5 },
+    { id: 's9', title: 'No Product / Review structured data', area: 'On-page', sev: 'Medium', hrs: 6,
+      detail: 'No schema markup, so review stars and price cannot appear as rich snippets in the SERP.', value: 4.5 },
+    { id: 's10', title: 'Tap targets 32 px, body font 12 px on mobile', area: 'Mobile UX', sev: 'Medium', hrs: 5,
+      detail: 'Buttons are below the 48 × 48 px guideline and text is hard to read on phones.', value: 3.5 },
+    { id: 's11', title: 'Thin blog content (avg. 160 words)', area: 'Content', sev: 'Medium', hrs: 16,
+      detail: 'Fourteen blog posts are under 200 words, with no expertise signals (E-E-A-T). They need a full rewrite.', value: 5 },
+    { id: 's12', title: 'Product pages are 6 clicks from the homepage', area: 'Crawling', sev: 'Medium', hrs: 4,
+      detail: 'Weak internal linking. Crawlers and users struggle to reach product pages, so link equity is diluted.', value: 4 }
+  ];
+  const devHours = 40;
+
+  // ---------- Content anatomy (Socialite) ----------
+  const anatomy = {
+    hook: [
+      { id: 'h1', text: 'POV: it’s 9:47 AM and your stand-up is in 13 minutes ☕', fit: { pro: 1, student: 0.5, brewer: 0.3, gifter: 0.1, cafe: 0.3 }, q: 1 },
+      { id: 'h2', text: 'Our coffee is made from 100% arabica beans.', fit: { pro: 0.2, student: 0.1, brewer: 0.4, gifter: 0.2, cafe: 0.3 }, q: 0.2 },
+      { id: 'h3', text: 'Rate my ₹15 hostel coffee hack 😂', fit: { pro: 0.2, student: 1, brewer: 0, gifter: 0, cafe: 0 }, q: 0.8 },
+      { id: 'h4', text: 'Your decoction is bitter for one reason (and it’s not the coffee)', fit: { pro: 0.6, student: 0.2, brewer: 1, gifter: 0.3, cafe: 0.5 }, q: 1 },
+      { id: 'h5', text: 'The Diwali gift nobody will re-gift 🪔', fit: { pro: 0.3, student: 0.1, brewer: 0.3, gifter: 1, cafe: 0.1 }, q: 0.9 }
+    ],
+    teaser: [
+      { id: 't1', text: 'Here’s how 2,000 Techbay professionals skip the café queue…', fit: { pro: 1, student: 0.3, brewer: 0.3, gifter: 0.2, cafe: 0.5 }, q: 1 },
+      { id: 't2', text: 'Wait for the pour at the end 👀', fit: { pro: 0.7, student: 0.7, brewer: 0.7, gifter: 0.7, cafe: 0.5 }, q: 0.8 },
+      { id: 't3', text: 'But first, a little about our company history.', fit: { pro: 0.1, student: 0.1, brewer: 0.2, gifter: 0.3, cafe: 0.2 }, q: 0.1 },
+      { id: 't4', text: 'Ratio, grind, water temperature: we tested 40 combinations.', fit: { pro: 0.5, student: 0.1, brewer: 1, gifter: 0.2, cafe: 0.6 }, q: 0.9 }
+    ],
+    substance: [
+      { id: 'b1', text: 'Show & tell: a 3-minute brew with the starter kit, plus “4.7★ from 1,200 reviews” on screen', fit: { pro: 1, student: 0.4, brewer: 0.6, gifter: 0.7, cafe: 0.5 }, q: 1 },
+      { id: 'b2', text: 'Text list of all 14 origins, altitudes and processing methods', fit: { pro: 0.2, student: 0, brewer: 0.7, gifter: 0.2, cafe: 0.4 }, q: 0.4 },
+      { id: 'b3', text: 'Meme montage on trending audio, product appears at 0:12', fit: { pro: 0.3, student: 1, brewer: 0.1, gifter: 0.1, cafe: 0 }, q: 0.6 },
+      { id: 'b4', text: 'Storytelling: a Coorg estate farmer’s morning, from harvest to your cup', fit: { pro: 0.5, student: 0.2, brewer: 0.8, gifter: 1, cafe: 0.4 }, q: 0.9 }
+    ],
+    wrap: [
+      { id: 'w1', text: 'Monsoon Bean: café coffee, home kitchen.', fit: { pro: 1, student: 0.5, brewer: 0.7, gifter: 0.6, cafe: 0.5 }, q: 1 },
+      { id: 'w2', text: 'Thanks for watching!', fit: { pro: 0.2, student: 0.2, brewer: 0.2, gifter: 0.2, cafe: 0.2 }, q: 0.1 },
+      { id: 'w3', text: 'Every morning deserves a first sip like this.', fit: { pro: 0.8, student: 0.4, brewer: 0.7, gifter: 0.9, cafe: 0.3 }, q: 0.9 }
+    ],
+    cta: [
+      { id: 'c1', text: 'Start your first box at ₹399. Cancel anytime.', stage: 'BOFU', fit: { pro: 1, student: 0.4, brewer: 0.7, gifter: 0.5, cafe: 0.4 }, q: 1 },
+      { id: 'c2', text: 'Follow for more coffee content', stage: 'TOFU', fit: { pro: 0.4, student: 0.6, brewer: 0.4, gifter: 0.4, cafe: 0.2 }, q: 0.5 },
+      { id: 'c3', text: 'BUY NOW!!! Offer ends in 10:00 (timer resets on refresh)', stage: 'BOFU', fit: { pro: 0.1, student: 0.3, brewer: 0, gifter: 0.1, cafe: 0 }, q: 0, dark: true },
+      { id: 'c4', text: 'Take the 30-sec quiz to find your perfect roast', stage: 'MOFU', fit: { pro: 0.8, student: 0.5, brewer: 0.9, gifter: 0.7, cafe: 0.5 }, q: 0.9 },
+      { id: 'c5', text: 'Order gift boxes by 28 Oct for guaranteed Diwali delivery', stage: 'BOFU', fit: { pro: 0.3, student: 0, brewer: 0.2, gifter: 1, cafe: 0.1 }, q: 1 }
+    ],
+    formats: ['Reel (vertical video)', 'Carousel', 'Static image', 'Story']
+  };
+
+  const positioning = [
+    { id: 'p1', text: 'Café-quality filter coffee at home in 3 minutes: fresh-roasted and delivered every month.',
+      fit: { pro: 1.12, brewer: 1.06, gifter: 1.0, student: 0.9, cafe: 1.0 }, aovMul: 1, label: 'Convenience + quality' },
+    { id: 'p2', text: 'India’s cheapest coffee: 50% off, always.',
+      fit: { pro: 0.95, brewer: 0.8, gifter: 0.75, student: 1.35, cafe: 0.9 }, aovMul: 0.62, label: 'Price leader (permanent discount)' },
+    { id: 'p3', text: 'Luxury estate reserves for the true connoisseur.',
+      fit: { pro: 0.9, brewer: 1.15, gifter: 1.15, student: 0.6, cafe: 0.85 }, aovMul: 1.08, label: 'Premium / connoisseur' },
+    { id: 'p4', text: 'Coffee for everyone, everywhere.',
+      fit: { pro: 0.95, brewer: 0.92, gifter: 0.95, student: 1.0, cafe: 0.92 }, aovMul: 1, label: 'Generic / mass' }
+  ];
+
+  const siteFixesR1 = [
+    { id: 'f1', title: 'Add UPI & Cash-on-Delivery at checkout', stage: 'BOFU · FMOT', detail: 'Payment step only accepts cards today.' },
+    { id: 'f2', title: 'Show ratings & photo reviews on product pages', stage: 'MOFU · ZMOT', detail: '1,200 reviews are collected by email but never displayed.' },
+    { id: 'f3', title: 'Launch a “Brew guides” blog section', stage: 'TOFU · Stimulus', detail: 'Educational content to attract new searchers.' },
+    { id: 'f4', title: 'Referral program: “Give a box, get a box”', stage: 'Advocacy · TMOT', detail: 'Turns happy customers into word-of-mouth.' },
+    { id: 'f5', title: 'Full-screen exit popup: 20% off', stage: 'BOFU', detail: 'Shows on every page when the visitor tries to leave.' }
+  ];
+
+  // Static ad report used for the metrics exercise (Assignment 3 style)
+  const adReport = [
+    { name: 'Search · "coffee" (broad match)', impr: 420000, clicks: 3780, cost: 143640, conv: 19, rev: 9120 },
+    { name: 'Search · "filter coffee powder online"', impr: 38000, clicks: 1710, cost: 37620, conv: 41, rev: 61500 },
+    { name: 'Paid social · Reels, broad 18–35', impr: 1250000, clicks: 11250, cost: 140000, conv: 38, rev: 15960 }
+  ];
+
+  const blackHat = {
+    from: 'RankRocket SEO Services', subject: '🚀 Page 1 on Google in 7 days, GUARANTEED',
+    body: 'We’ll build 500 high-DA backlinks from our private blog network and add 300 hidden keywords to your footer. Only ₹15,000. 100% safe!!'
+  };
+
+  const rivals = [
+    { name: 'Team Arabica', base: [64, 69, 72] },
+    { name: 'Decoction Squad', base: [58, 66, 75] },
+    { name: 'Funnel Vision', base: [71, 70, 68] },
+    { name: 'The ZMOTivators', base: [55, 61, 70] },
+    { name: 'Crawl Stars', base: [62, 73, 66] },
+    { name: 'Bounce Busters', base: [49, 57, 63] },
+    { name: 'PESO Pesos', base: [60, 59, 61] }
+  ];
+
+  return { company, cities, cityBlurb, segments, segKeys, cityMix, channels, channelBounce, rates,
+    socialBroadMix, creators, keywords, pageTypes, seoIssues, devHours, anatomy, positioning,
+    siteFixesR1, adReport, blackHat, rivals };
+})();

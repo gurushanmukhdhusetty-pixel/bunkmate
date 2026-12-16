@@ -21,7 +21,7 @@ window.MP = window.MP || {};
     answers: {}, chat: { general: [], results: [], water: [] }, replied: {}, scripted: {}, finished: {}, unread: {}, pulse: { month: null, city: '', seg: '', ch: '', device: '' } });
   let S = load();
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) { } return fresh(); }
-  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 
   let R = null; // results cache
   function results() { const upto = Math.max(0, Object.keys(S.finished).length); R = E.runAll(S.dec, upto); return R; }
@@ -356,7 +356,7 @@ window.MP = window.MP || {};
         <div id="ring"></div>
         <div style="flex:1;min-width:300px"><div class="concept">Final debrief · ${esc(S.team || '')}</div><h1>${grade} performance, ${esc(S.name)}</h1>
           <p class="lead">Over three months you took Monsoon Bean from <b>${FMT.inrS(t0.contribution)}</b> to <b>${FMT.inrS(t3.contribution)}</b> contribution a month, with ROAS going from ${t0.roas.toFixed(2)}× to <b>${t3.roas.toFixed(2)}×</b> and conversion rate from ${FMT.pct(t0.convRate, 2)} to <b>${FMT.pct(t3.convRate, 2)}</b>.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">${fr.map((r, i) => `<button class="btn sm" onclick="MP.app.showResults(${r})">${C.monthsLong[r]}: ${scores[i].total}/100</button>`).join('')}<button class="btn sm" onclick="MP.app.exportCsv()">⬇ Export CSV</button><button class="btn sm" onclick="window.print()">🖨 Print report</button></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${fr.map((r, i) => `<button class="btn sm" onclick="MP.app.showResults(${r})">${C.monthsLong[r]}: ${scores[i].total}/100</button>`).join('')}<button class="btn sm" onclick="MP.app.exportCsv()">Copy results (CSV)</button></div></div>
       </div>
       <div class="grid g4" style="margin-top:18px">
         ${[['Revenue', t3.revenue, t0.revenue, FMT.inrS], ['Orders', t3.orders, t0.orders, FMT.num], ['ROAS', t3.roas, t0.roas, v => v.toFixed(2) + '×'], ['Bounce rate', t3.bounce, t0.bounce, v => FMT.pct(v)]].map(([l, a, b, f]) => `<div class="card stat"><div class="lbl">${l}: Oct → Jan</div><div class="val">${f(a)}</div><div class="delta flat">from ${f(b)}</div></div>`).join('')}
@@ -386,8 +386,9 @@ window.MP = window.MP || {};
   function exportCsv() {
     const rows = [['round', 'month', 'decision_score', 'quiz_score', 'business_score', 'total', 'revenue', 'spend', 'contribution', 'roas', 'sessions', 'bounce', 'conversion_rate']];
     finishedRounds().forEach(r => { const s = roundScore(r), t = R[r].totals; rows.push([r, C.monthsLong[r], s.dec.score, s.quiz.score, s.biz, s.total, Math.round(t.revenue), Math.round(t.spend), Math.round(t.contribution), t.roas.toFixed(2), Math.round(t.sessions), t.bounce.toFixed(3), t.convRate.toFixed(4)]); });
-    const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'marketpulse-' + (S.team || 'results').replace(/\W+/g, '-') + '.csv'; a.click();
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const show = () => modal(`<div class="mh"><h3 style="margin:0">Results (CSV)</h3></div><div class="mb"><textarea readonly style="width:100%;height:180px;font:12px ui-monospace,monospace;padding:8px;border:1px solid var(--line-2);border-radius:8px">${esc(csv)}</textarea></div><div class="mf"><button class="btn" onclick="MP.app.closeModal()">Close</button></div>`);
+    try { navigator.clipboard.writeText(csv).then(() => toast('Results copied to clipboard as CSV.'), show); } catch (e) { show(); }
   }
 
   // ---------- charts after render ----------
@@ -441,7 +442,10 @@ window.MP = window.MP || {};
   function modal(html) { closeModal(); const m = document.createElement('div'); m.className = 'modal-bg'; m.id = 'modal'; m.innerHTML = `<div class="modal">${html}</div>`; m.onclick = e => { if (e.target === m) closeModal(); }; document.body.appendChild(m); }
   function closeModal() { const m = $('#modal'); if (m) m.remove(); }
   function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
-  function reset() { if (!confirm('Restart the simulation? All progress on this device will be lost.')) return; localStorage.removeItem(KEY); S = fresh(); closeModal(); render(); }
+  function reset() {
+    modal(`<div class="mh"><h3 style="margin:0">Restart the simulation?</h3></div><div class="mb"><p style="color:var(--ink-2)">All progress on this device will be lost.</p></div><div class="mf"><button class="btn" onclick="MP.app.closeModal()">Cancel</button><button class="btn primary" onclick="MP.app.doReset()">Restart</button></div>`);
+  }
+  function doReset() { try { localStorage.removeItem(KEY); } catch (e) { } S = fresh(); closeModal(); render(); }
   function instructor() { closeModal(); S.view = 'instructor'; save(); render(); }
   function autoplay() {
     closeModal(); if (S.round > 3) return toast('Simulation already complete.');
@@ -491,7 +495,7 @@ window.MP = window.MP || {};
   }
 
   // public
-  MP.app = { go, openTask, qtab, submitTask, openTool, refreshTool, runMonth, showResults, nextRound, reply, closeModal, reset, instructor, autoplay, exportCsv, toast, save: () => save(), render, roundScore, state: () => S };
+  MP.app = { doReset, go, openTask, qtab, submitTask, openTool, refreshTool, runMonth, showResults, nextRound, reply, closeModal, reset, instructor, autoplay, exportCsv, toast, save: () => save(), render, roundScore, state: () => S };
   window.addEventListener('resize', () => { if (S.view === 'results' || S.view === 'debrief' || S.view === 'instructor') after(); });
   document.addEventListener('DOMContentLoaded', () => {
     repairScript();

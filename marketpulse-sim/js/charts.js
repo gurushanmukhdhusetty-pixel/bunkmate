@@ -17,12 +17,14 @@ MP.CHARTS = (function () {
     const W = host.clientWidth || 560, H = height, L = 56, R = 16, T = 12, B = 28;
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H }, host);
     const all = series.flatMap(s => s.values.filter(v => v != null));
-    let lo = min0 ? Math.min(0, ...all) : Math.min(...all), hi = niceMax(Math.max(...all) * 1.08);
-    if (lo < 0) lo = -niceMax(-lo * 1.08);
+    let lo = min0 ? Math.min(0, ...all) : Math.min(0, ...all), hi = Math.max(0, ...all);
+    const step = niceMax((hi - lo) / 4 || 1);
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi * 1.04 / step) * step; if (hi === lo) hi = lo + step;
+    const nT = Math.round((hi - lo) / step);
     const x = i => L + (labels.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (labels.length - 1));
     const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
     const g = el('g', { class: 'grid' }, svg), ax = el('g', { class: 'axis' }, svg);
-    for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4; el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, g); const t = el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, ax); t.textContent = fmt(v, true); }
+    for (let i = 0; i <= nT; i++) { const v = lo + step * i; el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, g); const t = el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, ax); t.textContent = fmt(v, true); }
     if (lo < 0) el('line', { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: '#9aa4b2', 'stroke-width': 1 }, svg);
     labels.forEach((lb, i) => { const t = el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, ax); t.textContent = lb; });
     series.forEach(s => {

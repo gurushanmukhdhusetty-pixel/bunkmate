@@ -16,6 +16,7 @@ a{color:var(--brand-2)}
 
 /* ---------- shell ---------- */
 #app{display:grid;grid-template-rows:56px 1fr 64px;height:100vh}
+#app.is-landing{display:block;overflow:auto}
 .topbar{display:flex;align-items:center;gap:18px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
 .logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:#fff;font-size:15px}
@@ -203,8 +204,8 @@ table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums
 .peso{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:6px}
 .peso.P{background:#e5f0fd;color:#1757ac}.peso.E{background:#e3f6ee;color:#0b6b4f}.peso.S{background:#fff3df;color:#8a5a00}.peso.O{background:#f1ecfd;color:#5537c9}
 .phone{width:270px;border-radius:30px;background:#111;padding:12px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.phone .screen{border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#3b2414,#0f0904 70%);color:#fff;height:470px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
-.phone .screen .cup{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:84px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.6))}
+.phone .screen{border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#5a3a20,#1d1108 45%,#0f0904);color:#fff;min-height:500px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.phone .screen .cup{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:46px;opacity:.9;filter:drop-shadow(0 8px 20px rgba(0,0,0,.6))}
 .phone .seg{font-size:12px;margin-top:6px;background:rgba(0,0,0,.35);padding:6px 8px;border-radius:8px}
 .phone .seg b{display:block;font-size:9.5px;letter-spacing:.08em;opacity:.7;text-transform:uppercase}
 .phone .ctab{margin-top:10px;background:#fff;color:#111;font-weight:700;text-align:center;border-radius:8px;padding:8px;font-size:12.5px}

@@ -57,22 +57,30 @@ window.MP = window.MP || {};
     const t = R[Math.max(...Object.keys(R).map(Number))].totals;
     const rounds = finishedRounds();
     const avgScore = rounds.length ? Math.round(rounds.reduce((a, r) => a + roundScore(r).total, 0) / rounds.length) : null;
+    const r0 = Math.min(S.round, NR), ts0 = tasksFor(r0), dn0 = ts0.filter(x => S.done[x.id]).length;
+    const crumb = { office: '#' + (CHANS[S.channel] || 'General').toLowerCase().replace(' ', '-'), task: 'Task workspace', tools: 'Services', results: 'Results', debrief: 'Final debrief', instructor: 'Facilitator view' }[S.view] || '';
     app.innerHTML = `
+      <aside class="side">
+        <div class="side-brand"><div class="logo-mark">☕</div><div><b>${D.company.name}</b><small>MarketPulse simulation</small></div></div>
+        <nav class="side-nav">${navBtn('office', 'Office')}${navBtn('tools', 'Services')}${navBtn('budget', 'Budget')}${navBtn('results', 'Results')}</nav>
+        <div class="side-h">Channels</div>
+        <div class="side-ch">${['welcome', 'general', 'water', 'results', 'feedback'].map(k => `<div class="channel ${S.view === 'office' && S.channel === k ? 'active' : ''}" data-ch="${k}"><span class="hs">#</span>${CHANS[k].toLowerCase()}${S.unread[k] && !(S.view === 'office' && S.channel === k) ? '<span class="count">' + S.unread[k] + '</span>' : ''}</div>`).join('')}</div>
+        <div class="side-foot">
+          ${S.round <= NR ? `<div class="side-round"><div><span>Round ${r0} of ${NR}</span><b>${C.monthsLong[r0]}</b></div><em>${dn0}/${ts0.length}</em></div><div class="progress"><i style="width:${dn0 / ts0.length * 100}%"></i></div>` : '<div class="side-round"><div><span>Simulation</span><b>Complete</b></div></div>'}
+          <div class="side-user">${meAvatar()}<div><b>${esc(S.name)}</b><small>${esc(S.team || '')}</small></div>${navBtn('settings', '')}</div>
+        </div>
+      </aside>
       <header class="topbar">
-        <div class="logo"><div class="logo-mark">☕</div><div>MarketPulse<small>${D.company.name} · Digital Marketing Simulation</small></div></div>
+        <div class="crumb"><span>${D.company.name}</span><b>${crumb}</b></div>
         <div class="top-stats">
-          <div class="chip"><span>Round</span><b>${S.round > NR ? 'Complete' : S.round + ' of ' + NR + ' · ' + C.monthsLong[S.round]}</b></div>
-          <div class="chip"><span>Last month revenue</span><b>${FMT.inrS(t.revenue)}</b></div>
+          <div class="chip"><span>Month</span><b>${S.round > NR ? 'Complete' : C.monthsLong[S.round]}</b></div>
+          <div class="chip"><span>Revenue (last month)</span><b>${FMT.inrS(t.revenue)}</b></div>
           <div class="chip"><span>Contribution</span><b style="color:${t.contribution >= 0 ? 'var(--good-ink)' : '#b42318'}">${FMT.inrS(t.contribution)}</b></div>
-          <div class="chip"><span>Your score</span><b>${avgScore == null ? '—' : avgScore + ' / 100'}</b></div>
+          <div class="chip"><span>Score</span><b>${avgScore == null ? '—' : avgScore + '<small>/100</small>'}</b></div>
         </div>
       </header>
       <main class="main" id="main"></main>
-      <nav class="bottomnav">
-        <div class="meta">${esc(S.team || 'Team')} · ${esc(S.name)}<br>Current round: <b>${S.round > NR ? 'Debrief' : 'Round ' + S.round}</b></div>
-        ${navBtn('office', 'Office')}${navBtn('tools', 'Services')}${navBtn('budget', 'Budget')}${navBtn('results', 'Results')}${navBtn('settings', 'Settings')}
-        <div class="brandline">MarketPulse Simulations</div>
-      </nav>`;
+      <nav class="bottomnav">${navBtn('office', 'Office')}${navBtn('tools', 'Services')}${navBtn('budget', 'Budget')}${navBtn('results', 'Results')}${navBtn('settings', 'Settings')}</nav>`;
     document.querySelectorAll('.navbtn').forEach(b => b.onclick = () => go(b.dataset.v));
     const main = $('#main');
     if (S.view === 'office') main.innerHTML = office();
@@ -86,7 +94,7 @@ window.MP = window.MP || {};
   function navBtn(v, label) {
     const active = (S.view === v) || (v === 'office' && S.view === 'task') || (v === 'results' && S.view === 'debrief') || (v === 'budget' && S.view === 'tools' && S.tool === 'ledgr' && S._budget);
     const dot = v === 'office' && Object.values(S.unread).some(Boolean) && S.view !== 'office';
-    return `<button class="navbtn ${active ? 'active' : ''}" data-v="${v}">${dot ? '<span class="dot"></span>' : ''}${ICON[v]}${label}</button>`;
+    return `<button class="navbtn ${active ? 'active' : ''}" data-v="${v}" title="${label || 'Settings'}">${dot ? '<span class="dot"></span>' : ''}${ICON[v]}${label ? '<span>' + label + '</span>' : ''}</button>`;
   }
   function go(v) {
     if (v === 'settings') return settings();
@@ -121,7 +129,7 @@ window.MP = window.MP || {};
     const pane = S.mpane === 'tasks' ? 'tasks' : 'chat';
     let bar;
     if (S.round > NR) bar = `<small>Simulation complete.</small><button class="btn primary" onclick="MP.app.go('results')">View final debrief</button>`;
-    else if (wait && wait.me) bar = `<small>Reply</small><button class="btn chipbtn" onclick="MP.app.reply()">${esc(wait.me)}</button>`;
+    else if (wait && wait.me) bar = `<button class="btn chipbtn" onclick="MP.app.reply()">${esc(wait.me)}</button>`;
     else if (wait && wait.add) { const wt = C.tasks.find(x => x.id === wait.add); bar = `<small>New task from ${C.people[wt.who].name.split(' ')[0]}</small><button class="btn primary" onclick="MP.app.addTask('${wt.id}')">＋ Add Task ${taskNum(wt)} to my list</button>`; }
     else if (playing || S._typing) bar = `<small class="typingnote">${S._typing ? C.people[S._typing].name.split(' ')[0] + ' is typing…' : '…'}</small>`;
     else if (allDone) bar = `<small>All tasks are done. Run the month to see how the market responds.</small><button class="btn primary" onclick="MP.app.runMonth()">▶ Run ${C.monthsLong[r]}</button>`;
@@ -130,7 +138,12 @@ window.MP = window.MP || {};
     const chanLink = ([k, n]) => `<div class="channel ${chan === k ? 'active' : ''}" data-ch="${k}"># ${n}${S.unread[k] && chan !== k ? '<span class="count">' + S.unread[k] + '</span>' : ''}</div>`;
     return `<div class="office" data-pane="${pane}">
       <div class="mtabs"><button class="${pane === 'tasks' ? 'on' : ''}" onclick="MP.app.mpane('tasks')">Tasks <span>${doneN}/${ts.length}</span></button><button class="${pane === 'chat' ? 'on' : ''}" onclick="MP.app.mpane('chat')">Chat${wait ? ' <i></i>' : ''}</button></div>
-      <section class="col col-left">
+      <section class="chat-wrap">
+        <div class="chat-head"><span class="hash">#</span> ${CHANS[chan].toLowerCase()}<small>${{ general: 'Team conversation · tasks arrive here', welcome: 'How the simulation works', water: 'Off-topic', results: 'Monthly results', feedback: 'Feedback on your decisions' }[chan] || ''}</small><select class="ch-sel" onchange="MP.app.chan(this.value)">${['general', 'welcome', 'results', 'feedback', 'water'].map(k => `<option value="${k}" ${k === chan ? 'selected' : ''}>#${CHANS[k].toLowerCase()}${S.unread[k] && k !== chan ? ' •' : ''}</option>`).join('')}</select></div>
+        <div class="chat" id="chat">${msgs.map(msgHtml).join('')}${S._typing && chan === 'general' ? `<div class="msg">${avatar(C.people[S._typing])}<div><div class="who">${C.people[S._typing].name}</div><div class="bubble typing"><i></i><i></i><i></i></div></div></div>` : ''}</div>
+        <div class="reply-bar">${bar}</div>
+      </section>
+      <aside class="col col-left mission">
         ${S.round <= NR ? `<div class="round-card top">
           <div class="rc-h"><span>Round ${r} of ${NR} · ${C.monthsLong[r]}</span><b>${doneN}/${ts.length}</b></div>
           <h4>${C.rounds[r].title}</h4>
@@ -143,19 +156,9 @@ window.MP = window.MP || {};
         (left ? `<div class="task-ghost">${added.length ? '🔒 ' + left + ' more task' + (left > 1 ? 's' : '') + ' locked. Finishing your current tasks unlocks the next ones.' : '📭 Your task list is empty. Read <b>#general</b>: the team will brief you and you add each task here.'}</div>` : '')}
         <div class="h-sub">Past months</div>
         ${finishedRounds().length ? finishedRounds().map(fr => `<div class="task past" onclick="MP.app.showResults(${fr})"><span class="tname">${C.monthsLong[fr]} results</span><span class="badge">${roundScore(fr).total}/100</span></div>`).join('') : '<div style="color:var(--ink-3);font-size:12.5px;padding:0 4px">Results appear here after you run a month.</div>'}
-      </section>
-      <section class="chat-wrap">
-        <div class="chat-head"><span class="sim">${chan === 'instructor' ? 'Simulation chat' : 'Company chat'} ›</span> <span class="hash">#</span> ${CHANS[chan]}</div>
-        <div class="chat" id="chat">${msgs.map(msgHtml).join('')}${S._typing && chan === 'general' ? `<div class="msg">${avatar(C.people[S._typing])}<div><div class="who">${C.people[S._typing].name}</div><div class="bubble typing"><i></i><i></i><i></i></div></div></div>` : ''}</div>
-        <div class="reply-bar">${bar}</div>
-      </section>
-      <aside class="col col-right">
-        <div class="h-sub" style="margin-top:0">Company chat</div>
-        ${[['welcome', 'Welcome'], ['general', 'General'], ['water', 'Water cooler'], ['results', 'Results'], ['feedback', 'Feedback']].map(chanLink).join('')}
-        <div class="h-sub">Team members</div>
-        ${Object.keys(C.people).map(k => { const p = C.people[k]; const busy = S._typing === k || (wait && wait.add && C.tasks.find(x => x.id === wait.add).who === k); return `<div class="member">${avatar(p)}<div><div class="nm">${p.name.split(' ')[0]} <small>${p.role.replace(' (your manager)', '')}</small></div><div class="st ${busy ? 'busy' : 'on'}">${busy ? 'Busy' : 'Online'}</div></div></div>`; }).join('')}
-        <div class="member">${avatar({ k: 'kaapi' })}<div><div class="nm">Kaapi <small>Office cat</small></div><div class="st on">Online</div></div></div>
-        <div class="member">${meAvatar()}<div><div class="nm">${esc(S.name)} <small>you</small></div><div class="st on">Online</div></div></div>
+        <div class="h-sub">Team</div>
+        ${Object.keys(C.people).map(k => { const p = C.people[k]; const busy = S._typing === k || (wait && wait.add && C.tasks.find(x => x.id === wait.add).who === k); return `<div class="member">${avatar(p)}<div><div class="nm">${p.name.split(' ')[0]} <small>${p.role.replace(' (your manager)', '')}</small></div></div><span class="st ${busy ? 'busy' : 'on'}">${busy ? 'Busy' : 'Online'}</span></div>`; }).join('')}
+        <div class="member">${avatar({ k: 'kaapi' })}<div><div class="nm">Kaapi <small>Office cat</small></div></div><span class="st on">Online</span></div>
       </aside>
     </div>`;
   }
@@ -270,6 +273,7 @@ window.MP = window.MP || {};
       <button class="btn" onclick="MP.app.qtab('q')">Review my answers</button> <button class="btn primary" onclick="MP.app.${u ? "go('office')" : 'nextTask()'}">${u ? 'Go to #general →' : tasksFor(t.round).every(x => S.done[x.id]) ? 'Back to office' : 'Next task →'}</button></div>`;
   }
   function qtab(t) { S.qtab = t; save(); render(); }
+  function chan(k) { S.channel = k; S.view = 'office'; S.unread[k] = 0; save(); render(); }
   function mpane(p) { S.mpane = p; if (p === 'chat') S.unread.general = 0; save(); render(); }
   function wpane(p) { S.wpane = p; save(); render(); }
   function nextTask() { const n = tasksFor(Math.min(S.round, NR)).find(x => S.added[x.id] && !S.done[x.id]); if (n) openTask(n.id); else { S.channel = 'general'; S.mpane = 'chat'; go('office'); } }
@@ -455,7 +459,7 @@ window.MP = window.MP || {};
   // ---------- charts after render ----------
   function after() {
     document.querySelectorAll('[data-task]').forEach(e => e.onclick = () => openTask(e.dataset.task));
-    document.querySelectorAll('[data-ch]').forEach(e => e.onclick = () => { S.channel = e.dataset.ch; S.unread[e.dataset.ch] = 0; if (e.dataset.ch === 'welcome') S.channel = 'welcome'; save(); render(); });
+    document.querySelectorAll('[data-ch]').forEach(e => e.onclick = () => chan(e.dataset.ch));
     const chat = $('#chat'); if (chat) chat.scrollTop = chat.scrollHeight;
     if (S.view === 'office' && S.channel === 'welcome') { $('#chat').innerHTML = welcomeChannel(); }
     if (S.view === 'office' && S.channel === 'water' && !S.chat.water.length) { S.chat.water = waterCooler(); save(); $('#chat').innerHTML = S.chat.water.map(msgHtml).join(''); }
@@ -551,7 +555,7 @@ window.MP = window.MP || {};
   }
 
   // public
-  MP.app = { addTask, mpane, wpane, nextTask, doReset, go, openTask, qtab, submitTask, openTool, refreshTool, runMonth, showResults, nextRound, reply, closeModal, reset, instructor, autoplay, exportCsv, toast, save: () => save(), render, roundScore, state: () => S };
+  MP.app = { chan, addTask, mpane, wpane, nextTask, doReset, go, openTask, qtab, submitTask, openTool, refreshTool, runMonth, showResults, nextRound, reply, closeModal, reset, instructor, autoplay, exportCsv, toast, save: () => save(), render, roundScore, state: () => S };
   window.addEventListener('resize', () => { if (S.view === 'results' || S.view === 'debrief' || S.view === 'instructor') after(); });
   document.addEventListener('DOMContentLoaded', () => {
     S._typing = null;

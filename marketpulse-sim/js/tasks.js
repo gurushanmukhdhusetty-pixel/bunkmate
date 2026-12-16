@@ -17,13 +17,13 @@ MP.TASKS = (function () {
     const a = S.answers[q.id];
     if (q.type === 'num') return `<div class="q"><div class="qt">${toolTag(q.tool)}${q.text}</div><div class="numin">${q.unit === '₹' ? '<span class="unit">₹</span>' : ''}<input type="number" step="any" data-num="${q.id}" value="${a == null ? '' : esc(a)}" ${lock ? 'disabled' : ''} placeholder="0.00">${q.unit !== '₹' ? '<span class="unit">' + q.unit + '</span>' : ''}</div></div>`;
     const opts = q.options({ R });
-    const long = opts.some(o => o.length > 28);
-    return `<div class="q"><div class="qt">${toolTag(q.tool)}${q.text}</div><div class="opts">${opts.map(o => opt('q:' + q.id, o, esc(o), a === o, lock, false, long)).join('')}</div></div>`;
+    const long = opts.some(o => o.length > 34);
+    return `<div class="q"><div class="qt">${toolTag(q.tool)}${q.text}</div><div class="opts ${long ? '' : 'two'}">${opts.map(o => opt('q:' + q.id, o, esc(o), a === o, lock, false, long)).join('')}</div></div>`;
   }
   const section = (title, sub) => `<div class="h-sub" style="margin-top:20px">${title}</div>${sub ? `<p style="margin:-4px 0 8px;font-size:12.5px;color:var(--ink-3)">${sub}</p>` : ''}`;
 
   function panel(t, s, r) {
-    S = s; R = r; const lock = locked(t); const d1 = S.dec.r1, d2 = S.dec.r2, d3 = S.dec.r3;
+    S = s; R = r; const lock = locked(t); const d1 = S.dec.r1, d2 = S.dec.r2, d3 = S.dec.r3; S.dec.r4 = S.dec.r4 || {}; const d4 = S.dec.r4;
     let h = `<h3>${t.name}</h3><p class="lead">${t.intro}</p>`;
     const qs = qsFor(t);
     if (t.id === 't12') {
@@ -38,9 +38,7 @@ MP.TASKS = (function () {
       h += section('Questions');
     }
     if (t.id === 't13') {
-      h += section('Decision · Choose exactly 2 website fixes', 'Dev has capacity for two changes this month.');
-      h += `<div class="opts">${D.siteFixesR1.map(f => opt('m:r1.fixes:2', f.id, `<span><b>${f.title}</b><br><small style="color:var(--ink-3)">${f.stage} · ${f.detail}</small></span>`, (d1.fixes || []).includes(f.id), lock, true, true)).join('')}</div>`;
-      h += section('Questions · Journey & PESO');
+      h += section('Assignment 1 · Customer journey map', 'Riya, 27, product manager in Techbay. Tag each touchpoint of her journey with its moment of truth.');
     }
     if (t.id === 't21') {
       h += section('Decision · Target up to 5 keywords', 'Tick a keyword, then choose the page type that will target it. Metrics are in Searchly.');
@@ -88,7 +86,73 @@ MP.TASKS = (function () {
       h += section('Decision 5 · Creator partner');
       h += `<div class="opts">${Object.values(D.creators).map(c => opt('d:r3.creator', c.key, `<b>${c.name}</b>&nbsp;· ${c.type}`, d3.creator === c.key, lock, false, true)).join('')}</div>`;
     }
+    if (t.id === 't14') {
+      const p = d1.persona || {}; const O = D.personaOptions; const seg = d1.target ? D.segments[d1.target] : null;
+      h += `<div class="feedback">${seg ? `Building the persona for your target: <b>${seg.name}</b>. Research notes are in Leadbook › Personas.` : 'Choose a target segment in Task 1.2 first: the persona is scored against it.'}</div>`;
+      h += section('Persona name');
+      h += `<input class="txt" data-txt="r1.persona.name" maxlength="40" placeholder="e.g. Riya, the 9-to-9 PM" value="${esc(p.name || '')}" ${lock ? 'disabled' : ''}>`;
+      const one = (k, l) => { h += section(l); h += `<div class="opts two">${O[k].map(o => opt('d:r1.persona.' + k, o[0], esc(o[0]), p[k] === o[0], lock)).join('')}</div>`; };
+      const many = (k, l) => { h += section(l, 'Choose 2'); h += `<div class="opts two">${O[k].map(o => opt('m:r1.persona.' + k + ':2', o[0], esc(o[0]), (p[k] || []).includes(o[0]), lock, true)).join('')}</div>`; };
+      one('age', 'Age band'); many('goals', 'Goals'); many('pains', 'Pain points'); many('channels', 'Where they spend time online'); one('motivator', 'Main purchase motivator'); one('type', 'Persona type');
+      h += section('Question');
+    }
+    if (t.id === 't24') {
+      const o = d2.onpage || {}; const kw = E.onpageCheck(S.dec).kw;
+      h += `<div class="feedback">Primary keyword (from your Task 2.1 product page): <b>${esc(kw)}</b>. The checklist and Google preview update live in PageCraft →</div>`;
+      [['title', 'Title tag', 70, 'Filter Coffee Powder Online | Fresh Roast | Monsoon Bean'], ['meta', 'Meta description', 180, 'Freshly roasted South Indian filter coffee powder…'], ['h1', 'H1 heading', 80, 'South Indian Filter Coffee Powder'], ['slug', 'URL slug', 60, '/filter-coffee-powder']].forEach(([k, l, mx, ph]) => {
+        h += section(l); h += (k === 'meta' ? `<textarea class="txt" rows="3"` : `<input class="txt"`) + ` data-txt="r2.onpage.${k}" maxlength="${mx}" placeholder="${esc(ph)}" ${lock ? 'disabled' : ''}` + (k === 'meta' ? `>${esc(o[k] || '')}</textarea>` : ` value="${esc(o[k] || '')}">`) + `<div class="cnt" data-cnt="${k}">${(o[k] || '').length} characters</div>`;
+      });
+      h += section('Questions');
+    }
+    if (t.id === 't34') {
+      h += section('Decision · Choose 3 content pillars for January', 'Your paid social and creator posts will focus on these. Data is in Socialite › Insights.');
+      h += `<div class="opts two">${D.pillars.map(p => opt('m:r3.pillars:3', p, esc(p), (d3.pillars || []).includes(p), lock, true)).join('')}</div>`;
+      h += section('Questions');
+    }
+    if (t.id === 't41') {
+      const e = d4.email || {};
+      h += section('Questions · December newsletter', 'Round to 2 decimals. Answers within ±3% are accepted.');
+      h += qs.map(q => question(q, lock)).join('');
+      h += section('Decision 1 · Audience', 'Who receives February’s email?');
+      h += `<div class="opts">${D.emailLists.map(l => opt('d:r4.email.list', l.id, `<span><b>${esc(l.name)}</b> · ${l.size.toLocaleString('en-IN')}<br><small style="color:var(--ink-3)">Consent: ${l.consent} · ${esc(l.note)}</small></span>`, e.list === l.id, lock, false, true)).join('')}</div>`;
+      h += section('Decision 2 · Subject line');
+      h += `<div class="opts">${D.emailSubjects.map(x => opt('d:r4.email.subject', x.id, esc(x.text), e.subject === x.id, lock, false, true)).join('')}</div>`;
+      h += section('Decision 3 · Send time');
+      h += `<div class="opts two">${D.emailTimes.map(x => opt('d:r4.email.time', x.id, esc(x.text), e.time === x.id, lock)).join('')}</div>`;
+      h += section('Decision 4 · Offer');
+      h += `<div class="opts">${D.emailOffers.map(x => opt('d:r4.email.offer', x.id, esc(x.text), e.offer === x.id, lock, false, true)).join('')}</div>`;
+      return h;
+    }
+    if (t.id === 't42') {
+      h += section('Decision · Choose 3 GEO tactics for February', 'Askly AI shows how AI answers coffee questions today.');
+      h += `<div class="opts">${D.geoTactics.map(g => opt('m:r4.geo:3', g.id, esc(g.title), (d4.geo || []).includes(g.id), lock, true, true)).join('')}</div>`;
+      h += section('Questions');
+    }
+    if (t.id === 't43') {
+      const eth = d4.ethics || {};
+      D.ethics.forEach((x, i) => {
+        const p = C.people[x.who];
+        h += `<div class="dilemma"><div class="dh"><div class="avatar sm" style="background:${p.color}">${p.ini}</div><div><b>${i + 1} · ${x.title}</b><small>${p.name}</small></div></div><p>${x.text}</p><div class="opts two">${x.options.map(o => opt('d:r4.ethics.' + x.id, o[0], esc(o[1]), eth[x.id] === o[0], lock)).join('')}</div></div>`;
+      });
+      h += section('Questions');
+    }
+    if (t.id === 't44') {
+      const m = d4.memo || {}; const words = (m.summary || '').trim().split(/\s+/).filter(Boolean).length;
+      h += section('1 · Three strategic priorities for next quarter', 'Choose 3. Back them with what you saw in the results.');
+      h += `<div class="opts">${D.memoOptions.map(o => opt('m:r4.memo.priorities:3', o.id, esc(o.text), (m.priorities || []).includes(o.id), lock, true, true)).join('')}</div>`;
+      h += section('2 · North-star metric', 'The one number the whole team steers by.');
+      h += `<div class="opts two">${D.northStars.map(o => opt('d:r4.memo.northStar', o.id, esc(o.text), m.northStar === o.id, lock)).join('')}</div>`;
+      h += section('3 · Executive summary', 'At least 40 words: what worked, what didn’t, and why.');
+      h += `<textarea class="txt" rows="6" data-txt="r4.memo.summary" placeholder="Over four months we…" ${lock ? 'disabled' : ''}>${esc(m.summary || '')}</textarea><div class="cnt" data-cnt="summary">${words} words</div>`;
+      h += section('Question');
+    }
     if (t.id === 't33') h += `<div class="feedback">Use <b>Adwise › December report</b>. Round to 2 decimals. Answers within ±3% are accepted.</div>`;
+    if (t.id === 't13') {
+      h += qs.map(q => question(q, lock)).join('');
+      h += section('Decision · Choose exactly 2 website fixes', 'Dev has capacity for two changes this month. Use your journey map: which moments are breaking?');
+      h += `<div class="opts">${D.siteFixesR1.map(f => opt('m:r1.fixes:2', f.id, `<span><b>${f.title}</b><br><small style="color:var(--ink-3)">${f.stage} · ${f.detail}</small></span>`, (d1.fixes || []).includes(f.id), lock, true, true)).join('')}</div>`;
+      return h;
+    }
     h += qs.map(q => question(q, lock)).join('');
     return h;
   }
@@ -100,7 +164,7 @@ MP.TASKS = (function () {
     const body = document.getElementById('qbody'); if (!body) return;
     body.onclick = e => {
       const b = e.target.closest('.opt'); if (!b || b.disabled) return;
-      const g = b.dataset.g, v = b.dataset.v; const st = MP.app.state(); S = st;
+      const g = b.dataset.g, v = b.dataset.v; const st = MP.app.state(); S = st; st.dec.r4 = st.dec.r4 || {};
       const tid = st.task; st.answersTouched = st.answersTouched || {}; st.answersTouched[tid] = true;
       if (g.startsWith('q:')) st.answers[g.slice(2)] = v;
       else if (g.startsWith('d:')) { let val = v; if (v === 'true') val = true; if (v === 'false') val = false; if (g === 'd:r1.secondary' && v === 'none') val = null; setPath(g.slice(2), val); if (g === 'd:r1.target' && st.dec.r1.secondary === v) st.dec.r1.secondary = undefined; }
@@ -109,6 +173,12 @@ MP.TASKS = (function () {
       MP.app.save(); rerender();
     };
     body.querySelectorAll('[data-num]').forEach(inp => inp.oninput = () => { const st = MP.app.state(); st.answers[inp.dataset.num] = inp.value; st.answersTouched = st.answersTouched || {}; st.answersTouched[st.task] = true; MP.app.save(); MP.app.refreshTool(); });
+    body.querySelectorAll('[data-txt]').forEach(inp => inp.oninput = () => {
+      const st = MP.app.state(); S = st; setPath(inp.dataset.txt, inp.value); st.answersTouched = st.answersTouched || {}; st.answersTouched[st.task] = true;
+      const k = inp.dataset.txt.split('.').pop(); const c = body.querySelector('[data-cnt="' + k + '"]');
+      if (c) c.textContent = k === 'summary' ? inp.value.trim().split(/\s+/).filter(Boolean).length + ' words' : inp.value.length + ' characters';
+      MP.app.save(); clearTimeout(inp._t); inp._t = setTimeout(MP.app.refreshTool, 200);
+    });
     body.querySelectorAll('[data-kw]').forEach(cb => cb.onchange = () => {
       const st = MP.app.state(); const arr = st.dec.r2.keywords; const id = cb.dataset.kw; const i = arr.findIndex(x => x.id === id);
       if (i >= 0) arr.splice(i, 1); else { if (arr.length >= 5) { cb.checked = false; return MP.app.toast('Pick at most 5 keywords.'); } const k = D.keywords.find(x => x.id === id); arr.push({ id, page: k.intent === 'Informational' ? 'blog' : k.intent === 'Commercial' ? 'compare' : 'product' }); }
@@ -134,6 +204,14 @@ MP.TASKS = (function () {
     if (t.id === 't22' && ((d2.seoFixes || []).length === 0 || d2.blackHat == null)) return 'Plan the SEO sprint and decide on the RankRocket offer.';
     if (t.id === 't23') { const p = d2.post || {}; if (!['hook', 'teaser', 'substance', 'wrap', 'cta', 'format'].every(k => p[k])) return 'Complete all five parts of the post and pick a format.'; }
     if (t.id === 't32' && (!(d3.adKeywords || []).length || !d3.socialAudience || !d3.creator)) return 'Choose keywords, a social audience and a creator.';
+    const d4 = S.dec.r4 || {};
+    if (t.id === 't14') { const p = d1.persona || {}; if (!p.age || (p.goals || []).length < 2 || (p.pains || []).length < 2 || (p.channels || []).length < 2 || !p.motivator || !p.type) return 'Complete every field of the persona card (pick 2 where asked).'; }
+    if (t.id === 't24') { const o = d2.onpage || {}; if (!['title', 'meta', 'h1', 'slug'].every(k => (o[k] || '').trim())) return 'Write a title, meta description, H1 and URL slug.'; }
+    if (t.id === 't34' && (d3.pillars || []).length !== 3) return 'Choose exactly 3 content pillars.';
+    if (t.id === 't41') { const e = d4.email || {}; if (!e.list || !e.subject || !e.time || !e.offer) return 'Choose an audience, subject line, send time and offer.'; }
+    if (t.id === 't42' && (d4.geo || []).length !== 3) return 'Choose exactly 3 GEO tactics.';
+    if (t.id === 't43' && D.ethics.some(x => !(d4.ethics || {})[x.id])) return 'Make a call on all four dilemmas.';
+    if (t.id === 't44') { const m = d4.memo || {}; if ((m.priorities || []).length !== 3 || !m.northStar) return 'Choose 3 priorities and a north-star metric.'; if ((m.summary || '').trim().split(/\s+/).filter(Boolean).length < 40) return 'Your summary needs at least 40 words.'; }
     if (un.length) return un.length + ' question' + (un.length > 1 ? 's' : '') + ' still unanswered.';
     return null;
   }
@@ -142,11 +220,15 @@ MP.TASKS = (function () {
   // model answers for demo mode
   function model(round, s, r) {
     S = s; R = r;
-    if (round === 1) Object.assign(S.dec.r1, { target: 'pro', secondary: 'brewer', positioning: 'p1', creator: 'desk', fixes: ['f1', 'f2'] });
+    if (round === 1) Object.assign(S.dec.r1, { target: 'pro', secondary: 'brewer', positioning: 'p1', creator: 'desk', fixes: ['f1', 'f2'],
+      persona: { name: 'Riya, the 9-to-9 PM', age: '25–34', goals: ['Save time on weekday mornings', 'Café-quality taste at home'], pains: ['Café runs cost ₹250 a day', 'Long, card-only checkouts'], channels: ['Instagram Reels', 'Google search'], motivator: 'Ease & speed', type: 'Digital consumer persona' } });
     if (round === 2) Object.assign(S.dec.r2, { keywords: [{ id: 'k2', page: 'product' }, { id: 'k3', page: 'blog' }, { id: 'k4', page: 'compare' }, { id: 'k12', page: 'blog' }, { id: 'k6', page: 'product' }],
       seoFixes: ['s1', 's2', 's3', 's5', 's7', 's6', 's12', 's4', 's9', 's8', 's10'].filter((x, i, a) => a.slice(0, i + 1).reduce((h, id) => h + D.seoIssues.find(z => z.id === id).hrs, 0) <= 40),
-      blackHat: false, post: { hook: 'h1', teaser: 't1', substance: 'b1', wrap: 'w1', cta: 'c1', format: 'Reel (vertical video)' } });
-    if (round === 3) Object.assign(S.dec.r3, { budget: { search: 110000, social: 90000, creator: 60000, content: 60000, email: 50000, pr: 30000 }, socialAudience: S.dec.r1.target || 'pro', creator: 'desk', adKeywords: ['k2', 'k4', 'k6', 'k15'], bid: 'med', adCopy: 'a1' });
+      blackHat: false, post: { hook: 'h1', teaser: 't1', substance: 'b1', wrap: 'w1', cta: 'c1', format: 'Reel (vertical video)' },
+      onpage: { title: 'Filter Coffee Powder Online | Fresh Roast | Monsoon Bean', meta: 'Order freshly roasted filter coffee powder online. Small-batch South Indian coffee, roasted to order and delivered in 2 days. Start your plan today.', h1: 'South Indian Filter Coffee Powder, Roasted Fresh', slug: '/filter-coffee-powder-online' } });
+    if (round === 3) Object.assign(S.dec.r3, { budget: { search: 110000, social: 90000, creator: 60000, content: 60000, email: 50000, pr: 30000 }, socialAudience: S.dec.r1.target || 'pro', creator: 'desk', adKeywords: ['k2', 'k4', 'k6', 'k15'], bid: 'med', adCopy: 'a1', pillars: ['Brew guides', 'Customer reviews (UGC)', 'Behind the scenes'] });
+    if (round === 4) S.dec.r4 = Object.assign(S.dec.r4 || {}, { email: { list: 'lapsed', subject: 'e2', time: 'tm1', offer: 'o2' }, geo: ['g1', 'g2', 'g3'], ethics: { x1: 'decline', x2: 'banner', x3: 'label', x4: 'honest' },
+      memo: { priorities: ['m1', 'm2', 'm3'], northStar: 'n3', summary: 'Over four months we stopped chasing reach and focused on Hustling Professionals. Fixing checkout and indexing unlocked the funnel, search content compounded, and paid media worked once targeting and copy matched intent. Retention email and honest, consent-first marketing will protect margin as we scale next quarter.' } });
     C.Q.filter(q => C.tasks.find(t => t.id === q.task).round === round).forEach(q => { const k = q.answer({ R }); S.answers[q.id] = q.type === 'num' ? (+k).toFixed(2) : k; });
   }
 

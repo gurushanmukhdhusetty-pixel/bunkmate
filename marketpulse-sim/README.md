@@ -1,6 +1,6 @@
 # MarketPulse: Monsoon Bean Co.
 
-A digital marketing simulation built around the SMCC2141 course materials (Weeks 1–6, SEM, social media and analytics).
+A digital marketing simulation built around the SMCC2141 course materials (marketing foundations, funnels and personas, SEO, keywords, content, SEM, social media, analytics, email, GEO and privacy).
 Students run the growth team of a fictional D2C coffee brand for three simulated months.
 
 - **Round 1: Diagnose & Define.** Leaky-funnel analytics, STP, persona, positioning, creator choice, moments of truth, PESO.

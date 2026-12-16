@@ -60,6 +60,11 @@ MP.ENGINE = (function () {
     const pos = (round >= 1 ? (dec.r1 || {}).positioning : null);
     st.positioning = D.positioning.find(p => p.id === pos) || null;
     if (st.positioning) st.aovMul *= st.positioning.aovMul;
+    if (round >= 4) {
+      const e4 = (dec.r4 || {}); const off = D.emailOffers.find(x => x.id === ((e4.email || {}).offer));
+      if (off && off.aov) st.aovMul *= off.aov;
+      if ((e4.ethics || {}).x4 === 'fake') st.pur *= 1.04;
+    }
     st.seo = seo; st.fixes = fx;
     return st;
   }
@@ -105,8 +110,62 @@ MP.ENGINE = (function () {
       const o = A[k].find(x => x.id === p[k]);
       if (o) { tot += 0.5 * o.q + 0.5 * (o.fit[seg] || 0); n++; }
     });
-    return n ? tot / 5 : 0.45;
+    const base = n ? tot / 5 : 0.45;
+    return clamp(base * (0.9 + 0.2 * personaScore(dec)), 0, 1);
   }
+
+  // ---- assignment scores that feed the market ----
+  function personaScore(dec) {
+    const p = (dec.r1 || {}).persona; const seg = (dec.r1 || {}).target;
+    if (!p || !seg) return 0.5;
+    const O = D.personaOptions; let pts = 0, max = 0;
+    const one = (k, v) => { max++; const o = O[k].find(x => x[0] === v); if (o && o[1].includes(seg)) pts++; };
+    const many = (k, arr) => { max += 2; (arr || []).slice(0, 2).forEach(v => { const o = O[k].find(x => x[0] === v); if (o && o[1].includes(seg)) pts++; }); };
+    one('age', p.age); many('goals', p.goals); many('pains', p.pains); many('channels', p.channels); one('motivator', p.motivator); one('type', p.type);
+    return pts / max;
+  }
+  function onpageCheck(dec) {
+    const r2 = dec.r2 || {}; const o = r2.onpage || {};
+    const pick = (r2.keywords || []).find(k => k.page === 'product');
+    const kw = (D.keywords.find(k => k.id === (pick ? pick.id : 'k2')) || D.keywords[1]).kw;
+    const t = (o.title || '').trim(), m = (o.meta || '').trim(), h = (o.h1 || '').trim(), u = (o.slug || '').trim();
+    const L = x => x.toLowerCase(); const words = kw.split(' ').filter(w => w.length > 2);
+    const count = (txt, needle) => L(txt).split(L(needle)).length - 1;
+    const checks = [
+      ['Title is 30–60 characters', t.length >= 30 && t.length <= 60, t.length + ' chars'],
+      ['Primary keyword appears in the title', L(t).includes(L(kw)), '“' + kw + '”'],
+      ['Keyword sits near the start of the title', L(t).indexOf(L(kw)) >= 0 && L(t).indexOf(L(kw)) < 20, 'first ~20 characters'],
+      ['Brand name in the title', L(t).includes('monsoon bean'), 'e.g. “| Monsoon Bean”'],
+      ['Meta description is 120–160 characters', m.length >= 120 && m.length <= 160, m.length + ' chars'],
+      ['Meta description includes the keyword', L(m).includes(L(kw)), ''],
+      ['Meta description has a call to action', /\b(order|buy|shop|start|try|subscribe|get|discover)\b/i.test(m), 'order, buy, start, try…'],
+      ['No keyword stuffing (≤ 3 uses in title + meta)', count(t + ' ' + m, kw) <= 3 && (t + m).length > 0, ''],
+      ['H1 covers the keyword topic', words.filter(w => L(h).includes(L(w))).length >= Math.min(2, words.length), ''],
+      ['URL slug is short, lowercase, hyphenated and has the keyword', /^\/?[a-z0-9]+(-[a-z0-9]+){1,5}\/?$/.test(u) && words.filter(w => u.includes(L(w))).length >= Math.min(2, words.length), '/filter-coffee-powder']
+    ];
+    const passed = checks.filter(c => c[1]).length;
+    return { kw, checks, score: (t || m || h || u) ? passed / checks.length : 0.5, passed };
+  }
+  function pillarScore(dec) {
+    const p = (dec.r3 || {}).pillars; if (!p || !p.length) return 0.5;
+    return clamp(p.reduce((a, x) => a + (D.pillarValue[x] || 0), 0) / 2.6, 0, 1);
+  }
+  function emailFactor(dec) {
+    const e = (dec.r4 || {}).email || {};
+    const f = (arr, id) => (arr.find(x => x.id === id) || { f: 0.6 }).f;
+    const list = D.emailLists.find(x => x.id === e.list);
+    const bought = e.list === 'bought';
+    const E = (bought ? 0.5 : f(D.emailLists, e.list)) * f(D.emailSubjects, e.subject) * f(D.emailTimes, e.time) * f(D.emailOffers, e.offer);
+    return { E, bought, list, offer: D.emailOffers.find(x => x.id === e.offer) };
+  }
+  function geoScore(dec) {
+    const g = (dec.r4 || {}).geo || [];
+    let share = 0.02, spam = false, blocked = false;
+    g.forEach(id => { const t = D.geoTactics.find(x => x.id === id); if (!t) return; if (t.good > 0) share += 0.055 * t.good; if (id === 'g5' || id === 'g6') spam = true; if (id === 'g7') blocked = true; });
+    if (spam) share *= 0.5; if (blocked) share = 0;
+    return { share, spam, blocked };
+  }
+  function ethicsOf(dec) { return ((dec.r4 || {}).ethics) || {}; }
 
   function simulate(round, dec, prev) {
     dec = dec || {};
@@ -137,6 +196,9 @@ MP.ENGINE = (function () {
       Object.keys(k.seg).forEach(sg => add(sg, 'Paid search', clicks * k.seg[sg], k.intent === 'Transactional' ? 1.2 : (k.intent === 'Commercial' ? 1.05 : 0.75), (1 - k.rel) * 0.16));
     });
 
+    const mixF = round >= 3 ? 0.9 + 0.2 * pillarScore(dec) : 1;
+    const eth = round >= 4 ? ethicsOf(dec) : {};
+    const creatorF = eth.x3 === 'hide' ? 0.55 : 1; // ASCI complaint: the unlabelled post is taken down
     // ---- Paid social ----
     if (plan.social > 0) {
       const w = {};
@@ -151,7 +213,7 @@ MP.ENGINE = (function () {
       SK.forEach((s, i) => {
         const b = plan.social * w[s];
         const q = contentQuality(dec, s);
-        const n = D.rates['Paid social'][s] * Math.pow(b / 1000, 0.9) * (0.75 + 0.5 * q) * jitter(round * 7 + i);
+        const n = D.rates['Paid social'][s] * Math.pow(b / 1000, 0.9) * (0.75 + 0.5 * q) * mixF * (round >= 4 && ethicsOf(dec).x2 === 'skip' ? 1.05 : 1) * jitter(round * 7 + i);
         clicks += n; add(s, 'Paid social', n, 1, -0.04 * (q - 0.5));
       });
       spend += plan.social;
@@ -165,7 +227,7 @@ MP.ENGINE = (function () {
       let clicks = 0;
       SK.forEach((s, i) => {
         const b = plan.creator * c.mix[s];
-        const n = D.rates.Creators[s] * Math.pow(b / 1000, 0.9) * (0.8 + 0.4 * contentQuality(dec, s)) * jitter(round * 13 + i);
+        const n = D.rates.Creators[s] * Math.pow(b / 1000, 0.9) * (0.8 + 0.4 * contentQuality(dec, s)) * mixF * creatorF * jitter(round * 13 + i);
         clicks += n; add(s, 'Creators', n, 1, 0);
       });
       spend += plan.creator;
@@ -182,13 +244,15 @@ MP.ENGINE = (function () {
       if (has(st.seo, 's8')) orgMul *= 1.03;
     }
     orgMul *= 1 + 0.25 * Math.min(1, plan.content / 100000);
-    const penalty = (round === 3 && (dec.r2 || {}).blackHat === true);
-    if (penalty) orgMul *= 0.35;
+    const penalty = (round >= 3 && (dec.r2 || {}).blackHat === true);
+    const penF = round === 3 ? 0.35 : 0.6;
+    if (penalty) orgMul *= penF;
+    if (round >= 4 && geoScore(dec).spam) orgMul *= 0.85;
     SK.forEach(s => add(s, 'Organic search', baseOrganic[s] * orgMul * jitter(round * 3 + s.length), 1, 0));
     // blog launched in R1 (only discoverable when robots.txt allows it)
     if (round >= 1 && has(st.fixes, 'f3')) {
       const crawl = (round >= 2 && has(st.seo, 's1')) ? 1 : 0.08;
-      const n = 2600 * crawl * (penalty ? 0.35 : 1);
+      const n = 2600 * crawl * (penalty ? penF : 1);
       add('brewer', 'Organic search', n * 0.45, 0.6, 0); add('pro', 'Organic search', n * 0.4, 0.6, 0); add('student', 'Organic search', n * 0.15, 0.6, 0);
     }
     const rankings = [];
@@ -197,7 +261,8 @@ MP.ENGINE = (function () {
         const k = D.keywords.find(x => x.id === id); if (!k) return;
         const r = rankFor(k, page, round, dec, st, plan);
         let clicks = k.vol * ctrAt(r.pos) * (has(st.seo, 's9') ? 1.1 : 1) * (has(st.seo, 's7') ? 1.1 : 1);
-        if (penalty) clicks *= 0.2;
+        if (penalty) clicks *= penF * 0.6;
+        if (page !== 'blog' && (dec.r2 || {}).onpage) clicks *= 0.85 + 0.3 * onpageCheck(dec).score;
         const pvMul = page === 'blog' ? 0.6 : page === 'compare' ? 0.95 : 1.25;
         Object.keys(k.seg).forEach(sg => add(sg, 'Organic search', clicks * k.seg[sg], pvMul, (1 - k.rel) * 0.2));
         rankings.push({ id, kw: k.kw, page, pos: r.pos, canRank: r.canRank, reason: r.reason, clicks, prevPos: k.you });
@@ -206,9 +271,16 @@ MP.ENGINE = (function () {
 
     // ---- Email & WhatsApp (owned / retention) ----
     const prevBuyers = prev ? prev.buyersBySeg : { pro: 120, student: 90, brewer: 60, gifter: 30, cafe: 4 };
-    const emailBoost = 1 + 0.45 * Math.min(1, plan.email / 80000);
+    const em = round >= 4 ? emailFactor(dec) : null;
+    let emailBoost = 1 + 0.45 * Math.min(1, plan.email / 80000);
+    if (em) emailBoost *= (0.6 + 0.8 * em.E) * (em.bought || eth.x1 === 'use' ? 0.6 : 1);
     SK.forEach(s => add(s, 'Email & WhatsApp', (prevBuyers[s] || 0) * 2.2 * emailBoost + plan.email / 1000 * 5 * (s === 'student' ? 0.5 : 1), 1.1, 0));
     spend += plan.email + plan.content + plan.pr;
+
+    // ---- AI answer engines (GEO) ----
+    const ai = round >= 4 ? geoScore(dec) : { share: round >= 0 ? 0.015 : 0.01 };
+    const aiMix = { pro: 0.45, brewer: 0.33, gifter: 0.1, cafe: 0.06, student: 0.06 };
+    SK.forEach(s => add(s, 'AI answers', 9000 * ai.share * aiMix[s], 1.15, 0));
 
     // ---- Direct & referral ----
     const direct = { pro: 900, student: 700, brewer: 450, gifter: 300, cafe: 60 };
@@ -217,7 +289,8 @@ MP.ENGINE = (function () {
     const refMix = { pro: 0.4, brewer: 0.25, gifter: 0.2, student: 0.1, cafe: 0.05 };
     SK.forEach(s => add(s, 'Referral', refBase * refMix[s], 1.15, 0));
 
-    const trust = 1 + 0.10 * Math.min(1, plan.pr / 80000);
+    let trust = 1 + 0.10 * Math.min(1, plan.pr / 80000);
+    if (eth.x1 === 'use') trust *= 0.95; if (eth.x2 === 'skip') trust *= 0.97; if (eth.x4 === 'fake') trust *= 0.92;
 
     // ---- Funnel ----
     const agg = {}; SK.forEach(s => agg[s] = { sessions: 0, bounces: 0, pv: 0, atc: 0, co: 0, pur: 0, rev: 0 });
@@ -249,7 +322,7 @@ MP.ENGINE = (function () {
     let repeatOrders = 0, repeatRev = 0;
     const repeatBySeg = {};
     SK.forEach(s => {
-      const rate = S[s].repeat * st.repeat * (1 + 0.35 * Math.min(1, plan.email / 80000));
+      const rate = S[s].repeat * st.repeat * (1 + 0.35 * Math.min(1, plan.email / 80000)) * (em ? (0.8 + 0.5 * em.E) * (em.bought ? 0.85 : 1) : 1);
       const n = (prevBuyers[s] || 0) * clamp(rate, 0, 0.8);
       repeatBySeg[s] = n; repeatOrders += n; repeatRev += n * S[s].aov * st.aovMul;
     });
@@ -300,5 +373,5 @@ MP.ENGINE = (function () {
     return { sessions: n, bounce, pages: 1 + (1 - bounce) * 3.1, duration: 6 + (1 - bounce) * 175, orders: pur, revenue: rev, conv: n ? pur / n : 0 };
   }
 
-  return { simulate, runAll, slice, planFor, AD_COPY, BID, rankFor, ctrAt, contentQuality, siteState, DEFAULTS };
+  return { simulate, runAll, slice, planFor, AD_COPY, BID, rankFor, ctrAt, contentQuality, siteState, DEFAULTS, personaScore, onpageCheck, pillarScore, emailFactor, geoScore };
 })();

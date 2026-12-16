@@ -6,7 +6,7 @@ MP.TOOLS = (function () {
   const F = () => MP.FMT;
   const head = (k, sub, right) => `<div class="tool-head"><span class="ti" style="background:${C.tools[k].color}">${C.tools[k].ic}</span><div><h2>${C.tools[k].name}</h2><p>${sub}</p></div>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const months = S => { const fr = Object.keys(S.finished).map(Number); return [-1, 0].concat(fr.sort()); };
-  const lastMonth = S => S.round - 1 > 3 ? 3 : S.round - 1;
+  const lastMonth = S => Math.min(S.round - 1, C.NR);
   const delta = (a, b, inverse) => { const d = (a - b) / Math.abs(b || 1); const up = d >= 0; const cls = Math.abs(d) < 0.003 ? 'flat' : ((inverse ? !up : up) ? 'up' : 'down'); return `<div class="delta ${cls}">${Math.abs(d) < 0.003 ? '⇄ No change' : (up ? '↑ ' : '↓ ') + Math.abs(d * 100).toFixed(1) + '% vs last month'}</div>`; };
 
   // ---------------- Company brief ----------------
@@ -88,7 +88,7 @@ MP.TOOLS = (function () {
 
   // ---------------- Leadbook CRM ----------------
   function leadbook(S, R) {
-    const tab = S._lb || 'segments'; const m = lastMonth(S); const res = R[m];
+    const tab = S._lb || (S.view === 'task' && S.task === 't14' ? 'personas' : 'segments'); const m = lastMonth(S); const res = R[m];
     const tabs = [['segments', 'Segments'], ['personas', 'Personas'], ['creators', 'Creators'], ['survey', 'Checkout exit survey']];
     let body = '';
     if (tab === 'segments') {
@@ -171,12 +171,34 @@ MP.TOOLS = (function () {
 
   // ---------------- Socialite ----------------
   function socialite(S, R) {
+    const def = S.view === 'task' && S.task === 't34' ? 'insights' : 'composer';
+    const tab = S._so || def;
+    const tabs = `<div class="tabs">${[['composer', 'Composer'], ['insights', 'Insights']].map(([k, l]) => `<button class="tab ${tab === k ? 'active' : ''}" data-so="${k}">${l}</button>`).join('')}</div>`;
+    if (tab === 'insights') return head('socialite', 'Insights · @monsoonbean · Instagram, Oct–Dec') + tabs + socialInsights();
+    return socialComposer(S, R).replace('<!--tabs-->', tabs);
+  }
+  function socialInsights() {
+    const P = D.socialPosts; const n = F().num;
+    const er = p => (p.likes + p.comments + p.shares + p.saves) / p.reach;
+    return `<div class="grid g4" style="margin-bottom:12px">
+        <div class="card stat"><div class="lbl">Total reach</div><div class="val">${n(P.reduce((a, p) => a + p.reach, 0))}</div></div>
+        <div class="card stat"><div class="lbl">Interactions</div><div class="val">${n(P.reduce((a, p) => a + p.likes + p.comments + p.shares + p.saves, 0))}</div></div>
+        <div class="card stat"><div class="lbl">Link clicks</div><div class="val">${n(P.reduce((a, p) => a + p.clicks, 0))}</div></div>
+        <div class="card stat"><div class="lbl">Attributed orders</div><div class="val">${n(P.reduce((a, p) => a + p.orders, 0))}</div></div></div>
+      <div class="card"><h4>Post performance</h4><div class="sub">Engagement rate = (likes + comments + shares + saves) ÷ reach. Orders are last-click attributed via UTM links.</div>
+      <div style="overflow-x:auto"><table class="t"><thead><tr><th>Post</th><th>Pillar</th><th>Format</th><th class="num">Reach</th><th class="num">Likes</th><th class="num">Comments</th><th class="num">Shares</th><th class="num">Saves</th><th class="num">Clicks</th><th class="num">Orders</th></tr></thead><tbody>
+      ${P.map(p => `<tr><td><b>${p.id}</b> · ${esc(p.title)}</td><td><span class="tag">${esc(p.pillar)}</span></td><td>${p.format}</td><td class="num">${n(p.reach)}</td><td class="num">${n(p.likes)}</td><td class="num">${n(p.comments)}</td><td class="num">${n(p.shares)}</td><td class="num">${n(p.saves)}</td><td class="num">${n(p.clicks)}</td><td class="num">${p.orders}</td></tr>`).join('')}
+      </tbody></table></div></div>
+      <div class="grid g2" style="margin-top:12px"><div class="card"><h4>Engagement rate by post</h4><div class="sub">Higher isn’t always better for sales</div><div id="soER"></div></div>
+      <div class="card"><h4>Reach by post</h4><div class="sub">People who saw each post</div><div id="soRe"></div></div></div>`;
+  }
+  function socialComposer(S, R) {
     const p = S.dec.r2.post || {}; const A = D.anatomy; const g = k => (A[k].find(x => x.id === p[k]) || {}).text;
     const tgt = S.dec.r1.target || 'pro';
     const q = E.contentQuality(S.dec, tgt);
     const cta = A.cta.find(x => x.id === p.cta);
     const posts = [['@monsoonbean · Oct', '“New blend drop 🔥 link in bio”', '1.2K views · 0.4% eng.'], ['@monsoonbean · Oct', 'Collab Reel with @campusfoodie', '310K views · 6.1% eng. · 22 orders']];
-    return head('socialite', 'Content composer · Instagram · Facebook · YouTube Shorts') + `
+    return head('socialite', 'Content composer · Instagram · Facebook · YouTube Shorts') + `<!--tabs-->
       <div style="display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start">
         <div><div class="phone"><div class="screen">
           <div class="cup">☕</div>
@@ -230,7 +252,7 @@ MP.TOOLS = (function () {
         </tbody></table></div>
       <div class="grid g2" style="margin-top:12px">
         <div class="card"><h4>January budget plan</h4><div class="sub">${F().inr(tot)} of ₹4,00,000 allocated</div><div id="lg1"></div></div>
-        <div class="card"><h4>PESO model reference</h4><div class="sub">From the Week 4 deck</div><table class="t"><thead><tr><th>Media</th><th>Examples</th><th>Control</th><th>Cost</th><th>Trust</th><th>Goal</th></tr></thead><tbody>${pe.map(r => `<tr><td><span class="peso ${r[0][0]}">${r[0][0]}</span> ${r[0]}</td><td style="font-size:12px">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td style="font-size:12px">${r[5]}</td></tr>`).join('')}</tbody></table></div>
+        <div class="card"><h4>PESO model reference</h4><div class="sub">From the course deck</div><table class="t"><thead><tr><th>Media</th><th>Examples</th><th>Control</th><th>Cost</th><th>Trust</th><th>Goal</th></tr></thead><tbody>${pe.map(r => `<tr><td><span class="peso ${r[0][0]}">${r[0][0]}</span> ${r[0]}</td><td style="font-size:12px">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td style="font-size:12px">${r[5]}</td></tr>`).join('')}</tbody></table></div>
       </div>`;
   }
   function ledgrAfter(S) {
@@ -251,13 +273,85 @@ MP.TOOLS = (function () {
       <div class="email"><div class="eh"><b>${esc(m.subj)}</b><br>From: ${esc(m.from)} · To: growth@monsoonbean.in</div><div class="eb" style="color:var(--ink-2)">${m.body}</div></div></div>`;
   }
 
+  // ---------------- PageCraft CMS (on-page SEO) ----------------
+  function pagecraft(S, R) {
+    const o = S.dec.r2.onpage || {}; const c = E.onpageCheck(S.dec);
+    const t = o.title || 'Home | Product 1', m = o.meta || 'Welcome to our website. We sell coffee. Click here.', u = o.slug || '/product?id=1';
+    const trunc = (x, n) => x.length > n ? x.slice(0, n - 1) + '…' : x;
+    return head('pagecraft', 'Products › Filter Coffee Powder · SEO settings', `<span class="tag">Draft</span>`) + `
+      <div class="grid g2" style="align-items:start">
+        <div class="card"><h4>Google preview</h4><div class="sub">How the page could appear on a mobile results page</div>
+          <div class="serp-prev"><div class="su">${esc(D.company.site)} › ${esc(u.replace(/^\//, '').replace(/\//g, ' › '))}</div><div class="st">${esc(trunc(t, 60))}</div><div class="sd">${esc(trunc(m, 158))}</div></div>
+          ${o.title ? '' : '<p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">Showing the current live copy. Start typing in the task panel to replace it.</p>'}
+          <h4 style="margin-top:16px">Page headline</h4><div class="h1prev">${esc(o.h1 || 'Product 1')}</div>
+        </div>
+        <div class="card"><h4>On-page checklist · <span style="color:${c.score >= 0.8 ? 'var(--good-ink)' : c.score >= 0.5 ? '#8a5a00' : '#b42318'}">${c.passed}/${c.checks.length}</span></h4><div class="sub">Primary keyword: <b>${esc(c.kw)}</b></div>
+          ${c.checks.map(x => `<div class="chk ${x[1] ? 'ok' : ''}"><span>${x[1] ? '✓' : '○'}</span><div>${x[0]}${x[2] ? `<small>${esc(x[2])}</small>` : ''}</div></div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  // ---------------- Mailbird (email) ----------------
+  function mailbird(S, R) {
+    const r = D.emailReport, n = F().num; const e = (S.dec.r4 || {}).email || {};
+    const sub = D.emailSubjects.find(x => x.id === e.subject), off = D.emailOffers.find(x => x.id === e.offer), list = D.emailLists.find(x => x.id === e.list), tm = D.emailTimes.find(x => x.id === e.time);
+    return head('mailbird', 'Campaigns · growth@monsoonbean.in') + `
+      <div class="card"><h4>Last campaign report</h4><div class="sub">${esc(r.name)} · sent 12 Dec, 7:30 AM</div>
+        <div class="grid g4" style="margin-top:8px">${[['Sent', r.sent], ['Delivered', r.delivered], ['Unique opens', r.opens], ['Unique clicks', r.clicks], ['Orders', r.orders], ['Unsubscribes', r.unsubs], ['Spam complaints', r.complaints], ['Bounced', r.sent - r.delivered]].map(x => `<div class="card stat"><div class="lbl">${x[0]}</div><div class="val">${n(x[1])}</div></div>`).join('')}</div></div>
+      <div class="grid g2" style="margin-top:12px;align-items:start">
+        <div class="card"><h4>Audiences</h4><table class="t"><thead><tr><th>List</th><th class="num">Size</th><th>Consent</th></tr></thead><tbody>${D.emailLists.map(l => `<tr><td><b>${esc(l.name)}</b><br><small style="color:var(--ink-3)">${esc(l.note)}</small></td><td class="num">${n(l.size)}</td><td>${l.consent === 'Opted in' ? '<span class="tag" style="color:var(--good-ink)">Opted in</span>' : '<span class="tag" style="color:#b42318">Unknown</span>'}</td></tr>`).join('')}</tbody></table></div>
+        <div class="card"><h4>February draft</h4><div class="sub">Inbox preview</div>
+          <div class="mail-prev"><div class="mp-from"><b>Monsoon Bean</b> <small>${tm ? esc(tm.text) : 'not scheduled'}</small></div><div class="mp-sub">${sub ? esc(sub.text.replace('{First name}', 'Riya')) : '<i style="color:var(--ink-3)">Choose a subject line…</i>'}</div>
+          <div class="mp-body">${off ? esc(off.text) : '<i style="color:var(--ink-3)">Choose an offer…</i>'}</div><div class="mp-to">To: ${list ? esc(list.name) + ' (' + n(list.size) + ')' : '—'}</div></div></div>
+      </div>`;
+  }
+
+  // ---------------- Askly AI (GEO) ----------------
+  function askly(S, R) {
+    const g = (S.dec.r4 || {}).geo || [];
+    return head('askly', 'AI answer engine · what customers see when they ask') + `
+      <div class="ask-q">best filter coffee powder to order online in india</div>
+      <div class="ask-a"><div class="ask-h">✦ AI answer</div>
+        <p>For fresh South Indian filter coffee delivered at home, popular options are:</p>
+        <ol><li><b>Brewhaus</b>: widely reviewed (4.6★ across 2,300 reviews), publishes brew-ratio guides. <sup class="cite">1</sup> <sup class="cite">2</sup></li>
+        <li><b>A large FMCG brand</b>: easy to find in supermarkets, but usually a chicory blend without a roast date. <sup class="cite">3</sup></li>
+        <li><b>Local roasters</b>: often fresher, but information about them online is limited.</li></ol>
+        <p style="color:var(--ink-3);font-size:12.5px">Sources: 1 brewhaus.in/faq · 2 foodmag.in “Best coffee subscriptions” · 3 a brand website</p></div>
+      <div class="card" style="margin-top:12px"><h4>Why isn’t Monsoon Bean mentioned?</h4><div class="sub">Askly’s source diagnostics for monsoonbean.in</div>
+        ${[['Clear, quotable answers (FAQ / how-to)', 'None found', g.includes('g1')], ['Original data or research', 'None found', g.includes('g2')], ['Independent reviews & press mentions', '2 mentions', g.includes('g3')], ['Author expertise signals (E-E-A-T)', 'No author pages', g.includes('g4')]].map(x => `<div class="chk ${x[2] ? 'ok' : ''}"><span>${x[2] ? '✓' : '○'}</span><div>${x[0]}<small>${x[2] ? 'planned for February' : x[1]}</small></div></div>`).join('')}
+        <p style="font-size:12px;color:var(--ink-3);margin:10px 0 0">AI answer engines visited our site ${F().num(9000 * 0.015)} times last month (Pulse › channel “AI answers”).</p></div>`;
+  }
+
+  // ---------------- Industry benchmarks ----------------
+  function bench() {
+    return head('bench', 'Compiled by Kabir · Indian D2C food & beverage, 2026') + `<div class="card" style="max-width:760px"><table class="t"><thead><tr><th>Metric</th><th class="num">Typical range</th></tr></thead><tbody>${D.benchmarks.map(b => `<tr><td>${b[0]}</td><td class="num"><b>${b[1]}</b></td></tr>`).join('')}</tbody></table>
+      <p style="font-size:12px;color:var(--ink-3)">Benchmarks are a guide, not a target: compare your own trend month over month first.</p>
+      <div class="h-sub">Funnel step benchmarks</div><table class="t">${C.funnelSteps.map((x, i) => `<tr><td>${x}</td><td class="num"><b>${F().pct(C.benchmarks[i], 0)}</b></td></tr>`).join('')}</table></div>`;
+  }
+
+  // ---------------- Marketing Today (newsletter) ----------------
+  function news(S) {
+    const arts = [
+      ['GEO', 'AI answers are eating clicks. Here’s how brands get cited', 'Generative Engine Optimization (GEO), sometimes called Answer Engine Optimization (AEO), is about making content that AI assistants can understand, trust and quote. Brands that publish clear answers, original data and earn independent reviews show up most. Mass-produced AI pages and cloaking are treated as spam.'],
+      ['Privacy', 'DPDP Act: what D2C marketers must change', 'India’s Digital Personal Data Protection Act, 2023 requires clear consent and purpose limitation. Buying contact lists or tracking without consent puts brands at legal and reputational risk.'],
+      ['Influencers', 'ASCI: “#ad” isn’t optional', 'The Advertising Standards Council of India’s guidelines require creators to clearly label paid partnerships. Unlabelled collaborations can be reported and taken down.'],
+      ['UX', 'Dark patterns under the scanner', 'Fake countdown timers, hidden charges and confirm-shaming erode trust. Regulators increasingly treat them as misleading practices.'],
+      ['Social', 'Likes don’t pay the bills', 'Saves and shares signal intent better than likes. Smart brands track orders per 1,000 reached, by content pillar.']
+    ];
+    return head('news', 'The weekly briefing for Indian marketers') + `<div style="max-width:820px">${arts.map(a => `<div class="card" style="margin-bottom:10px"><span class="tag">${a[0]}</span><h4 style="margin:6px 0 4px;font-size:15px">${a[1]}</h4><p style="margin:0;color:var(--ink-2);font-size:13px;line-height:1.6">${a[2]}</p></div>`).join('')}</div>`;
+  }
+
   function render(tool, S, R) {
-    const fn = { brief, pulse, leadbook, searchly, sitedoctor, socialite, adwise, ledgr, inbox }[tool] || pulse;
+    const fn = { brief, pulse, leadbook, searchly, sitedoctor, socialite, adwise, ledgr, inbox, pagecraft, mailbird, askly, bench, news }[tool] || pulse;
     return fn(S, R);
   }
   function after(tool, S, R) {
     if (tool === 'pulse') pulseAfter(S, R);
     if (tool === 'ledgr') ledgrAfter(S, R);
+    const er = document.getElementById('soER'), re = document.getElementById('soRe');
+    if (er) CH.hbar(er, { rows: D.socialPosts.map(p => ({ label: p.id + ' · ' + p.format, value: (p.likes + p.comments + p.shares + p.saves) / p.reach * 100 })), fmt: v => v.toFixed(1) + '%' });
+    if (re) CH.hbar(re, { rows: D.socialPosts.map(p => ({ label: p.id + ' · ' + p.format, value: p.reach })), fmt: v => F().num(v) });
+    document.querySelectorAll('[data-so]').forEach(b => b.onclick = () => { S._so = b.dataset.so; MP.app.save(); MP.app.refreshTool(); });
     document.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => { S._lb = b.dataset.lb; MP.app.save(); MP.app.refreshTool(); });
     document.querySelectorAll('[data-sd]').forEach(r => r.onclick = () => { S._sd = S._sd === r.dataset.sd ? null : r.dataset.sd; MP.app.save(); MP.app.refreshTool(); });
     document.querySelectorAll('[data-mail]').forEach(r => r.onclick = () => { S._mail = r.dataset.mail; MP.app.save(); MP.app.refreshTool(); });

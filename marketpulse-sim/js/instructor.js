@@ -6,12 +6,12 @@ MP.INSTRUCTOR = (function () {
   function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 
   const CLO = [
-    { n: 1, name: 'Principles of digital vs traditional marketing', qs: ['q18', 'q21', 'q22', 'q32'], dec: [] },
-    { n: 2, name: 'Digital marketing as a business strategy', qs: [], dec: [], biz: true },
+    { n: 1, name: 'Principles of digital vs traditional marketing', qs: ['q18', 'q21', 'q22', 'q32', 'q41', 'qj1', 'qj2', 'qj3', 'qj4', 'qj5', 'qj6'], dec: [] },
+    { n: 2, name: 'Digital marketing as a business strategy', qs: ['q52', 'q53', 'q54'], dec: [4], biz: true },
     { n: 3, name: 'Segments, products vs services, B2B vs B2C', qs: ['q17'], dec: [1] },
-    { n: 4, name: 'Design, set up & monitor campaign metrics', qs: ['q33', 'q34', 'q35', 'q36', 'q37', 'q38'], dec: [3] },
-    { n: 5, name: 'Social media & digital platforms (search, social)', qs: ['q23', 'q24', 'q25', 'q26', 'q27', 'q28', 'q29', 'q30', 'q31'], dec: [2] },
-    { n: 6, name: 'Marketing analytics & measuring effectiveness', qs: ['q11', 'q12', 'q13', 'q14', 'q15', 'q16'], dec: [] }
+    { n: 4, name: 'Design, set up & monitor campaign metrics', qs: ['q33', 'q34', 'q35', 'q36', 'q37', 'q38', 'q47', 'q48', 'q49'], dec: [3] },
+    { n: 5, name: 'Social media & digital platforms (search, social)', qs: ['q23', 'q24', 'q25', 'q26', 'q27', 'q28', 'q29', 'q30', 'q31', 'q42', 'q43', 'q50', 'q51'], dec: [2] },
+    { n: 6, name: 'Marketing analytics & measuring effectiveness', qs: ['q11', 'q12', 'q13', 'q14', 'q15', 'q16', 'q44', 'q45', 'q46'], dec: [] }
   ];
 
   function cloMastery(S, R, roundScore) {
@@ -28,7 +28,7 @@ MP.INSTRUCTOR = (function () {
 
   function demoClass() {
     const r = rnd(42); const names = [];
-    for (let i = 1; i <= 24; i++) { const skill = 0.35 + r() * 0.6; const s = [1, 2, 3].map(k => Math.round(Math.max(18, Math.min(97, skill * 100 + (r() - 0.5) * 22 + k * 3)))); names.push({ g: 'Group ' + i, s, roas: (0.5 + skill * 4.6 + (r() - 0.5)).toFixed(2), bh: r() < 0.21, tgt: ['pro', 'pro', 'brewer', 'student', 'pro', 'gifter'][Math.floor(r() * 6)] }); }
+    for (let i = 1; i <= 24; i++) { const skill = 0.35 + r() * 0.6; const s = [1, 2, 3, 4].map(k => Math.round(Math.max(18, Math.min(97, skill * 100 + (r() - 0.5) * 22 + k * 3)))); names.push({ g: 'Group ' + i, s, roas: (0.5 + skill * 4.6 + (r() - 0.5)).toFixed(2), bh: r() < 0.21, tgt: ['pro', 'pro', 'brewer', 'student', 'pro', 'gifter'][Math.floor(r() * 6)] }); }
     return names;
   }
   function qAccuracy() { const r = rnd(7); const diff = { q14: 0.42, q12: 0.55, q33: 0.61, q36: 0.48, q37: 0.52, q38: 0.58, q18: 0.63, q24: 0.66, q25: 0.6, q27: 0.71, q16: 0.77 }; return C.Q.map(q => ({ q, v: Math.round(100 * Math.max(0.3, Math.min(0.97, (diff[q.id] || 0.78) + (r() - 0.5) * 0.12))) })); }
@@ -38,7 +38,7 @@ MP.INSTRUCTOR = (function () {
     const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
     const finals = cls.map(c => avg(c.s));
     const heat = v => v >= 80 ? '#cce3fd' : v >= 65 ? '#84b9f3' : v >= 50 ? '#fde0ad' : '#f9c4a8';
-    const map = [['Weeks 1–2 · STP, 4P/7P, value', 'Task 1.2 (target, positioning), Leadbook segments & 12-month value'], ['Week 3 · Attention economy, Spotify/YouTube case', 'Creator choice; reach ≠ intent (campus creator trap)'], ['Week 4 · Funnel, AIDA, personas, moments of truth, PESO', 'Task 1.1 leaky funnel; Task 1.3 ZMOT/TMOT & site fixes; Task 3.1 PESO budget'], ['Week 5 · SEO pillars: crawling, indexing, ranking', 'Task 2.2: robots.txt, noindex, canonicals, internal links'], ['Week 5B · On/off-page, white vs black hat', 'RankRocket offer → manual action in Round 3'], ['Week 6 · Keywords: volume, KD, CPC, intent, gap/overlap', 'Task 2.1 keyword map with intent-to-page matching'], ['Week 6B · Content anatomy, mobile SEO, CWV', 'Task 2.3 Socialite post; LCP/CLS/interstitial fixes'], ['Sessions 10–13 · SEM, social, analytics, Assignment 3', 'Task 3.2 campaign setup; Task 3.3 CTR/CPC/CPM/CPA/ROAS']];
+    const map = [['STP, 4P/7P, value', 'Task 1.2 (target, positioning), Leadbook segments & 12-month value'], ['Attention economy, Spotify/YouTube case', 'Creator choice; reach ≠ intent (campus creator trap)'], ['Funnel, AIDA, personas, moments of truth, PESO', 'Task 1.1 leaky funnel; Task 1.3 ZMOT/TMOT & site fixes; Task 3.1 PESO budget'], ['SEO pillars: crawling, indexing, ranking', 'Task 2.2: robots.txt, noindex, canonicals, internal links'], ['On/off-page, white vs black hat', 'RankRocket offer → manual action in Round 3'], ['Keywords: volume, KD, CPC, intent, gap/overlap', 'Task 2.1 keyword map with intent-to-page matching'], ['Content anatomy, mobile SEO, CWV', 'Task 2.3 Socialite post; LCP/CLS/interstitial fixes'], ['SEM, social, analytics, Assignment 3', 'Task 3.2 campaign setup; Task 3.3 CTR/CPC/CPM/CPA/ROAS; Task 3.4 social insights'], ['Assignments 1 & 2: journey map, persona', 'Task 1.3 journey map; Task 1.4 persona builder'], ['On-page SEO', 'Task 2.4 PageCraft title, meta, H1, slug'], ['Email marketing', 'Task 4.1 Mailbird retention campaign'], ['GEO / AEO, future of search', 'Task 4.2 Askly AI tactics'], ['Privacy, ethics & regulation', 'Task 4.3 DPDP, ASCI, dark patterns'], ['Strategy & measurement', 'Task 4.4 board memo, north-star metric']];
     return `<div class="page">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="concept">Instructor console · demo data</div><h1>SMCC2141 · Section DT2 · MarketPulse</h1><p class="lead">A sample class of 24 groups. In a live deployment this view would be fed by each group’s submissions.</p></div>
         <span style="flex:1"></span><button class="btn" onclick="MP.app.go('office')">← Back to simulation</button><button class="btn primary" onclick="MP.INSTRUCTOR.demoAll()">▶ Demo: auto-play all rounds</button></div>
@@ -55,7 +55,7 @@ MP.INSTRUCTOR = (function () {
           <p style="font-size:12px;color:var(--ink-3);margin-top:8px">Weakest: ${acc.slice().sort((a, b) => a.v - b.v).slice(0, 3).map(a => `<b>${a.q.id.toUpperCase()}</b> (${esc(a.q.concept)})`).join(', ')}</p></div>
       </div>
       <div class="card" style="margin-top:12px"><h4>Groups</h4><div class="sub">Round scores, final ROAS and notable decisions</div>
-        <table class="t"><thead><tr><th>Group</th><th class="num">R1</th><th class="num">R2</th><th class="num">R3</th><th class="num">Final</th><th class="num">Jan ROAS</th><th>R1 target</th><th>Flags</th></tr></thead><tbody>
+        <table class="t"><thead><tr><th>Group</th><th class="num">R1</th><th class="num">R2</th><th class="num">R3</th><th class="num">R4</th><th class="num">Final</th><th class="num">Feb ROAS</th><th>R1 target</th><th>Flags</th></tr></thead><tbody>
         ${cls.map((c, i) => `<tr><td><b>${c.g}</b></td>${c.s.map(v => `<td class="num">${v}</td>`).join('')}<td class="num"><b>${finals[i]}</b></td><td class="num">${c.roas}×</td><td>${D.segments[c.tgt].short}</td><td>${c.bh ? '<span class="sev Critical">Black hat</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
       <div class="grid g2" style="margin-top:12px">
         <div class="card"><h4>Syllabus → simulation map</h4><div class="sub">Every task traces back to a session in the course outline</div><table class="t">${map.map(m => `<tr><td style="width:44%"><b>${m[0]}</b></td><td>${m[1]}</td></tr>`).join('')}</table></div>
@@ -74,7 +74,7 @@ MP.INSTRUCTOR = (function () {
   function chunk(a, n) { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; }
   function after(S, R) {
     const el = document.getElementById('in1'); if (!el) return;
-    const finals = demoClass().map(c => Math.round(c.s.reduce((a, v) => a + v, 0) / 3));
+    const finals = demoClass().map(c => Math.round(c.s.reduce((a, v) => a + v, 0) / 4));
     const bands = [['85–100', 85, 101], ['70–84', 70, 85], ['55–69', 55, 70], ['40–54', 40, 55], ['< 40', 0, 40]];
     CH.hbar(el, { rows: bands.map(b => ({ label: b[0], value: finals.filter(v => v >= b[1] && v < b[2]).length })), fmt: v => v + (v === 1 ? ' group' : ' groups') });
   }
@@ -82,7 +82,7 @@ MP.INSTRUCTOR = (function () {
     const S = MP.app.state();
     if (!S.name || S.name === 'Instructor') { S.name = 'Demo Student'; S.team = 'Demo Group'; }
     const loop = () => {
-      if (S.round > 3) { S.view = 'debrief'; MP.app.save(); MP.app.render(); return; }
+      if (S.round > C.NR) { S.view = 'debrief'; MP.app.save(); MP.app.render(); return; }
       MP.app.autoplay(); setTimeout(() => { MP.app.runMonth(); setTimeout(loop, 3200); }, 300);
     };
     loop();

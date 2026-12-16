@@ -96,10 +96,10 @@ MP.DATA = (function () {
     cafe:    { Techbay: 0.35, Marinapur: 0.20, 'Old Kesarpur': 0.15, Hillcrest: 0.15, Deccanpur: 0.15 }
   };
 
-  const channels = ['Organic search', 'Paid search', 'Paid social', 'Creators', 'Email & WhatsApp', 'Direct', 'Referral'];
+  const channels = ['Organic search', 'Paid search', 'Paid social', 'Creators', 'Email & WhatsApp', 'AI answers', 'Direct', 'Referral'];
   // Bounce modifier by traffic channel (added to segment base)
   const channelBounce = { 'Organic search': -0.05, 'Paid search': -0.02, 'Paid social': 0.05, Creators: 0.07,
-    'Email & WhatsApp': -0.14, Direct: -0.10, Referral: -0.06 };
+    'Email & WhatsApp': -0.14, 'AI answers': -0.09, Direct: -0.10, Referral: -0.06 };
 
   // Sessions per ₹1,000 when the whole ₹1,000 reaches that segment
   const rates = {
@@ -259,16 +259,124 @@ MP.DATA = (function () {
   };
 
   const rivals = [
-    { name: 'Team Arabica', base: [64, 69, 72] },
-    { name: 'Decoction Squad', base: [58, 66, 75] },
-    { name: 'Funnel Vision', base: [71, 70, 68] },
-    { name: 'The ZMOTivators', base: [55, 61, 70] },
-    { name: 'Crawl Stars', base: [62, 73, 66] },
-    { name: 'Bounce Busters', base: [49, 57, 63] },
-    { name: 'PESO Pesos', base: [60, 59, 61] }
+    { name: 'Team Arabica', base: [64, 69, 72, 74] },
+    { name: 'Decoction Squad', base: [58, 66, 75, 77] },
+    { name: 'Funnel Vision', base: [71, 70, 68, 72] },
+    { name: 'The ZMOTivators', base: [55, 61, 70, 69] },
+    { name: 'Crawl Stars', base: [62, 73, 66, 64] },
+    { name: 'Bounce Busters', base: [49, 57, 63, 66] },
+    { name: 'PESO Pesos', base: [60, 59, 61, 58] }
+  ];
+
+  // ---------- Persona builder (Assignment 2) ----------
+  const personaOptions = {
+    age: [['18–24', ['student']], ['25–34', ['pro']], ['30–44', ['brewer']], ['45+', ['gifter']], ['30–50 (business owner)', ['cafe']]],
+    goals: [['Save time on weekday mornings', ['pro']], ['Café-quality taste at home', ['pro', 'brewer']], ['Try new origins & learn to brew', ['brewer']],
+      ['Give thoughtful, premium gifts', ['gifter']], ['Spend as little as possible', ['student']], ['Reliable monthly supply with GST invoice', ['cafe']]],
+    pains: [['Café runs cost ₹250 a day', ['pro']], ['Long, card-only checkouts', ['pro', 'gifter']], ['Stale supermarket coffee, no roast date', ['brewer']],
+      ['Late festive deliveries', ['gifter']], ['Tight monthly budget', ['student']], ['Inconsistent suppliers', ['cafe']]],
+    channels: [['Instagram Reels', ['pro', 'student']], ['LinkedIn', ['pro', 'cafe']], ['Google search', ['pro', 'brewer', 'gifter', 'cafe']],
+      ['YouTube long-form', ['brewer']], ['WhatsApp & Facebook', ['gifter']], ['Email', ['cafe']]],
+    motivator: [['Ease & speed', ['pro']], ['Lowest price', ['student']], ['Expertise & freshness', ['brewer']], ['Trust & presentation', ['gifter']], ['Reliability & price per kg', ['cafe']]],
+    type: [['Traditional buyer persona', ['cafe']], ['Digital consumer persona', ['pro', 'student', 'brewer', 'gifter']]]
+  };
+
+  // ---------- Customer journey map (Assignment 1) ----------
+  const touchpoints = [
+    { id: 'j1', text: 'Sees a morning-routine Reel featuring Monsoon Bean', stage: 'Stimulus' },
+    { id: 'j2', text: 'Googles “best coffee subscription india” and reads reviews', stage: 'ZMOT' },
+    { id: 'j3', text: 'Watches a YouTube brew test comparing three brands', stage: 'ZMOT' },
+    { id: 'j4', text: 'Lands on the product page, sees the price and UPI option', stage: 'FMOT' },
+    { id: 'j5', text: 'First brew tastes fresh; the box arrived in 2 days', stage: 'SMOT' },
+    { id: 'j6', text: 'Posts an unboxing story and refers a colleague', stage: 'TMOT' }
+  ];
+  const stages = ['Stimulus', 'ZMOT', 'FMOT', 'SMOT', 'TMOT'];
+
+  // ---------- Social media insights (Oct–Dec posts) ----------
+  const pillars = ['Brew guides', 'Customer reviews (UGC)', 'Behind the scenes', 'Offers & discounts', 'Memes & trends'];
+  const socialPosts = [
+    { id: 'P1', pillar: 'Brew guides', format: 'Reel', title: '3 mistakes ruining your decoction', reach: 42000, likes: 2100, comments: 140, shares: 380, saves: 920, clicks: 610, orders: 38 },
+    { id: 'P2', pillar: 'Offers & discounts', format: 'Static', title: 'Flat 20% off this weekend', reach: 18000, likes: 310, comments: 22, shares: 15, saves: 20, clicks: 420, orders: 21 },
+    { id: 'P3', pillar: 'Memes & trends', format: 'Reel', title: 'Me at 9 AM without coffee (trending audio)', reach: 96000, likes: 5200, comments: 310, shares: 900, saves: 120, clicks: 160, orders: 2 },
+    { id: 'P4', pillar: 'Customer reviews (UGC)', format: 'Carousel', title: '“Best filter coffee outside my amma’s kitchen”', reach: 21000, likes: 1150, comments: 96, shares: 140, saves: 410, clicks: 520, orders: 41 },
+    { id: 'P5', pillar: 'Behind the scenes', format: 'Reel', title: 'Roast day at our Chikmagalur partner estate', reach: 33000, likes: 1700, comments: 160, shares: 210, saves: 300, clicks: 240, orders: 9 },
+    { id: 'P6', pillar: 'Brew guides', format: 'Carousel', title: 'The perfect decoction ratio, step by step', reach: 26000, likes: 1240, comments: 88, shares: 260, saves: 980, clicks: 470, orders: 30 },
+    { id: 'P7', pillar: 'Offers & discounts', format: 'Story', title: 'Last day: free delivery', reach: 12000, likes: 140, comments: 5, shares: 4, saves: 8, clicks: 260, orders: 12 },
+    { id: 'P8', pillar: 'Customer reviews (UGC)', format: 'Reel', title: 'Subscribers rate our new Araku roast', reach: 30000, likes: 1480, comments: 120, shares: 190, saves: 360, clicks: 650, orders: 47 }
+  ];
+  const pillarValue = { 'Brew guides': 1, 'Customer reviews (UGC)': 1, 'Behind the scenes': 0.6, 'Offers & discounts': 0.55, 'Memes & trends': 0.1 };
+
+  // ---------- Email & WhatsApp (Round 4) ----------
+  const emailReport = { name: 'December newsletter · “New Araku roast is here”', sent: 18400, delivered: 17940, opens: 4126, clicks: 538, orders: 61, unsubs: 97, complaints: 6 };
+  const emailLists = [
+    { id: 'all', name: 'All subscribers', size: 18200, consent: 'Opted in', note: 'Everyone who signed up at checkout or via the quiz', f: 0.7 },
+    { id: 'lapsed', name: 'Lapsed subscribers (no order in 60+ days)', size: 3900, consent: 'Opted in', note: 'Bought at least twice, then paused', f: 1 },
+    { id: 'trial', name: 'Trial-box buyers (first order only)', size: 2600, consent: 'Opted in', note: 'Took the ₹399 first box, haven’t subscribed', f: 0.85 },
+    { id: 'bought', name: 'Purchased list: 50,000 “coffee lovers” numbers', size: 50000, consent: 'Unknown', note: 'Offered by a data broker for ₹8,000', f: 0 }
+  ];
+  const emailSubjects = [
+    { id: 'e1', text: '🔥🔥 FREE COFFEE!!! OPEN NOW 🔥🔥', f: 0.35 },
+    { id: 'e2', text: '{First name}, your next roast is ready: 2 days to café-perfect mornings', f: 1 },
+    { id: 'e3', text: 'Monsoon Bean Newsletter #14', f: 0.55 },
+    { id: 'e4', text: 'Your order has shipped', f: 0.15, deceptive: true }
+  ];
+  const emailTimes = [{ id: 'tm1', text: 'Tuesday, 7:30 AM', f: 1 }, { id: 'tm2', text: 'Saturday, 3:00 PM', f: 0.75 }, { id: 'tm3', text: 'Friday, 11:45 PM', f: 0.45 }];
+  const emailOffers = [
+    { id: 'o1', text: 'No offer: just the new roast story', f: 0.65 },
+    { id: 'o2', text: 'Free brass filter with any 3-month plan', f: 1 },
+    { id: 'o3', text: '50% off everything, this week only', f: 0.8, aov: 0.9 },
+    { id: 'o4', text: 'Refer a friend: you both get a free bag', f: 0.85 }
+  ];
+
+  // ---------- GEO / AEO (Round 4) ----------
+  const geoTactics = [
+    { id: 'g1', title: 'Add an FAQ section with direct, 2-sentence answers + FAQ schema', good: 1, note: 'AI engines lift clear, structured answers.' },
+    { id: 'g2', title: 'Publish original data: “We tested 40 decoction ratios”', good: 1, note: 'Unique facts earn citations.' },
+    { id: 'g3', title: 'Get reviewed on trusted third-party sites and food publications', good: 0.9, note: 'Engines trust independent sources.' },
+    { id: 'g4', title: 'Add author bios with certified-barista credentials (E-E-A-T)', good: 0.8, note: 'Experience & expertise signals.' },
+    { id: 'g5', title: 'Mass-generate 50 AI-written pages targeting every coffee query', good: -1, note: 'Scaled low-value content is spam.' },
+    { id: 'g6', title: 'Show AI crawlers a keyword-packed page that humans never see', good: -1, note: 'That is cloaking.' },
+    { id: 'g7', title: 'Block all AI crawlers in robots.txt', good: -0.5, note: 'You disappear from AI answers.' }
+  ];
+
+  // ---------- Privacy & ethics (Round 4) ----------
+  const ethics = [
+    { id: 'x1', who: 'farah', title: 'The broker list', text: 'A data broker offers 50,000 WhatsApp numbers of “coffee lovers” for ₹8,000. Farah wants to blast them the January offer.',
+      options: [['use', 'Buy the list and send the offer'], ['decline', 'Decline: message only people who opted in']], good: 'decline', lesson: 'Messaging people without their consent breaks India’s DPDP Act, 2023 and WhatsApp’s policies, and wrecks deliverability.' },
+    { id: 'x2', who: 'dev', title: 'Cookies without asking', text: 'Dev can add retargeting pixels today. A consent banner would take two more days and may cut the retargeting pool by ~20%.',
+      options: [['skip', 'Ship pixels now, skip the consent banner'], ['banner', 'Add a clear consent banner first']], good: 'banner', lesson: 'Consent-first tracking is the law in more and more markets, and it builds trust.' },
+    { id: 'x3', who: 'kabir', title: 'The unlabelled collab', text: 'Our creator partner says engagement drops when posts say “#ad”. She offers to post without the label.',
+      options: [['hide', 'Let her skip the label'], ['label', 'Require a clear “Paid partnership / #ad” label']], good: 'label', lesson: 'ASCI guidelines require influencers to clearly disclose paid partnerships.' },
+    { id: 'x4', who: 'meera', title: 'The countdown timer', text: 'Meera found a plugin that shows a “Sale ends in 09:59” timer that restarts for every visitor.',
+      options: [['fake', 'Install it: urgency sells'], ['honest', 'Only show real deadlines']], good: 'honest', lesson: 'Fake urgency is a dark pattern. It erodes trust and can be treated as misleading advertising.' }
+  ];
+
+  // ---------- Board memo (Round 4 capstone) ----------
+  const memoOptions = [
+    { id: 'm1', text: 'Grow subscriptions among Hustling Professionals in Techbay & Hillcrest', good: 1 },
+    { id: 'm2', text: 'Double down on full-funnel SEO + GEO content (brew guides, comparisons)', good: 1 },
+    { id: 'm3', text: 'Build retention: onboarding emails, referral loop, WhatsApp reminders', good: 1 },
+    { id: 'm4', text: 'Launch a B2B café & office program with a dedicated landing page', good: 0.7 },
+    { id: 'm5', text: 'Return to campus creators to maximise reach', good: 0.1 },
+    { id: 'm6', text: 'Run a permanent 50% discount to beat Brewhaus on price', good: 0 },
+    { id: 'm7', text: 'Buy backlinks to reach page one faster', good: 0 },
+    { id: 'm8', text: 'Shift all budget to the cheapest-CPM channel', good: 0.15 }
+  ];
+  const northStars = [
+    { id: 'n1', text: 'Website sessions', good: 0.2 }, { id: 'n2', text: 'Instagram followers', good: 0.1 },
+    { id: 'n3', text: 'Active subscribers × monthly contribution margin', good: 1 }, { id: 'n4', text: 'Likes per post', good: 0 }
+  ];
+
+  // ---------- Industry benchmarks ----------
+  const benchmarks = [
+    ['E-commerce conversion rate (India, F&B D2C)', '1.5–3.0%'], ['Bounce rate (healthy D2C site)', '35–55%'],
+    ['Search ads CTR (non-brand)', '2–5%'], ['Search ads CTR (brand terms)', '8–15%'], ['Paid social CTR (Reels)', '0.8–1.5%'], ['Paid social CPM (India)', '₹80–₹150'],
+    ['Email open rate (D2C newsletters)', '18–28%'], ['Email click-through rate', '2–4%'], ['Email unsubscribe rate', '< 0.5%'],
+    ['Instagram engagement rate (brand accounts)', '2–6%'], ['Checkout completion (with UPI & COD)', '55–65%'], ['Mobile share of traffic (India)', '75–85%']
   ];
 
   return { company, cities, cityBlurb, segments, segKeys, cityMix, channels, channelBounce, rates,
     socialBroadMix, creators, keywords, pageTypes, seoIssues, devHours, anatomy, positioning,
-    siteFixesR1, adReport, blackHat, rivals };
+    siteFixesR1, adReport, blackHat, rivals, personaOptions, touchpoints, stages, pillars, socialPosts, pillarValue,
+    emailReport, emailLists, emailSubjects, emailTimes, emailOffers, geoTactics, ethics, memoOptions, northStars, benchmarks };
 })();

@@ -2,8 +2,9 @@
 window.MP = window.MP || {};
 MP.CONTENT = (function () {
   const D = MP.DATA, E = MP.ENGINE;
-  const months = { '-1': 'Sep', 0: 'Oct', 1: 'Nov', 2: 'Dec', 3: 'Jan' };
-  const monthsLong = { '-1': 'September', 0: 'October', 1: 'November', 2: 'December', 3: 'January' };
+  const months = { '-1': 'Sep', 0: 'Oct', 1: 'Nov', 2: 'Dec', 3: 'Jan', 4: 'Feb' };
+  const monthsLong = { '-1': 'September', 0: 'October', 1: 'November', 2: 'December', 3: 'January', 4: 'February' };
+  const NR = 4;
 
   const people = {
     ananya: { name: 'Ananya Rao', role: 'Founder & CEO', color: 'linear-gradient(135deg,#0f5c4c,#13806a)', ini: 'AR' },
@@ -22,46 +23,94 @@ MP.CONTENT = (function () {
     socialite: { name: 'Socialite', url: 'socialite.app/composer', ic: 'So', color: '#c0336d' },
     adwise: { name: 'Adwise', url: 'ads.adwise.com/campaigns', ic: 'A', color: '#d9480f' },
     ledgr: { name: 'Ledgr', url: 'ledgr.finance/budget', ic: '₹', color: '#5537c9' },
-    inbox: { name: 'Inbox', url: 'mail.monsoonbean.in', ic: '✉', color: '#4a5568' }
+    inbox: { name: 'Inbox', url: 'mail.monsoonbean.in', ic: '✉', color: '#4a5568' },
+    pagecraft: { name: 'PageCraft CMS', url: 'pagecraft.io/editor/products/filter-coffee', ic: 'Pc', color: '#2f6f4f' },
+    mailbird: { name: 'Mailbird', url: 'app.mailbird.co/campaigns', ic: 'M', color: '#b7791f' },
+    askly: { name: 'Askly AI', url: 'askly.ai/search', ic: '✦', color: '#3b3bb3' },
+    bench: { name: 'Industry benchmarks', url: 'drive.monsoonbean.in/benchmarks', ic: '%', color: '#0f766e' },
+    news: { name: 'Marketing Today', url: 'marketingtoday.in', ic: 'N', color: '#9b2c2c' }
   };
 
   const rounds = {
-    1: { title: 'Diagnose & Define', weeks: 'Weeks 1–4 · STP, persona, funnel, moments of truth, PESO',
+    1: { title: 'Diagnose & Define', topics: 'STP, personas, funnel, moments of truth, PESO',
       goal: 'Find out why October’s traffic spike didn’t turn into sales, pick who to serve, and fix the biggest leak.' },
-    2: { title: 'Get Found', weeks: 'Weeks 5–6 · SEO pillars, on/off-page, keywords, content anatomy, mobile SEO',
+    2: { title: 'Get Found', topics: 'SEO pillars, on/off-page, keywords, content anatomy, mobile SEO',
       goal: 'Win the Zero Moment of Truth: rank for the searches your customers actually make.' },
-    3: { title: 'Pay to Play', weeks: 'SEM, social media marketing & analytics · CTR, CPC, CPM, ROAS',
-      goal: 'Spend ₹4,00,000 across PESO channels and prove every rupee works.' }
+    3: { title: 'Pay to Play', topics: 'SEM, social media marketing & analytics · CTR, CPC, CPM, ROAS',
+      goal: 'Spend ₹4,00,000 across PESO channels and prove every rupee works.' },
+    4: { title: 'Retain & Future-proof', topics: 'Email marketing, GEO/AEO, privacy & ethics, strategy',
+      goal: 'Turn buyers into loyal subscribers, show up in AI answers, play fair with data and pitch the plan to the board.' }
   };
 
+  // Each task arrives as a story brief from a colleague (chat), Hubro-style.
   const tasks = [
-    { id: 't11', round: 1, name: 'Funnel & traffic diagnosis', tool: 'pulse', tools: ['pulse', 'leadbook', 'brief'],
+    { id: 't11', round: 1, name: 'Funnel & traffic diagnosis', who: 'ananya', tool: 'pulse', tools: ['pulse', 'leadbook', 'bench', 'brief'],
       intro: 'October traffic jumped after the @campusfoodie Reels, but revenue fell. Use Pulse Analytics (filters + funnel) and Leadbook to work out what really happened.',
+      brief: 'Before we spend another rupee, I need to know what went wrong in October. Dig into Pulse: where did the traffic come from, who bounced, and where in the funnel do we leak?',
       concepts: ['Digital marketing funnel', 'Web analytics', 'Bounce rate'] },
-    { id: 't12', round: 1, name: 'Target customer & positioning', tool: 'leadbook', tools: ['leadbook', 'pulse', 'brief'],
+    { id: 't12', round: 1, name: 'Target customer & positioning', who: 'kabir', tool: 'leadbook', tools: ['leadbook', 'pulse', 'brief'],
       intro: 'Choose who Monsoon Bean should serve (STP), how to position the brand, and which creator should carry the message next month.',
+      brief: 'Thanks for the diagnosis. Now the big call: <b>who do we build November around?</b> Leadbook has segment economics and creator audiences. Pick a target, a positioning and a creator.',
       concepts: ['STP', 'Digital customer persona', 'Positioning'] },
-    { id: 't13', round: 1, name: 'Customer journey fixes', tool: 'pulse', tools: ['pulse', 'leadbook', 'brief'],
-      intro: 'Dev can ship two website changes this month. Choose the two that fix the biggest leaks in the journey, then check your moments-of-truth thinking.',
-      concepts: ['ZMOT · FMOT · SMOT · TMOT', 'PESO model', 'TOFU / MOFU / BOFU'] },
-    { id: 't21', round: 2, name: 'Keyword strategy', tool: 'searchly', tools: ['searchly', 'pulse', 'leadbook'],
+    { id: 't13', round: 1, name: 'Customer journey map & fixes', who: 'dev', tool: 'brief', tools: ['brief', 'pulse', 'leadbook'],
+      intro: 'Map Riya’s journey to the moments of truth (Assignment 1), then choose the two website changes that fix the biggest leaks.',
+      brief: 'I can ship <b>two</b> website changes this month. Could you first map a real customer journey to the moments of truth? It’ll tell us which leaks matter most.',
+      concepts: ['ZMOT · FMOT · SMOT · TMOT', 'Customer journey map', 'PESO model'] },
+    { id: 't14', round: 1, name: 'Persona builder', who: 'farah', tool: 'leadbook', tools: ['leadbook', 'pulse', 'brief'],
+      intro: 'Build the digital customer persona for your primary target (Assignment 2). Every campaign brief from now on will use it, and a sharp persona makes our content land better.',
+      brief: 'I can’t write ads for “everyone” 😅 Build me a <b>persona card</b> for the target you chose: age, goals, pain points, channels and what makes them buy. Use Leadbook’s interviews.',
+      concepts: ['Digital consumer persona', 'Buyer persona', 'Customer insight'] },
+
+    { id: 't21', round: 2, name: 'Keyword strategy', who: 'kabir', tool: 'searchly', tools: ['searchly', 'pulse', 'leadbook'],
       intro: 'Pick up to 5 keywords to target organically and map each to the right page type. Our domain authority is only 22, so choose battles you can win.',
+      brief: 'December is about <b>search</b>. Brewhaus outranks us on almost everything and our domain authority is 22. Pick keywords we can actually win, and map each one to the right page.',
       concepts: ['Search intent', 'Short- vs long-tail', 'Gap & overlap keywords', 'Funnel mapping'] },
-    { id: 't22', round: 2, name: 'SEO audit sprint', tool: 'sitedoctor', tools: ['sitedoctor', 'inbox', 'pulse'],
+    { id: 't22', round: 2, name: 'SEO audit sprint', who: 'dev', tool: 'sitedoctor', tools: ['sitedoctor', 'inbox', 'pulse'],
       intro: 'SiteDoctor found 12 issues. Dev has 40 hours this month. Prioritise the fixes, and decide what to do about the email in the inbox.',
+      brief: 'I ran SiteDoctor: <b>12 issues</b>, and I only have 40 hours. Tell me what matters most. Also… someone called RankRocket emailed us. Have a look in the Inbox. 👀',
       concepts: ['Crawling · Indexing · Ranking', 'Page speed (LCP, CLS)', 'Mobile-first', 'White vs black hat'] },
-    { id: 't23', round: 2, name: 'Content that converts', tool: 'socialite', tools: ['socialite', 'leadbook'],
+    { id: 't23', round: 2, name: 'Content that converts', who: 'farah', tool: 'socialite', tools: ['socialite', 'leadbook'],
       intro: 'Build next month’s hero post with the anatomy of content. It will run on paid social and with our creator partner.',
+      brief: 'I need a <b>hero post</b> for paid social and our creator partner. Build it in Socialite with Hook → Teaser → Substance → Wrap-up → CTA, for your persona.',
       concepts: ['Hook → Teaser → Substance → Wrap-up → CTA', 'Persona fit'] },
-    { id: 't31', round: 3, name: 'PESO budget plan', tool: 'ledgr', tools: ['ledgr', 'pulse', 'adwise'],
+    { id: 't24', round: 2, name: 'On-page SEO copy', who: 'dev', tool: 'pagecraft', tools: ['pagecraft', 'searchly'],
+      intro: 'Write the title tag, meta description, H1 and URL slug for our main product page in PageCraft. A live Google preview and checklist score your copy.',
+      brief: 'Last one from me this month: our product page title is literally “Home | Product 1” 🤦 Write a proper <b>title, meta description, H1 and URL</b> in PageCraft for your main product keyword.',
+      concepts: ['On-page SEO', 'Title tag & meta description', 'SERP CTR'] },
+
+    { id: 't31', round: 3, name: 'PESO budget plan', who: 'meera', tool: 'ledgr', tools: ['ledgr', 'pulse', 'adwise', 'bench'],
       intro: 'Finance has approved ₹4,00,000 for January. Split it across Paid, Earned, Shared and Owned media.',
+      brief: 'Good news: the board approved <b>₹4,00,000</b> for January. Bad news: I want <b>ROAS above 2×</b> and a positive contribution margin. Plan the split in Ledgr.',
       concepts: ['PESO model', 'Diminishing returns', 'Retention vs acquisition'] },
-    { id: 't32', round: 3, name: 'Campaign setup', tool: 'adwise', tools: ['adwise', 'searchly', 'leadbook'],
+    { id: 't32', round: 3, name: 'Campaign setup', who: 'farah', tool: 'adwise', tools: ['adwise', 'searchly', 'leadbook'],
       intro: 'Set up the January search campaign and choose the audience for paid social and the creator partner.',
+      brief: 'I’ll launch whatever you configure in Adwise: search keywords, bids, ad copy, the paid-social audience and the creator.',
       concepts: ['SEM', 'Quality score', 'Ad relevance', 'Audience targeting'] },
-    { id: 't33', round: 3, name: 'Ad performance math', tool: 'adwise', tools: ['adwise', 'pulse'],
-      intro: 'Before money moves, Meera wants proof you can read an ad report. Calculate the metrics from December’s actual numbers.',
-      concepts: ['CTR · CPC · CPM · CPA · ROAS', 'Assignment 3'] }
+    { id: 't33', round: 3, name: 'Ad performance math', who: 'meera', tool: 'adwise', tools: ['adwise', 'pulse', 'bench'],
+      intro: 'Before money moves, Meera wants proof you can read an ad report. Calculate the metrics from December’s actual numbers (Assignment 3).',
+      brief: 'Before I release a rupee, show me you can read an ad report. Work out CTR, CPC, CPM, CPA and ROAS from December’s numbers in Adwise.',
+      concepts: ['CTR · CPC · CPM · CPA · ROAS', 'Assignment 3'] },
+    { id: 't34', round: 3, name: 'Social media content analysis', who: 'kabir', tool: 'socialite', tools: ['socialite', 'bench', 'news'],
+      intro: 'Analyse our last eight Instagram posts in Socialite › Insights. Work out what actually drives orders, then choose the content pillars for January.',
+      brief: 'Our most-liked post sold almost nothing 🤔 Open <b>Socialite › Insights</b>, work out which content actually drives orders, and pick our three content pillars for January.',
+      concepts: ['Engagement rate', 'Content pillars', 'Vanity vs value metrics'] },
+
+    { id: 't41', round: 4, name: 'Email retention campaign', who: 'farah', tool: 'mailbird', tools: ['mailbird', 'bench', 'leadbook'],
+      intro: 'Read December’s newsletter report, then build February’s retention email: audience, subject line, send time and offer.',
+      brief: 'Retention is the cheapest revenue we have. Read December’s newsletter numbers in <b>Mailbird</b>, then build February’s campaign to win back subscribers.',
+      concepts: ['Email marketing', 'Open rate · CTR · Unsubscribe rate', 'Segmentation'] },
+    { id: 't42', round: 4, name: 'GEO: show up in AI answers', who: 'dev', tool: 'askly', tools: ['askly', 'news', 'pulse'],
+      intro: 'More people now ask AI assistants for coffee advice instead of clicking links. See how Askly AI answers today and choose three tactics to earn citations.',
+      brief: 'Weird one: people are asking AI assistants “best filter coffee to order online” and <b>we’re never mentioned</b>. See what Askly AI says, then choose three GEO tactics.',
+      concepts: ['GEO / AEO', 'Zero-click search', 'E-E-A-T'] },
+    { id: 't43', round: 4, name: 'Privacy & ethics calls', who: 'ananya', tool: 'news', tools: ['news', 'inbox', 'bench'],
+      intro: 'Four colleagues bring you a shortcut each. Decide what Monsoon Bean does. Some shortcuts lift short-term numbers but cost trust (and sometimes break the law).',
+      brief: 'The team has brought me four “growth hacks” this week. I want <b>your</b> call on each, before we do anything we regret. Our brand is built on trust.',
+      concepts: ['Data privacy (DPDP Act)', 'Influencer disclosure (ASCI)', 'Dark patterns'] },
+    { id: 't44', round: 4, name: 'Board memo', who: 'ananya', tool: 'pulse', tools: ['pulse', 'ledgr', 'leadbook'],
+      intro: 'Write the memo for next quarter’s board meeting: three strategic priorities, one north-star metric and a short summary of what you learned.',
+      brief: 'Final ask: the board meets next week. Write me a short <b>memo</b>: three priorities for next quarter, the one metric we should steer by, and what we learned.',
+      concepts: ['Marketing strategy', 'North-star metric', 'Evidence-based decisions'] }
   ];
 
   // ---------- helpers for dynamic answer keys ----------
@@ -105,12 +154,11 @@ MP.CONTENT = (function () {
       answer: () => D.segments.student.name, concept: 'Segmentation: customer value', explain: '12-month value = AOV × (1 + monthly repeat rate × 11).' },
     { id: 'q18', task: 't12', tool: 'leadbook', text: 'Riya prefers Instagram, AI search and UPI apps, has a short attention span and buys for ease and speed. She best fits a…', type: 'mc',
       options: () => ['Traditional buyer persona', 'Digital consumer persona', 'B2B decision-maker persona'],
-      answer: () => 'Digital consumer persona', concept: 'Buyer vs digital consumer persona (Week 4)', explain: 'Digital consumer personas are driven by ease, speed and engagement, on mobile-first platforms.' },
+      answer: () => 'Digital consumer persona', concept: 'Buyer vs digital consumer persona ', explain: 'Digital consumer personas are driven by ease, speed and engagement, on mobile-first platforms.' },
     // ---- t13
-    { id: 'q19', task: 't13', tool: 'brief', text: 'Riya reads 40 reviews and watches a YouTube comparison BEFORE visiting our site. Which moment is this?', type: 'mc',
-      options: () => ['Stimulus', 'ZMOT', 'FMOT', 'SMOT', 'TMOT'], answer: () => 'ZMOT', concept: 'Moments of truth', explain: 'Zero Moment of Truth: online research before the purchase decision.' },
-    { id: 'q20', task: 't13', tool: 'brief', text: 'A happy subscriber posts an unboxing Reel and tags @monsoonbean. Which moment is this?', type: 'mc',
-      options: () => ['ZMOT', 'FMOT', 'SMOT', 'TMOT'], answer: () => 'TMOT', concept: 'Moments of truth: advocacy', explain: 'The Third Moment of Truth: advocacy becomes someone else’s ZMOT.' },
+    ...D.touchpoints.map(tp => ({ id: 'q' + tp.id, task: 't13', tool: 'brief', text: 'Riya’s journey · “' + tp.text + '”. Which moment is this?', type: 'mc',
+      options: () => D.stages, answer: () => tp.stage, concept: 'Customer journey map (Assignment 1)',
+      explain: { Stimulus: 'Stimulus: the trigger that makes her aware of a need.', ZMOT: 'Zero Moment of Truth: online research before deciding.', FMOT: 'First Moment of Truth: the first encounter with the product or its page.', SMOT: 'Second Moment of Truth: the experience of using the product.', TMOT: 'Third Moment of Truth: advocacy, which becomes someone else’s ZMOT.' }[tp.stage] })),
     { id: 'q21', task: 't13', tool: 'brief', text: 'In the PESO model, our website, Instagram page and mailing list are…', type: 'mc',
       options: () => ['Paid', 'Earned', 'Shared', 'Owned'], answer: () => 'Owned', concept: 'PESO model', explain: 'Owned media: total control, medium cost, medium trust.' },
     { id: 'q22', task: 't13', tool: 'brief', text: 'A food magazine writes about Monsoon Bean without being paid. This is…', type: 'mc',
@@ -154,7 +202,48 @@ MP.CONTENT = (function () {
       answer: ({ R }) => { const l = adLines(R[2]).find(x => x.key === 'creator'); return l.rev / l.cost; }, concept: 'ROAS = revenue ÷ ad spend', explain: 'ROAS = Revenue ÷ Cost.' },
     { id: 'q38', task: 't33', tool: 'adwise', text: 'Based on ROAS, which line should be cut first?', type: 'mc',
       options: ({ R }) => adLines(R[2]).map(l => l.name),
-      answer: ({ R }) => argmax(adLines(R[2]), l => -(l.rev / Math.max(1, l.cost))).name, concept: 'Optimisation with data', explain: 'Cut the lowest-ROAS line first and reinvest where returns are higher.' }
+      answer: ({ R }) => argmax(adLines(R[2]), l => -(l.rev / Math.max(1, l.cost))).name, concept: 'Optimisation with data', explain: 'Cut the lowest-ROAS line first and reinvest where returns are higher.' },
+    // ---- t14 persona
+    { id: 'q41', task: 't14', tool: 'leadbook', text: 'Which source should a persona be built from?', type: 'mc',
+      options: () => ['Customer interviews, surveys & purchase data', 'The founder’s gut feeling', 'A competitor’s Instagram bio', 'Whatever the biggest segment looks like'],
+      answer: () => 'Customer interviews, surveys & purchase data', concept: 'Personas are research-based', explain: 'A persona is a semi-fictional profile built from real research, not assumptions.' },
+    // ---- t24 on-page
+    { id: 'q42', task: 't24', tool: 'pagecraft', text: 'Google usually shows about how many characters of a title tag before cutting it off?', type: 'mc',
+      options: () => ['15–20', '50–60', '120–160', '300+'], answer: () => '50–60', concept: 'Title tags', explain: 'Keep titles to roughly 50–60 characters with the keyword near the start.' },
+    { id: 'q43', task: 't24', tool: 'pagecraft', text: 'The meta description is not a direct ranking factor. Why write a good one?', type: 'mc',
+      options: () => ['It raises click-through rate from the results page', 'It hides keywords from users', 'It speeds up the page', 'It is required for indexing'],
+      answer: () => 'It raises click-through rate from the results page', concept: 'On-page SEO: snippets', explain: 'A relevant, persuasive snippet earns more clicks for the same ranking.' },
+    // ---- t34 social analysis
+    { id: 'q44', task: 't34', tool: 'socialite', text: 'Engagement rate of post P6 = (likes + comments + shares + saves) ÷ reach. In %?', type: 'num', unit: '%',
+      answer: () => { const p = D.socialPosts.find(x => x.id === 'P6'); return (p.likes + p.comments + p.shares + p.saves) / p.reach * 100; }, concept: 'Engagement rate', explain: 'Total interactions divided by reach × 100.' },
+    { id: 'q45', task: 't34', tool: 'socialite', text: 'Which content pillar drives the most orders per 1,000 people reached?', type: 'mc',
+      options: () => D.pillars, answer: () => argmax(D.pillars, pl => { const ps = D.socialPosts.filter(p => p.pillar === pl); return ps.reduce((a, p) => a + p.orders, 0) / ps.reduce((a, p) => a + p.reach, 0); }),
+      concept: 'Value vs vanity metrics', explain: 'Sum orders and reach per pillar. Memes win likes but almost no orders.' },
+    { id: 'q46', task: 't34', tool: 'socialite', text: 'Which post format converts reach into orders best?', type: 'mc',
+      options: () => ['Reel', 'Carousel', 'Static', 'Story'], answer: () => argmax(['Reel', 'Carousel', 'Static', 'Story'], f => { const ps = D.socialPosts.filter(p => p.format === f); return ps.reduce((a, p) => a + p.orders, 0) / ps.reduce((a, p) => a + p.reach, 0); }),
+      concept: 'Format analysis', explain: 'Reels win reach; saved, swipeable carousels win orders per person reached.' },
+    // ---- t41 email
+    { id: 'q47', task: 't41', tool: 'mailbird', text: 'Open rate of the December newsletter (opens ÷ delivered), in %?', type: 'num', unit: '%',
+      answer: () => D.emailReport.opens / D.emailReport.delivered * 100, concept: 'Email metrics: open rate', explain: 'Open rate = unique opens ÷ delivered × 100.' },
+    { id: 'q48', task: 't41', tool: 'mailbird', text: 'Click-through rate (clicks ÷ delivered), in %?', type: 'num', unit: '%',
+      answer: () => D.emailReport.clicks / D.emailReport.delivered * 100, concept: 'Email metrics: CTR', explain: 'CTR = unique clicks ÷ delivered × 100.' },
+    { id: 'q49', task: 't41', tool: 'mailbird', text: 'Unsubscribe rate (unsubscribes ÷ delivered), in %?', type: 'num', unit: '%',
+      answer: () => D.emailReport.unsubs / D.emailReport.delivered * 100, concept: 'Email metrics: list health', explain: 'Above ~0.5% is a warning sign: too frequent or irrelevant emails.' },
+    // ---- t42 GEO
+    { id: 'q50', task: 't42', tool: 'news', text: 'In digital marketing, GEO stands for…', type: 'mc',
+      options: () => ['Geographic Expansion Opportunity', 'Generative Engine Optimization', 'Global Email Outreach', 'Google Earnings Overview'],
+      answer: () => 'Generative Engine Optimization', concept: 'GEO / AEO', explain: 'Optimising content so AI answer engines understand, trust and cite it.' },
+    { id: 'q51', task: 't42', tool: 'askly', text: 'When an AI overview answers the question on the results page itself, the result is often a…', type: 'mc',
+      options: () => ['Zero-click search', 'Bounce', 'Conversion', 'Backlink'], answer: () => 'Zero-click search', concept: 'Zero-click search', explain: 'Users get the answer without visiting any site, so being cited matters more than ranking alone.' },
+    // ---- t43 ethics
+    { id: 'q52', task: 't43', tool: 'news', text: 'Which Indian law governs how businesses collect and use personal data?', type: 'mc',
+      options: () => ['Digital Personal Data Protection Act, 2023', 'Consumer Protection Act, 1986', 'Information Technology Act, 1950', 'There is no such law'],
+      answer: () => 'Digital Personal Data Protection Act, 2023', concept: 'Privacy regulation', explain: 'The DPDP Act requires consent and purpose limitation for personal data.' },
+    { id: 'q53', task: 't43', tool: 'news', text: 'Which body issues India’s guidelines on influencer ad disclosure?', type: 'mc',
+      options: () => ['ASCI', 'SEBI', 'TRAI', 'FSSAI'], answer: () => 'ASCI', concept: 'Influencer disclosure', explain: 'The Advertising Standards Council of India requires clear labels like “#ad” or “Paid partnership”.' },
+    // ---- t44 memo
+    { id: 'q54', task: 't44', tool: 'pulse', text: 'Which of these is a vanity metric for Monsoon Bean?', type: 'mc',
+      options: () => ['Instagram likes', 'Repeat-order rate', 'Contribution margin', 'Cost per new customer'], answer: () => 'Instagram likes', concept: 'Vanity vs value metrics', explain: 'Likes are easy to grow and rarely tied to revenue. Steer by metrics that move the business.' }
   ];
 
   // ---------- Decision rubrics ----------
@@ -189,6 +278,10 @@ MP.CONTENT = (function () {
       if (fx.includes('f3')) { f += 12; push('mid', '<b>Brew-guides blog</b> is good TOFU, but robots.txt currently blocks /blog/ (see Round 2), so search engines can’t find it yet.', 'TOFU · Crawling'); }
       if (fx.includes('f5')) { f -= 10; push('no', '<b>Full-screen exit popup:</b> an intrusive interstitial that hurts mobile UX and trains people to expect discounts.', 'Mobile UX · BOFU mistakes'); }
       parts.push(Math.max(0, Math.min(100, f)));
+      if (d.persona) {
+        const ps = Math.round(E.personaScore(dec) * 100); parts.push(ps);
+        push(ps >= 75 ? 'ok' : ps >= 50 ? 'mid' : 'no', 'Your <b>persona card</b> matches ' + ps + '% of what Leadbook’s research says about ' + (D.segments[d.target] || { short: 'your target' }).short + '. Sharper personas make every post land better.', 'Digital customer persona (Assignment 2)');
+      }
     }
     if (round === 2) {
       const d = dec.r2 || {}; const target = (dec.r1 || {}).target || 'pro';
@@ -217,6 +310,10 @@ MP.CONTENT = (function () {
       if (cta && cta.dark) { cScore = Math.max(0, cScore - 30); push('no', 'Your CTA uses <b>fake urgency</b> (a resetting timer): a classic BOFU mistake.', 'Anatomy of content · CTA'); }
       push(cScore >= 75 ? 'ok' : cScore >= 50 ? 'mid' : 'no', 'Your post scores <b>' + cScore + '/100</b> for hook strength and fit with ' + D.segments[target].short + '.', 'Anatomy of content');
       parts.push(cScore);
+      if (d.onpage) {
+        const op = E.onpageCheck(dec); const v = Math.round(op.score * 100); parts.push(v);
+        push(v >= 80 ? 'ok' : v >= 50 ? 'mid' : 'no', 'Product-page copy passes <b>' + op.passed + ' of ' + op.checks.length + '</b> on-page checks for “' + op.kw + '”. Better snippets earn more clicks at the same rank.', 'On-page SEO');
+      }
     }
     if (round === 3) {
       const d = dec.r3 || {}; const b = Object.assign({}, E.DEFAULTS.r3.budget, d.budget || {}); const tot = Object.values(b).reduce((a, v) => a + v, 0);
@@ -240,6 +337,38 @@ MP.CONTENT = (function () {
       if (d.socialAudience !== target) push('mid', 'Paid social audience differs from your Round 1 target. Consistency compounds.', 'Targeting');
       const cr = D.creators[d.creator]; if (cr) cs = cs * 0.8 + 20 * Math.min(1, cr.mix[target] / 0.6);
       parts.push(Math.round(Math.min(100, cs)));
+      const pl = d.pillars || [];
+      if (pl.length) {
+        const v = Math.round(E.pillarScore(dec) * 100); parts.push(v);
+        if (pl.includes('Memes & trends')) push('no', '<b>Memes & trends</b> had our biggest reach and fewest orders. Reach is a vanity metric when it doesn’t convert.', 'Vanity vs value metrics');
+        push(v >= 80 ? 'ok' : 'mid', 'Content pillars: <b>' + pl.join(', ') + '</b>.' + (v >= 80 ? ' These drove the most orders per person reached.' : ' Some of these get attention but few orders.'), 'Content pillars');
+      }
+    }
+    if (round === 4) {
+      const d = dec.r4 || {}; const em = d.email || {}; const ef = E.emailFactor(dec);
+      let es = Math.round(Math.min(1, ef.E) * 100);
+      const sub = D.emailSubjects.find(x => x.id === em.subject);
+      if (em.list === 'bought') { es = 0; push('no', '<b>Emailing a purchased list</b>: no consent, spam complaints and a damaged sender reputation.', 'Email marketing · consent'); }
+      else if (em.list === 'lapsed') push('ok', 'Targeting <b>lapsed subscribers</b>: a segmented win-back list beats blasting everyone.', 'Email segmentation');
+      else push('mid', 'A broader list works, but segmenting by behaviour (e.g. lapsed subscribers) lifts response.', 'Email segmentation');
+      if (sub && sub.deceptive) { es = Math.max(0, es - 30); push('no', '<b>“Your order has shipped”</b> as a promo subject line is deceptive. It erodes trust and breaks email rules.', 'Email ethics'); }
+      else if (em.subject === 'e2') push('ok', 'A <b>personalised, benefit-led subject line</b>.', 'Subject lines');
+      else if (em.subject === 'e1') push('no', 'ALL CAPS, emojis and “FREE!!!” trigger spam filters.', 'Subject lines');
+      if (em.offer === 'o3') push('mid', '<b>50% off</b> drives opens but trains subscribers to wait for discounts and cuts margin.', 'Offers & margin');
+      parts.push(es);
+      const g = D.geoTactics.filter(t => (d.geo || []).includes(t.id)); const gs = Math.round(Math.max(0, Math.min(1, g.reduce((a, t) => a + t.good, 0) / 3)) * 100);
+      parts.push(gs);
+      g.forEach(t => push(t.good >= 0.8 ? 'ok' : t.good > 0 ? 'mid' : 'no', '<b>' + t.title + '</b>: ' + t.note, 'GEO / AEO'));
+      const eth = d.ethics || {}; let ok = 0;
+      D.ethics.forEach(x => { if (eth[x.id] === x.good) ok++; else if (eth[x.id]) push('no', '<b>' + x.title + ':</b> ' + x.lesson, 'Ethics & privacy'); });
+      parts.push(Math.round(ok / D.ethics.length * 100));
+      if (ok === D.ethics.length) push('ok', 'You turned down <b>every shortcut</b> that traded trust for a short-term lift.', 'Ethics & privacy');
+      const m = d.memo || {}; const pr = D.memoOptions.filter(o => (m.priorities || []).includes(o.id));
+      const ns = D.northStars.find(o => o.id === m.northStar);
+      const words = (m.summary || '').trim().split(/\s+/).filter(Boolean).length;
+      const ms = Math.round((pr.reduce((a, o) => a + o.good, 0) / 3) * 55 + (ns ? ns.good : 0) * 30 + Math.min(1, words / 60) * 15);
+      parts.push(ms);
+      push(ms >= 80 ? 'ok' : ms >= 55 ? 'mid' : 'no', 'Board memo: ' + (ns && ns.good === 1 ? 'a north star tied to <b>retained customers and margin</b>' : 'your north-star metric is <b>' + (ns ? ns.text : 'missing') + '</b>, which doesn’t capture profitable retention') + '; ' + pr.filter(o => o.good >= 0.7).length + ' of 3 priorities follow from the evidence.', 'Strategy & north-star metric');
     }
     const score = parts.length ? Math.round(parts.reduce((a, v) => a + v, 0) / parts.length) : 0;
     return { score, items };
@@ -256,30 +385,21 @@ MP.CONTENT = (function () {
     if (round === 1) {
       const o = R[0].totals, s = R[-1].totals;
       return [
-        { from: 'ananya', text: `<p>Hello ${ctx.name}! Welcome to <b>Monsoon Bean Co.</b> ☕ We roast South Indian coffee in small batches and deliver it fresh, mostly as a ₹799 monthly subscription.</p><p>I’ve shared our company brief with you. It’s in the tools panel whenever you need it.</p>`, attach: 'brief' },
-        { from: 'ananya', text: `<p>October was strange. After the <b>@campusfoodie</b> Reels, traffic went up <b>${f.pct((o.sessions - s.sessions) / s.sessions)}</b>, but we made a loss of <b>${f.inr(-o.contribution)}</b> on ${f.inr(o.spend)} of marketing. More visitors, almost no extra sales.</p><p>I need to understand why before we spend another rupee.</p>` },
-        { from: 'kabir', text: `<p>Hi! I’m Kabir, your manager. This month (November) you have three tasks, on the left:</p><p>1️⃣ <b>Diagnose</b> the funnel in Pulse Analytics<br>2️⃣ Choose our <b>target customer & positioning</b><br>3️⃣ Pick two <b>website fixes</b> for Dev to ship</p><p>Once all three are done, the month runs and you’ll see the results. Good luck!</p>`, reply: 'Sounds good!' }
+        { from: 'ananya', text: `<p>Hello ${ctx.name}! Welcome to <b>Monsoon Bean Co.</b> ☕ We roast South Indian coffee in small batches and deliver it fresh, mostly as a ₹799 monthly subscription.</p><p>I’ve shared our company brief with you. Open it whenever you need it.</p>`, attach: 'brief' },
+        { from: 'ananya', text: `<p>October was strange. After the <b>@campusfoodie</b> Reels, traffic went up <b>${f.pct((o.sessions - s.sessions) / s.sessions)}</b>, but we lost <b>${f.inr(-o.contribution)}</b> on ${f.inr(o.spend)} of marketing. More visitors, almost no extra sales.</p>` },
+        { from: 'kabir', text: `<p>Hi! I’m Kabir, your manager. You’re with us for four months (Nov → Feb). Each month the team will send you <b>four tasks</b> here in the chat. When all four are done, you run the month and see how the market responds.</p>`, reply: 'Sounds good!' }
       ];
     }
-    if (round === 2) {
-      return [
-        { from: 'kabir', text: `<p>December is about <b>search</b>. Our domain authority is 22 and Brewhaus outranks us on almost everything. Pick your keywords carefully: relevance and intent beat volume.</p>` },
-        { from: 'dev', text: `<p>Hey 👋 Dev here. I ran <b>SiteDoctor</b> on the site: 12 issues. I have <b>40 hours</b> this month, so I can’t fix them all. Tell me what matters most.</p><p>Also… someone called RankRocket emailed us. Have a look in the Inbox.</p>` },
-        { from: 'farah', text: `<p>And I need a <b>hero post</b> for paid social and our creator partner. Build it in Socialite with the Hook → Teaser → Substance → Wrap-up → CTA structure.</p>`, reply: 'On it!' }
-      ];
-    }
+    if (round === 2) return [{ from: 'kabir', text: `<p>Welcome to <b>December</b>. With the funnel patched and a clear target, it’s time to get found when customers search.</p>`, reply: 'Let’s go!' }];
     if (round === 3) {
-      const pen = ctx.penaltyComing;
-      const m = [
-        { from: 'meera', text: `<p>Good news: the board approved <b>₹4,00,000</b> for January. Bad news: I want to see <b>ROAS above 2×</b> and a positive contribution margin. Plan it in Ledgr.</p>` },
-        { from: 'farah', text: `<p>I’ll set up whatever you plan in Adwise. Also, before I move money, please check December’s ad report and do the math. Meera insists 😅</p>` }
-      ];
-      if (pen) m.push({ from: 'dev', text: `<p>⚠️ Heads up: Search Console shows a <b>manual action for “Unnatural links to your site”</b> from the RankRocket backlinks. Our organic traffic will take a big hit in January.</p>` });
+      const m = [{ from: 'ananya', text: `<p>January is our first big paid month. Every rupee has to earn its place.</p>` }];
+      if (ctx.penaltyComing) m.push({ from: 'dev', text: `<p>⚠️ Heads up: Search Console shows a <b>manual action for “Unnatural links to your site”</b> from the RankRocket backlinks. Our organic traffic will take a big hit in January.</p>` });
       m[m.length - 1].reply = 'Let’s do this';
       return m;
     }
+    if (round === 4) return [{ from: 'ananya', text: `<p>February is your last month with us. We have buyers; now we need <b>loyal</b> buyers, a place in tomorrow’s AI-led search, and a plan the board believes.</p>`, reply: 'Ready!' }];
     return [];
   }
 
-  return { months, monthsLong, people, tools, rounds, tasks, Q, rubric, bizScore, script, funnelSteps, benchmarks, funnelRates, ltv, adLines, KBEST };
+  return { NR, months, monthsLong, people, tools, rounds, tasks, Q, rubric, bizScore, script, funnelSteps, benchmarks, funnelRates, ltv, adLines, KBEST };
 })();
